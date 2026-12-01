@@ -45,9 +45,9 @@ jobs:
         run: python -m pip install -r requirements.txt pyinstaller==6.22.3
       - name: Run regression tests
         timeout-minutes: 6
-        run: |
-          python -m tools.ci_tests
-          python validate_matrix.py
+        run: python -m tools.ci_tests
+      - name: Run numerical validation matrix
+        run: python validate_matrix.py
       - name: Package and launch Windows build
         if: runner.os == 'Windows'
         shell: pwsh

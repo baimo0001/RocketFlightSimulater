@@ -180,7 +180,9 @@ class GuiTests(unittest.TestCase):
         self.wait_for(lambda: motor_frame() is not None)
         motor = motor_frame()
         previous = motor.presented
-        self.root.geometry(f'{self.root.winfo_width() - 120}x{self.root.winfo_height()}')
+        # Small CI desktops may open at the application's minimum width;
+        # shrinking then gets clamped by Tk and performs no resize at all.
+        self.root.geometry(f'{self.root.winfo_width() + 80}x{self.root.winfo_height()}')
         self.wait_for(lambda: motor.presented.width != previous.width)
         self.assertEqual(self.app.plot_tabs.select(), str(self.app.plot_frames['flight']))
         photo = motor._tkphoto
