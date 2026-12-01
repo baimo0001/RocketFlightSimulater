@@ -10,7 +10,6 @@ import zipfile
 
 
 def smoke(archive):
-    repo_root = Path(__file__).resolve().parents[1]
     with tempfile.TemporaryDirectory(prefix='NebulaRocket-') as scratch:
         extracted = Path(scratch) / '便携包 测试'
         extracted.mkdir()
@@ -18,18 +17,20 @@ def smoke(archive):
             subprocess.run(['ditto', '-x', '-k', str(archive), str(extracted)], check=True)
             app = extracted / 'NebulaRocket.app'
             executable = app / 'Contents' / 'MacOS' / 'NebulaRocket'
+            examples = app / 'Contents' / 'Resources' / 'examples'
             subprocess.run(['codesign', '--verify', '--deep', '--strict', str(app)], check=True)
         elif sys.platform == 'win32':
             with zipfile.ZipFile(archive) as bundle:
                 bundle.extractall(extracted)
             executable = extracted / 'NebulaRocket' / 'NebulaRocket.exe'
+            examples = executable.parent / '_internal' / 'examples'
         else:
             raise SystemExit('This smoke test requires the packaged application’s operating system.')
         assert executable.is_file(), f'Missing application executable: {executable}'
 
         for index, name in enumerate(('教学演示', '内弹道演示')):
             output = Path(scratch) / name
-            arguments = ('--project', str(repo_root / 'examples' / f'{name}.json'),
+            arguments = ('--project', str(examples / f'{name}.json'),
                          '--smoke-test', str(output), '--smoke-no-screenshots')
             command = [str(executable), *arguments]
             if sys.platform == 'darwin' and index == 0:
@@ -43,6 +44,7 @@ def smoke(archive):
             assert status['status'] == 'landed' and status['summary']['apogee_m'] > 0, status
             assert (output / 'report' / 'report.html').stat().st_size > 0
             assert len(list((output / 'report').glob('*.png'))) == 3
+            assert '<svg' in (output / 'curve.svg').read_text(encoding='utf-8')[:1024]
             print(f'{archive.name} / {name}: GUI, three charts and report passed', flush=True)
 
 

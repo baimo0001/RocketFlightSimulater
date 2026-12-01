@@ -170,8 +170,9 @@ class App:
         self.page_title.pack(side='left')
         self.component_home = ttk.Button(inspector_header, text='组件面板', style='Tool.TButton',
                                          command=lambda: self.show_page('概览'))
+        self.inspector_page = None
         for key in ['概览','项目','箭体','结构']:
-            frame=ttk.Frame(self.page_host);frame.grid(row=1,column=0,sticky='nsew');self.pages[key]=frame
+            self.pages[key] = ttk.Frame(self.page_host)
         self.pages['发动机']=self.motor_tab
         self.sim_tabs=ttk.Notebook(self.simulation_tab);self.sim_tabs.pack(fill='both',expand=True)
         for key,title in [('发射','仿真条件'),('结果','结果与曲线')]:
@@ -190,6 +191,8 @@ class App:
         self.schematic.bind('<Configure>',lambda e:self.draw_schematic())
         self.results_banner=tk.StringVar(value='尚未运行仿真')
         self.main_tabs.bind('<<NotebookTabChanged>>', self._workspace_changed)
+        self.main_tabs.bind('<<NotebookTabChanged>>', self._queue_visible_plot, add='+')
+        self.sim_tabs.bind('<<NotebookTabChanged>>', self._queue_visible_plot)
         self.workspace.bind('<Configure>', self._workspace_changed)
 
     def _show_help(self):
@@ -249,7 +252,12 @@ class App:
         elif key in ['发射','结果']:
             self.main_tabs.select(self.simulation_tab);self.sim_tabs.select(self.pages[key])
         else:
-            self.main_tabs.select(self.design_tab);self.pages[key].tkraise()
+            self.main_tabs.select(self.design_tab)
+            if self.inspector_page != key:
+                if self.inspector_page is not None:
+                    self.pages[self.inspector_page].grid_remove()
+                self.pages[key].grid(row=1, column=0, sticky='nsew')
+                self.inspector_page = key
         self.current_page = key
         if key in ('概览', '项目', '箭体', '结构'):
             self.page_title.configure(text=title or {'概览':'火箭组件', '项目':'项目属性',
@@ -526,7 +534,10 @@ class App:
         self.plot_tabs = ttk.Notebook(right); self.plot_tabs.pack(fill='both', expand=True)
         self.plot_frames = {}
         for key, title in [('flight','飞行曲线'), ('motor','发动机'), ('stability','静稳定'), ('events','飞行事件')]:
-            f = ttk.Frame(self.plot_tabs); self.plot_tabs.add(f, text=title); self.plot_frames[key] = f
+            f = ttk.Frame(self.plot_tabs)
+            f.pack_propagate(False)
+            self.plot_tabs.add(f, text=title)
+            self.plot_frames[key] = f
         self.event_tree = ttk.Treeview(self.plot_frames['events'], columns=('event','time','height','speed'), show='headings')
         for key, label in [('event','事件'), ('time','时间 / s'), ('height','高度 / m'), ('speed','速度 / m/s')]:
             self.event_tree.heading(key, text=label); self.event_tree.column(key, width=110, anchor='center')
@@ -892,17 +903,15 @@ class App:
             else:
                 self.status.set(payload)
                 if self.smoke_path:
-                    self.smoke_path.mkdir(parents=True,exist_ok=True)
-                    (self.smoke_path/'error.txt').write_text(payload,encoding='utf-8')
-                    self._close()
+                    self._smoke_failure(payload)
                     return
                 elif not self.cancel.is_set():
                     messagebox.showerror('计算未完成',payload,parent=self.root)
         except queue.Empty:
             pass
-        self._poll_export()
         if self.root.winfo_exists():
             self.poll_id=self.root.after(100,self._poll)
+        self._poll_export()
 
     def apply_result(self, result):
         self.result=result; self.stale=False
@@ -939,11 +948,13 @@ class App:
 
     def _queue_visible_plot(self, event=None):
         if self.result and self.plot_job is None:
-            self.plot_job = self.root.after_idle(self._build_visible_plot)
+            self.plot_job = self.root.after(0, self._build_visible_plot)
 
     def _build_visible_plot(self):
         self.plot_job = None
-        if not self.result or not self.plot_tabs.winfo_ismapped():
+        if (not self.result or not self.root.winfo_ismapped()
+                or self.main_tabs.select() != str(self.simulation_tab)
+                or self.sim_tabs.select() != str(self.pages['结果'])):
             return
         selected=self.plot_tabs.select()
         kind=next((k for k,v in self.plot_frames.items() if str(v)==selected),'flight')
@@ -985,9 +996,12 @@ class App:
         if folder:
             from datetime import datetime
             target=Path(folder)/('火箭仿真报告_'+datetime.now().strftime('%Y%m%d_%H%M%S_%f'))
-            self.export_button.state(['disabled'])
-            self.status.set('正在生成报告…')
-            self.export_future = self.render_executor.submit(export_report, self.result, target)
+            self._start_report(target)
+
+    def _start_report(self, target):
+        self.export_button.state(['disabled'])
+        self.status.set('正在生成报告…')
+        self.export_future = self.render_executor.submit(export_report, self.result, target)
 
     def _poll_export(self):
         if self.export_future is None or not self.export_future.done():
@@ -995,6 +1009,14 @@ class App:
         completed, self.export_future = self.export_future, None
         if self.result and not self.stale and not self.busy:
             self.export_button.state(['!disabled'])
+        if self.smoke_path:
+            try:
+                completed.result()
+            except Exception as error:
+                self._smoke_failure(str(error))
+            else:
+                self._capture_smoke_views()
+            return
         path = self._guard(completed.result)
         if path:
             self.status.set('报告已导出：' + str(path))
@@ -1014,10 +1036,11 @@ class App:
         except (tk.TclError,AttributeError):
             pass
         self.root.destroy()
-        self.render_executor.shutdown(wait=False, cancel_futures=True)
+        self.render_executor.shutdown(wait=False)
 
     def start_smoke_test(self, path, screenshots=True):
         self.smoke_path=Path(path)
+        self.smoke_path.mkdir(parents=True, exist_ok=True)
         self.smoke_screenshots = screenshots
         if screenshots:
             self.root.after(720, self._capture_opening_view)
@@ -1042,37 +1065,38 @@ class App:
         ImageGrab.grab(bbox=box, include_layered_windows=True).save(path)
 
     def _finish_smoke(self):
-        d = self.smoke_path
-        d.mkdir(parents=True, exist_ok=True)
         kinds = ('flight', 'motor', 'stability')
-        verified = []
+        self.smoke_plots = []
         deadline = monotonic() + 25
 
         def wait_for_plot(kind):
             if self.plots_built and self.canvases[-1].presented is not None and kind in self.plots_built:
-                verified.append(kind)
-                if len(verified) < len(kinds):
-                    next_kind = kinds[len(verified)]
+                self.smoke_plots.append(kind)
+                if len(self.smoke_plots) < len(kinds):
+                    next_kind = kinds[len(self.smoke_plots)]
                     self.plot_tabs.select(self.plot_frames[next_kind])
                     self.root.after(25, wait_for_plot, next_kind)
                 else:
                     self.plot_tabs.select(self.plot_frames['flight'])
-                    self._smoke_report(verified)
+                    self.canvases[-1].save_plot(self.smoke_path / 'curve.svg', 'svg')
+                    self._start_report(self.smoke_path / 'report')
             elif monotonic() >= deadline:
-                (d / 'error.txt').write_text(f'Plot did not render: {kind}', encoding='utf-8')
-                self._close()
+                self._smoke_failure(f'Plot did not render: {kind}')
             else:
                 self.root.after(25, wait_for_plot, kind)
 
         self.plot_tabs.select(self.plot_frames['flight'])
         self.root.after(25, wait_for_plot, 'flight')
 
-    def _smoke_report(self, verified):
-        d = self.smoke_path
-        export_report(self.result, d / 'report')
+    def _smoke_failure(self, message):
+        self.smoke_path.mkdir(parents=True, exist_ok=True)
+        (self.smoke_path / 'error.txt').write_text(message, encoding='utf-8')
+        self._close()
 
+    def _capture_smoke_views(self):
+        d = self.smoke_path
         def finish():
-            snapshot = {'ok': True, 'plots': verified, 'summary': self.result['flight']['summary'],
+            snapshot = {'ok': True, 'plots': self.smoke_plots, 'summary': self.result['flight']['summary'],
                         'status': self.result['flight']['status']}
             (d / 'smoke.json').write_text(json.dumps(snapshot, ensure_ascii=False, indent=2), encoding='utf-8')
             self._close()

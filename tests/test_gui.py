@@ -17,8 +17,8 @@ class GuiTests(unittest.TestCase):
         self.app = App(self.root)
 
     def tearDown(self):
-        self.app.dirty=False
         self.root.update_idletasks()
+        self.app.dirty = False
         self.app._close()
 
     def wait_for(self, condition):
@@ -177,7 +177,7 @@ class GuiTests(unittest.TestCase):
 
         with patch.object(Figure, 'draw', held_draw):
             try:
-                self.root.geometry(f'{self.root.winfo_width() - 60}x{self.root.winfo_height()}')
+                self.root.geometry(f'{self.root.winfo_width() + 60}x{self.root.winfo_height()}')
                 self.wait_for(started.is_set)
                 self.assertFalse(finish.is_set())
                 self.assertEqual(widget.itemcget(image_item, 'image'), previous_image)
@@ -188,6 +188,18 @@ class GuiTests(unittest.TestCase):
 
         self.assertNotEqual(widget.itemcget(image_item, 'image'), previous_image)
         self.assertEqual(canvas.presented.width, widget.winfo_width())
+
+    def test_rendered_figure_preserves_display_dpi(self):
+        self.root.tk.call('tk', 'scaling', 2.0)
+        self.root.deiconify()
+        self.app.show_page('结果')
+        self.app.apply_result(run_project(self.app.get_project()))
+        self.root.update()
+        canvas = self.app.canvases[0]
+        canvas._set_device_pixel_ratio(1.5)
+        canvas.draw()
+        self.wait_for(lambda: canvas.presented is not None and canvas.presented.dpi == 150)
+        self.assertEqual(canvas.figure.dpi, 150)
 
     def test_toolbar_history_updates_the_rendered_view(self):
         self.root.deiconify()

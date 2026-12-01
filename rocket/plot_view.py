@@ -144,6 +144,7 @@ class PlotCanvas(FigureCanvasTkAgg):
         if self.save_future is not None and self.save_future.done():
             completed = self.save_future
             self.save_future = None
+            self.toolbar.set_save_available(True)
             try:
                 completed.result()
             except Exception as error:
@@ -160,6 +161,7 @@ class PlotCanvas(FigureCanvasTkAgg):
             interaction_figure._original_dpi = self.figure._original_dpi
             interaction_figure.set_canvas(self)
             self.figure = interaction_figure
+            self.figure.set_dpi(view.dpi)
         self.figure.set_size_inches(view.width / view.dpi, view.height / view.dpi, forward=False)
         for axis, (original, active) in zip(self.figure.axes, positions):
             axis._set_position(original, 'original')
@@ -177,6 +179,7 @@ class PlotCanvas(FigureCanvasTkAgg):
     def save_plot(self, path, file_format):
         if self.save_future is None and self.presented is not None and not self.closed:
             self.save_future = self.executor.submit(self.plot_renderer.save, self._view(), path, file_format)
+            self.toolbar.set_save_available(False)
             self._queue_poll()
 
     def _close_plot(self, event):
@@ -185,9 +188,8 @@ class PlotCanvas(FigureCanvasTkAgg):
         for job in (self.resize_job, self.poll_job, self._idle_draw_id):
             if job is not None:
                 widget.after_cancel(job)
-        for future in (self.render_future, self.save_future):
-            if future is not None:
-                future.cancel()
+        if self.render_future is not None:
+            self.render_future.cancel()
 
 
 class ChineseToolbar(NavigationToolbar2Tk):
@@ -213,14 +215,15 @@ class ChineseToolbar(NavigationToolbar2Tk):
             button.configure(state='normal')
         self.set_history_buttons()
 
-    def _Button(self, text, image_file, toggle, command):
-        button = super()._Button(text, image_file, toggle, command)
+    def set_save_available(self, available):
+        self._buttons['Save'].configure(state='normal' if available else 'disabled')
+
+    def _set_image_for_button(self, button):
         button.configure(bg=ui.PANEL, fg=ui.TEXT, activebackground=ui.SELECTED,
                          activeforeground=ui.TEXT, highlightthickness=0)
-        if toggle:
+        if isinstance(button, tk.Checkbutton):
             button.configure(selectcolor=ui.SELECTED)
-        self._set_image_for_button(button)
-        return button
+        super()._set_image_for_button(button)
 
     def save_figure(self, *args):
         formats = self.canvas.get_supported_filetypes_grouped()
