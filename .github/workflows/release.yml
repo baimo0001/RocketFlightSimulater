@@ -65,11 +65,21 @@ jobs:
           PYTHON="$(command -v python)" bash build_macos.sh
           python tools/smoke_package.py release/NebulaRocket-macOS-*.zip
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        id: upload
+        continue-on-error: true
         with:
           name: ${{ matrix.platform }}
           path: release/*.zip
           if-no-files-found: error
           compression-level: 0
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: steps.upload.outcome == 'failure'
+        with:
+          name: ${{ matrix.platform }}
+          path: release/*.zip
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
 
   publish:
     name: Publish GitHub Release
@@ -94,6 +104,9 @@ jobs:
         run: |
           version="$(python3 -c 'from rocket import __version__; print(__version__)')"
           test "v$version" = "$GITHUB_REF_NAME"
+          for platform in Windows macOS-arm64 macOS-x86_64; do
+            test -s "release/NebulaRocket-$platform-$GITHUB_REF_NAME.zip"
+          done
           git archive --format=zip --prefix="RocketFlightSimulater-$GITHUB_REF_NAME/" \
               --output="release/NebulaRocket-Source-$GITHUB_REF_NAME.zip" HEAD
           (cd release && sha256sum -- ./*.zip > SHA256SUMS.txt)

@@ -200,17 +200,19 @@ class App:
 
     def arrange_panes(self):
         self.layout_job = None
-        designing = self.main_tabs.select() == str(self.design_tab)
-        if self.workspace.winfo_height() > 100 and designing != self.split_workspace:
-            self.split_workspace = designing
-            fraction = .53 if designing else .71
-            self.workspace.sashpos(0, int(self.workspace.winfo_height() * fraction))
+        self._place_workspace_sash(self.main_tabs.select() == str(self.design_tab))
         if not self.motor_split_ready and self.motor_split.winfo_ismapped() and self.motor_split.winfo_width() > 100:
             self.motor_split.sashpos(0, int(self.motor_split.winfo_width() * .49))
             self.motor_split_ready = True
         if not self.results_split_ready and self.results_split.winfo_ismapped() and self.results_split.winfo_width() > 100:
             self.results_split.sashpos(0, min(360, int(self.results_split.winfo_width() * .27)))
             self.results_split_ready = True
+
+    def _place_workspace_sash(self, designing):
+        height = self.workspace.winfo_height()
+        if height > 100 and designing != self.split_workspace:
+            self.split_workspace = designing
+            self.workspace.sashpos(0, int(height * (.53 if designing else .71)))
 
     def _window_resized(self, event):
         if event.widget != self.root:
@@ -247,6 +249,7 @@ class App:
             self.layout_job = self.root.after_idle(self.arrange_panes)
 
     def show_page(self, key, title=None):
+        self._place_workspace_sash(key not in ('发动机', '发射', '结果'))
         if key=='发动机':
             self.main_tabs.select(self.motor_tab)
         elif key in ['发射','结果']:

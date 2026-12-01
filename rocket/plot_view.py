@@ -35,12 +35,15 @@ class PlotRenderer:
         self.kind = kind
         self.canvas = None
 
-    def _prepare(self, view):
+    def prepare(self):
         if self.canvas is None:
             figure = make_figure(self.result, self.kind)
             ui.style_plot(figure)
             self.canvas = FigureCanvasAgg(figure)
             self.result = None
+
+    def _prepare(self, view):
+        self.prepare()
         figure = self.canvas.figure
         figure.set_dpi(view.dpi)
         figure.set_size_inches(view.width / view.dpi, view.height / view.dpi, forward=False)
@@ -70,6 +73,7 @@ class PlotCanvas(FigureCanvasTkAgg):
     def __init__(self, result, kind, master, executor):
         self.executor = executor
         self.plot_renderer = PlotRenderer(result, kind)
+        self.prepare_future = executor.submit(self.plot_renderer.prepare)
         self.request = self.presented = None
         self.render_future = self.save_future = None
         self.resize_job = self.poll_job = None
@@ -87,10 +91,11 @@ class PlotCanvas(FigureCanvasTkAgg):
         widget = self.get_tk_widget()
         if self.loading is not None:
             widget.coords(self.loading, widget.winfo_width() / 2, widget.winfo_height() / 2)
+            self.draw()
+            return
         if self.resize_job is not None:
             widget.after_cancel(self.resize_job)
-        delay = 24 if self.presented is None else 55
-        self.resize_job = widget.after(delay, self._draw_after_resize)
+        self.resize_job = widget.after(55, self._draw_after_resize)
 
     def _draw_after_resize(self):
         self.resize_job = None
@@ -126,19 +131,19 @@ class PlotCanvas(FigureCanvasTkAgg):
         if self.render_future is not None and self.render_future.done():
             completed = self.render_future
             self.render_future = None
+            frame = None
             try:
                 frame = completed.result()
             except Exception:
                 log.exception('Could not draw plot')
                 if self.loading is not None:
                     self.get_tk_widget().itemconfigure(self.loading, text='曲线生成失败')
-            else:
-                if (self.rendering == self.request and self.get_tk_widget().winfo_ismapped()
-                        and self.rendering == self._view()):
-                    self._present(*frame)
-            if self.rendering != self.request:
+            mapped = self.get_tk_widget().winfo_ismapped()
+            if mapped and self.rendering != self.request:
                 self._start_render()
-            elif self.presented is None or self.presented != self.request:
+            elif frame is not None and mapped and self.rendering == self._view():
+                self._present(*frame)
+            else:
                 # Retry the same geometry when an unmounted view is shown again.
                 self.request = None
         if self.save_future is not None and self.save_future.done():
@@ -188,6 +193,7 @@ class PlotCanvas(FigureCanvasTkAgg):
         for job in (self.resize_job, self.poll_job, self._idle_draw_id):
             if job is not None:
                 widget.after_cancel(job)
+        self.prepare_future.cancel()
         if self.render_future is not None:
             self.render_future.cancel()
 
