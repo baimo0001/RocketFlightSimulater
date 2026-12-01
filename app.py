@@ -11,6 +11,7 @@ def main():
     parser.add_argument('--export', type=Path, help='报告输出目录（与 --run 配合）')
     parser.add_argument('--demo', action='store_true', help='使用演示项目')
     parser.add_argument('--smoke-test', type=Path, help=argparse.SUPPRESS)
+    parser.add_argument('--smoke-no-screenshots', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
     from rocket.project import default_project, load_project, ProjectError
     try:
@@ -42,7 +43,7 @@ def main():
         if sys.platform == 'win32':
             root.after(320, lambda: root.attributes('-alpha', 1))
         if args.smoke_test:
-            app.start_smoke_test(args.smoke_test)
+            app.start_smoke_test(args.smoke_test, screenshots=not args.smoke_no_screenshots)
         root.mainloop()
         return 0
     except Exception as e:

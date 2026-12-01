@@ -1,0 +1,101 @@
+name: Desktop release
+
+on:
+  push:
+    branches: ['release/**']
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: '1'
+
+jobs:
+  build:
+    name: Build and test ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows-x64
+            os: windows-2025
+            python: '3.10'
+            python-arch: x64
+          - platform: macOS-arm64
+            os: macos-15
+            python: '3.12'
+            python-arch: arm64
+          - platform: macOS-x86_64
+            os: macos-15-intel
+            python: '3.12'
+            python-arch: x64
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: ${{ matrix.python-arch }}
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pyinstaller==6.22.3
+      - name: Run regression tests
+        run: |
+          python -m unittest discover -s tests -v
+          python validate_matrix.py
+      - name: Package and launch Windows build
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./build.ps1 -Python (Get-Command python).Source
+          $version = python -c 'from rocket import __version__; print(__version__)'
+          New-Item -ItemType Directory -Path release -Force | Out-Null
+          $archive = "release/NebulaRocket-Windows-v$version.zip"
+          Compress-Archive -LiteralPath 'dist/NebulaRocket' -DestinationPath $archive
+          python tools/smoke_package.py $archive
+      - name: Package and launch macOS build
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          PYTHON="$(command -v python)" bash build_macos.sh
+          python tools/smoke_package.py release/NebulaRocket-macOS-*.zip
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ${{ matrix.platform }}
+          path: release/*.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    name: Publish GitHub Release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          path: release
+          merge-multiple: true
+      - name: Publish verified downloads
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(python3 -c 'from rocket import __version__; print(__version__)')"
+          test "v$version" = "$GITHUB_REF_NAME"
+          git archive --format=zip --prefix="RocketFlightSimulater-$GITHUB_REF_NAME/" \
+              --output="release/NebulaRocket-Source-$GITHUB_REF_NAME.zip" HEAD
+          (cd release && sha256sum -- ./*.zip > SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+              --title "RocketFlightSimulater $GITHUB_REF_NAME" \
+              --notes-file "docs/releases/$GITHUB_REF_NAME.md" release/*.zip release/SHA256SUMS.txt

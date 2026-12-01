@@ -24,7 +24,8 @@ VIEW = '#151c27'
 
 def configure_theme(root):
     available = set(font.families(root))
-    family = next((name for name in ('Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC')
+    family = next((name for name in ('Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC',
+                                     'Hiragino Sans GB', 'Noto Sans CJK SC')
                    if name in available), 'TkDefaultFont')
     regular = (family, 9)
     bold = (family, 9, 'bold')
@@ -47,7 +48,8 @@ def configure_theme(root):
     style.configure('Warning.TLabel', foreground=WARNING)
     style.configure('Metric.TFrame', background=SURFACE)
     style.configure('MetricCaption.TLabel', background=SURFACE, foreground=MUTED, font=(family, 8))
-    style.configure('MetricValue.TLabel', background=SURFACE, foreground=TEXT, font=('Segoe UI', 12, 'bold'))
+    metric_font = 'Segoe UI' if 'Segoe UI' in available else family
+    style.configure('MetricValue.TLabel', background=SURFACE, foreground=TEXT, font=(metric_font, 12, 'bold'))
     style.configure('TButton', background=SURFACE, borderwidth=1, padding=(8, 4), anchor='center', width=0)
     style.map('TButton', background=[('disabled', PANEL), ('pressed', SELECTED), ('active', '#354357')],
               foreground=[('disabled', DIM)], bordercolor=[('focus', ACCENT), ('active', '#526888')])

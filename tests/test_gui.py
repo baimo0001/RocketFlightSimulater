@@ -1,7 +1,10 @@
 import sys
+import threading
 import tkinter as tk
 import unittest
+from time import monotonic
 from unittest.mock import patch
+from matplotlib.figure import Figure
 from rocket.project import default_project, ProjectError
 from rocket.pipeline import run_project
 from rocket.gui import App
@@ -17,6 +20,19 @@ class GuiTests(unittest.TestCase):
         self.app.dirty=False
         self.root.update_idletasks()
         self.app._close()
+
+    def wait_for(self, condition):
+        deadline = monotonic() + 4
+
+        def check():
+            if condition() or monotonic() >= deadline:
+                self.root.quit()
+            else:
+                self.root.after(12, check)
+
+        self.root.after(0, check)
+        self.root.mainloop()
+        self.assertTrue(condition(), 'The Tk callback did not complete in time')
 
     def test_unit_conversion_and_stale_result(self):
         p = self.app.get_project()
@@ -78,11 +94,117 @@ class GuiTests(unittest.TestCase):
         self.app.busy = False
 
     def test_plots_are_built_lazily_per_tab(self):
+        self.root.deiconify()
+        self.app.show_page('结果')
+        self.root.update()
         self.app.apply_result(run_project(self.app.get_project()))
+        self.root.update()
         self.assertEqual(self.app.plots_built, {'flight'})
         self.app.plot_tabs.select(self.app.plot_frames['motor'])
         self.root.update()
         self.assertEqual(self.app.plots_built, {'flight', 'motor'})
+
+    def test_hidden_results_build_no_curves_until_visible(self):
+        self.root.deiconify()
+        self.root.update()
+        self.app.apply_result(run_project(self.app.get_project()))
+        self.root.update()
+        self.assertFalse(self.app.plots_built)
+
+        self.app.show_page('结果')
+        self.root.update()
+        self.assertEqual(self.app.plots_built, {'flight'})
+
+    def test_changing_workspace_does_not_run_pending_idle_callbacks_inline(self):
+        completed = []
+        self.root.after_idle(lambda: completed.append(True))
+        self.app._workspace_changed()
+        self.assertEqual(completed, [])
+        self.root.update()
+        self.assertEqual(completed, [True])
+
+    def test_plot_canvas_defers_repeated_resize_events(self):
+        self.root.deiconify()
+        self.app.show_page('结果')
+        self.app.apply_result(run_project(self.app.get_project()))
+        self.root.update()
+        canvas = self.app.canvases[0]
+        self.wait_for(lambda: canvas.presented is not None)
+        widget = canvas.get_tk_widget()
+        previous_size = canvas.get_width_height(physical=True)
+
+        for width in (420, 430, 440):
+            widget.event_generate('<Configure>', width=width, height=300)
+        self.assertEqual(canvas.get_width_height(physical=True), previous_size)
+
+    def test_curve_is_drawn_outside_the_tk_thread(self):
+        self.root.deiconify()
+        self.app.show_page('结果')
+        self.root.update()
+        self.app.apply_result(run_project(self.app.get_project()))
+        tk_thread = threading.get_ident()
+        draw_threads = []
+        draw = Figure.draw
+
+        def record_thread(figure, renderer):
+            draw(figure, renderer)
+            draw_threads.append(threading.get_ident())
+
+        with patch.object(Figure, 'draw', record_thread):
+            self.wait_for(lambda: bool(self.app.canvases) and self.app.canvases[0].presented is not None)
+        self.assertTrue(draw_threads)
+        self.assertNotIn(tk_thread, draw_threads)
+
+    def test_previous_frame_stays_visible_during_background_resize(self):
+        self.root.deiconify()
+        self.app.show_page('结果')
+        self.app.apply_result(run_project(self.app.get_project()))
+        self.root.update()
+        canvas = self.app.canvases[0]
+        self.wait_for(lambda: canvas.presented is not None and canvas.render_future is None
+                      and canvas.resize_job is None)
+        previous = canvas.presented
+        widget = canvas.get_tk_widget()
+        image_item = widget.find_all()[0]
+        previous_image = widget.itemcget(image_item, 'image')
+        started, finish = threading.Event(), threading.Event()
+        draw = Figure.draw
+
+        def held_draw(figure, renderer):
+            started.set()
+            finish.wait(3)
+            draw(figure, renderer)
+
+        with patch.object(Figure, 'draw', held_draw):
+            try:
+                self.root.geometry(f'{self.root.winfo_width() - 60}x{self.root.winfo_height()}')
+                self.wait_for(started.is_set)
+                self.assertFalse(finish.is_set())
+                self.assertEqual(widget.itemcget(image_item, 'image'), previous_image)
+                self.assertEqual(canvas.presented, previous)
+            finally:
+                finish.set()
+            self.wait_for(lambda: canvas.presented != previous)
+
+        self.assertNotEqual(widget.itemcget(image_item, 'image'), previous_image)
+        self.assertEqual(canvas.presented.width, widget.winfo_width())
+
+    def test_toolbar_history_updates_the_rendered_view(self):
+        self.root.deiconify()
+        self.app.show_page('结果')
+        self.app.apply_result(run_project(self.app.get_project()))
+        self.root.update()
+        canvas = self.app.canvases[0]
+        self.wait_for(lambda: canvas.presented is not None)
+        axis = canvas.figure.axes[0]
+        original = axis.get_xlim()
+        canvas.toolbar.push_current()
+        axis.set_xlim(1, 4)
+        canvas.toolbar.push_current()
+        canvas.draw_idle()
+        self.wait_for(lambda: canvas.presented.limits[0]['xlim'] == (1, 4))
+        canvas.toolbar.back()
+        self.wait_for(lambda: canvas.presented.limits[0]['xlim'] == original)
 
     @unittest.skipUnless(sys.platform == 'win32', 'Windows only')
     def test_repaint_does_not_enable_composited_window_style(self):

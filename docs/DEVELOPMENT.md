@@ -1,10 +1,11 @@
 # 开发指南
 
-Python 入口是 `app.py`。Windows 图形界面使用 Tkinter/ttk，绘图使用 Matplotlib，数值计算使用 NumPy 和 SciPy。图形界面和命令行共用计算入口。
+Python 入口是 `app.py`。Windows 和 macOS 图形界面使用 Tkinter/ttk，绘图使用 Matplotlib，数值计算使用 NumPy 和 SciPy。图形界面和命令行共用计算入口。
 
 | 路径 | 职责 |
 | --- | --- |
 | `rocket/gui.py`、`rocket/ui_style.py` | 中文界面、组件编辑、主题与图表交互 |
+| `rocket/plot_view.py` | 后台绘制曲线，向 Tk 提交完整图像，保留图表导航 |
 | `rocket/project.py` | 项目格式、参数校验、文件加载与保存 |
 | `rocket/pipeline.py` | 运行一次仿真并返回输入快照、分析及飞行结果 |
 | `rocket/flight.py`、`rocket/analysis.py` | 飞行事件积分、质量与静稳定、结构校核 |
@@ -30,5 +31,17 @@ Python 入口是 `app.py`。Windows 图形界面使用 Tkinter/ttk，绘图使�
 ```
 
 可用 `-Python` 指定另一个环境的 Python 可执行文件。构建输出为 `dist/NebulaRocket/`。分发时压缩整个目录。发布前应将其复制到另一目录，再用其中的 EXE 打开示例、运行仿真并导出报告。
+
+## 构建 macOS 便携包
+
+使用与目标芯片架构一致的 Python 3.12。运行 `python3.12 -m tkinter` 可检查 Tkinter 是否可用。配置好 README 中的虚拟环境后执行：
+
+```bash
+.venv/bin/python -m pip install pyinstaller==6.22.3
+bash build_macos.sh
+.venv/bin/python tools/smoke_package.py release/NebulaRocket-macOS-*.zip
+```
+
+构建生成 `dist/NebulaRocket.app` 及对应架构的 ZIP。发布流程分别在 Windows、macOS Apple 芯片和 macOS Intel 运行器上打包。每份 ZIP 都会在解压后启动应用，打开两个示例，验证三个曲线页及报告导出。
 
 提交内容以源码、公开示例、文档和测试为主。`.gitignore` 已忽略构建产物、虚拟环境、运行日志和本地验证输出。

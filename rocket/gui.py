@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 import copy
 import json
 import math
@@ -7,12 +8,13 @@ import threading
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
+from time import monotonic
 
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+from .plot_view import ChineseToolbar, PlotCanvas
 from .project import default_project, validate_project, load_project, save_project, ProjectError
 from .motor import build_motor, read_curve, read_eng
 from .pipeline import run_project
-from .report import make_figure, summary_text, EVENT_LABELS, STATUS_LABELS
+from .report import export_report, summary_text, EVENT_LABELS, STATUS_LABELS
 from . import ui_style as ui
 
 
@@ -25,32 +27,6 @@ COMPONENTS = {
     'motor': ('发动机', '发动机', None),
     'structure': ('壳体与连接件', '结构', None),
 }
-
-
-class ChineseToolbar(NavigationToolbar2Tk):
-    toolitems = (('Home', '恢复原始视图', 'home', 'home'),
-                 ('Back', '返回上一个视图', 'back', 'back'),
-                 ('Forward', '前往下一个视图', 'forward', 'forward'),
-                 (None, None, None, None), ('Pan', '拖动以平移视图', 'move', 'pan'),
-                 ('Zoom', '框选缩放区域', 'zoom_to_rect', 'zoom'),
-                 (None, None, None, None), ('Save', '保存当前图表', 'filesave', 'save_figure'))
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.configure(bg=ui.PANEL, bd=0)
-        for child in self.winfo_children():
-            child.configure(background=ui.PANEL)
-            if isinstance(child, tk.Label):
-                child.configure(foreground=ui.MUTED)
-
-    def _Button(self, text, image_file, toggle, command):
-        button = super()._Button(text, image_file, toggle, command)
-        button.configure(bg=ui.PANEL, fg=ui.TEXT, activebackground=ui.SELECTED,
-                         activeforeground=ui.TEXT, highlightthickness=0)
-        if toggle:
-            button.configure(selectcolor=ui.SELECTED)
-        self._set_image_for_button(button)
-        return button
 
 
 def get_value(data, path):
@@ -80,6 +56,12 @@ class App:
         self.icons = {}
         self.canvases = []
         self.scrollers = {}
+        self.render_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='plot')
+        self.export_future = None
+        self.layout_job = None
+        self.plot_job = None
+        self.split_workspace = None
+        self.motor_split_ready = self.results_split_ready = False
         self.active_component = None
         self.messages = queue.Queue()
         self.cancel = threading.Event()
@@ -101,7 +83,8 @@ class App:
         self.load_into_form(self.project)
         self.show_page('概览')
         self.poll_id = root.after(100, self._poll)
-        root.bind('<Configure>', self._window_resized)
+        if sys.platform == 'win32':
+            root.bind('<Configure>', self._window_resized)
         root.protocol('WM_DELETE_WINDOW', self._close)
 
     def icon(self, name, color=ui.ACCENT, points=12):
@@ -131,6 +114,8 @@ class App:
             self.tool_button(toolbar, label, command, glyph).pack(side='left', padx=(0, 5))
             for variant in (key, key.upper()):
                 self.root.bind(f'<Control-{variant}>', lambda event, action=command: action())
+                if sys.platform == 'darwin':
+                    self.root.bind(f'<Command-{variant}>', lambda event, action=command: action())
         ttk.Separator(toolbar, orient='vertical').pack(side='left', fill='y', padx=(6, 10), pady=5)
         self.tool_button(toolbar, '模型说明', self._show_help).pack(side='left')
         self.run_button = self.tool_button(toolbar, '运行仿真', self.run, 'run', 'Primary.TButton')
@@ -205,29 +190,24 @@ class App:
         self.schematic.bind('<Configure>',lambda e:self.draw_schematic())
         self.results_banner=tk.StringVar(value='尚未运行仿真')
         self.main_tabs.bind('<<NotebookTabChanged>>', self._workspace_changed)
-        self.layout_job=self.root.after(250,self.arrange_panes)
+        self.workspace.bind('<Configure>', self._workspace_changed)
 
     def _show_help(self):
         messagebox.showinfo('模型说明', '适用范围为单级、亚声速、一维竖直飞行。\n模型假设及公式见应用附带的模型说明。', parent=self.root)
 
     def arrange_panes(self):
-        self.root.update_idletasks()
-        selected_workspace = self.main_tabs.select()
-        if self.workspace.winfo_height() > 100 and selected_workspace != getattr(self, 'split_workspace', None):
-            self.split_workspace = selected_workspace
-            fraction = .53 if selected_workspace == str(self.design_tab) else .71
+        self.layout_job = None
+        designing = self.main_tabs.select() == str(self.design_tab)
+        if self.workspace.winfo_height() > 100 and designing != self.split_workspace:
+            self.split_workspace = designing
+            fraction = .53 if designing else .71
             self.workspace.sashpos(0, int(self.workspace.winfo_height() * fraction))
-        if self.motor_split.winfo_ismapped() and self.motor_split.winfo_width() > 100:
-            if not getattr(self, 'motor_split_ready', False):
-                self.motor_split.sashpos(0, int(self.motor_split.winfo_width() * .49))
-                self.motor_split_ready = True
-        if hasattr(self,'results_split') and self.results_split.winfo_ismapped() and self.results_split.winfo_width()>100:
-            if not getattr(self, 'results_split_ready', False):
-                self.results_split.sashpos(0, min(360, int(self.results_split.winfo_width() * .27)))
-                self.results_split_ready = True
-        if hasattr(self,'fit_job'):
-            self.root.after_cancel(self.fit_job)
-        self.fit_job=self.root.after(120,self.fit_plots)
+        if not self.motor_split_ready and self.motor_split.winfo_ismapped() and self.motor_split.winfo_width() > 100:
+            self.motor_split.sashpos(0, int(self.motor_split.winfo_width() * .49))
+            self.motor_split_ready = True
+        if not self.results_split_ready and self.results_split.winfo_ismapped() and self.results_split.winfo_width() > 100:
+            self.results_split.sashpos(0, min(360, int(self.results_split.winfo_width() * .27)))
+            self.results_split_ready = True
 
     def _window_resized(self, event):
         if event.widget != self.root:
@@ -235,23 +215,6 @@ class App:
         if hasattr(self, 'repaint_job'):
             self.root.after_cancel(self.repaint_job)
         self.repaint_job = self.root.after(180, self.repaint_window)
-
-    def fit_plots(self):
-        # Windows DPI scaling can update the backing store after the first layout.
-        # Fit once the panes are mapped, using actual widget pixels.
-        # Only redraw visible plots whose pixel size actually changed.
-        for canvas in self.canvases:
-            widget=canvas.get_tk_widget()
-            if not widget.winfo_ismapped():
-                continue
-            size=(widget.winfo_width(), widget.winfo_height())
-            if size[0]<=50 or size[1]<=50 or getattr(canvas, 'fitted_size', None)==size:
-                continue
-            canvas.fitted_size=size
-            event=tk.Event();event.width,event.height=size
-            canvas.resize(event)
-            canvas.draw_idle()
-        self.repaint_window()
 
     def repaint_window(self):
         if sys.platform != 'win32' or not self.root.winfo_ismapped():
@@ -277,7 +240,8 @@ class App:
         redraw(window, None, None, invalidate_children_now)
 
     def _workspace_changed(self, event=None):
-        self.arrange_panes()
+        if self.layout_job is None:
+            self.layout_job = self.root.after_idle(self.arrange_panes)
 
     def show_page(self, key, title=None):
         if key=='发动机':
@@ -297,9 +261,6 @@ class App:
             if title is None:
                 self.active_component = None
                 self.draw_schematic()
-        if hasattr(self,'show_layout_job'):
-            self.root.after_cancel(self.show_layout_job)
-        self.show_layout_job=self.root.after_idle(self.arrange_panes)
 
     def _component_selected(self, event=None):
         selected=self.component_tree.selection()
@@ -378,7 +339,8 @@ class App:
         inner.bind('<Configure>', lambda e: canvas.configure(scrollregion=canvas.bbox('all')))
         canvas.bind('<Configure>', lambda e: canvas.itemconfigure(window, width=e.width))
         def wheel(e):
-            canvas.yview_scroll(int(-e.delta/120), 'units')
+            steps = int(e.delta) if sys.platform == 'darwin' else int(e.delta/120)
+            canvas.yview_scroll(-steps, 'units')
             return 'break'
         # Scope the binding to each page's descendants; do not hijack plot scrolling.
         host.bind('<Enter>', lambda e: canvas.bind_all('<MouseWheel>', wheel))
@@ -440,6 +402,7 @@ class App:
         page = self.pages['发动机']
         columns = ttk.Panedwindow(page, orient='horizontal'); columns.pack(fill='both', expand=True)
         self.motor_split = columns
+        columns.bind('<Map>', self._workspace_changed)
         left, right = ttk.Frame(columns), ttk.Frame(columns)
         columns.add(left, weight=3); columns.add(right, weight=2)
         inner = self._scroll(left)
@@ -549,6 +512,7 @@ class App:
             ttk.Label(card, textvariable=value, style='MetricValue.TLabel').pack(anchor='w')
         panes = ttk.Panedwindow(self.pages['结果'], orient='horizontal'); panes.pack(fill='both', expand=True)
         self.results_split=panes
+        panes.bind('<Map>', self._workspace_changed)
         left, right = ttk.Frame(panes,width=350,height=200), ttk.Frame(panes,width=700,height=200)
         left.pack_propagate(False);right.pack_propagate(False)
         panes.add(left, weight=1); panes.add(right, weight=3)
@@ -568,7 +532,8 @@ class App:
             self.event_tree.heading(key, text=label); self.event_tree.column(key, width=110, anchor='center')
         self.event_tree.pack(fill='both', expand=True, padx=12, pady=12)
         self.plots_built = set()
-        self.plot_tabs.bind('<<NotebookTabChanged>>', self._build_visible_plot)
+        self.plot_tabs.bind('<<NotebookTabChanged>>', self._queue_visible_plot)
+        self.plot_tabs.bind('<Map>', self._queue_visible_plot)
 
     def _text_changed(self, widget):
         if widget.edit_modified():
@@ -650,13 +615,8 @@ class App:
         self.structure_text.set('尚未运行当前项目的结构与静稳定计算。')
         self.result_text.configure(state='normal');self.result_text.delete('1.0','end')
         self.result_text.insert('1.0','尚未运行当前项目。');self.result_text.configure(state='disabled')
-        for canvas in self.canvases:
-            canvas.figure.clear()
-        self.canvases=[]
-        self.plots_built=set()
+        self._clear_plots()
         for kind in ['flight','motor','stability']:
-            for child in self.plot_frames[kind].winfo_children():
-                child.destroy()
             placeholder = ttk.Label(self.plot_frames[kind], text='运行仿真后显示曲线', style='Subtitle.TLabel')
             placeholder.place(relx=.5, rely=.5, anchor='center')
         for child in self.event_tree.get_children():
@@ -870,7 +830,7 @@ class App:
         self._guard(action)
 
     def import_motor(self):
-        path = filedialog.askopenfilename(filetypes=[('推力曲线','*.csv *.eng'),('CSV','*.csv'),('RASP','*.eng')], parent=self.root)
+        path = filedialog.askopenfilename(filetypes=[('推力曲线', ('*.csv', '*.eng')), ('CSV','*.csv'), ('RASP','*.eng')], parent=self.root)
         if not path:
             return
         def action():
@@ -923,13 +883,12 @@ class App:
             self.progress.pack_forget()
             self.cancel_button.pack_forget()
             if kind=='result':
-                self.show_page('结果');self.root.update_idletasks()
+                self.show_page('结果')
                 self.apply_result(payload)
                 if self.revision != self.run_revision:
                     self.invalidate()
-                self.show_page('结果')
                 if self.smoke_path:
-                    self.root.after(800,self._finish_smoke)
+                    self._finish_smoke()
             else:
                 self.status.set(payload)
                 if self.smoke_path:
@@ -941,6 +900,7 @@ class App:
                     messagebox.showerror('计算未完成',payload,parent=self.root)
         except queue.Empty:
             pass
+        self._poll_export()
         if self.root.winfo_exists():
             self.poll_id=self.root.after(100,self._poll)
 
@@ -956,15 +916,8 @@ class App:
         self.result_text.configure(state='normal'); self.result_text.delete('1.0','end')
         self.result_text.insert('1.0', summary_text(result, include_overview=False))
         self.result_text.configure(state='disabled')
-        for canvas in self.canvases:
-            canvas.figure.clear()
-        self.canvases=[]
-        self.plots_built=set()
-        for kind in ['flight','motor','stability']:
-            for child in self.plot_frames[kind].winfo_children():
-                child.destroy()
-        # Build figures lazily: only the tab being viewed is rendered now.
-        self._build_visible_plot()
+        self._clear_plots()
+        self._queue_visible_plot()
         for row in self.event_tree.get_children():
             self.event_tree.delete(row)
         for e in result['flight']['events']:
@@ -972,13 +925,25 @@ class App:
         a=result['analysis']
         self.structure_text.set(f"压心 {a['cp_m']*1000:.1f} mm；点火/燃尽重心 {a['cg_initial_m']*1000:.1f} / {a['cg_burnout_m']*1000:.1f} mm。\n"
                                 f"结构状态详见结果页。几何壳体参考质量 {a['structure']['shell_mass_kg']*1000:.2f} g（未自动计入质量表）。")
-        self.export_button.state(['!disabled'])
+        if self.export_future is None:
+            self.export_button.state(['!disabled'])
         self.status.set('仿真完成 · '+STATUS_LABELS[flight['status']])
-        self.arrange_panes()
         self.draw_schematic()
 
-    def _build_visible_plot(self, event=None):
-        if not self.result:
+    def _clear_plots(self):
+        for kind in ('flight', 'motor', 'stability'):
+            for child in self.plot_frames[kind].winfo_children():
+                child.destroy()
+        self.canvases.clear()
+        self.plots_built.clear()
+
+    def _queue_visible_plot(self, event=None):
+        if self.result and self.plot_job is None:
+            self.plot_job = self.root.after_idle(self._build_visible_plot)
+
+    def _build_visible_plot(self):
+        self.plot_job = None
+        if not self.result or not self.plot_tabs.winfo_ismapped():
             return
         selected=self.plot_tabs.select()
         kind=next((k for k,v in self.plot_frames.items() if str(v)==selected),'flight')
@@ -991,15 +956,15 @@ class App:
         parent=self.plot_frames[kind]
         for child in parent.winfo_children():
             child.destroy()
-        fig=make_figure(self.result,'flight_combined' if kind=='flight' else kind)
-        ui.style_plot(fig)
-        canvas=FigureCanvasTkAgg(fig,master=parent)
-        toolbar=ChineseToolbar(canvas,parent,pack_toolbar=False)
-        toolbar.pack(side='bottom',fill='x'); canvas.get_tk_widget().pack(fill='both',expand=True)
-        canvas.draw_idle(); self.canvases.append(canvas)
-        if hasattr(self,'fit_job'):
-            self.root.after_cancel(self.fit_job)
-        self.fit_job=self.root.after(120,self.fit_plots)
+        self.canvases.append(self._mount_plot(parent, kind))
+
+    def _mount_plot(self, parent, kind):
+        canvas = PlotCanvas(self.result, 'flight_combined' if kind == 'flight' else kind,
+                            parent, self.render_executor)
+        toolbar = ChineseToolbar(canvas, parent, pack_toolbar=False)
+        toolbar.pack(side='bottom', fill='x')
+        canvas.get_tk_widget().pack(fill='both', expand=True)
+        return canvas
 
     def popout_plot(self):
         if not self.result:
@@ -1011,24 +976,29 @@ class App:
         top=tk.Toplevel(self.root);top.title('仿真图表'+(' · 上次结果（参数已修改）' if self.stale else ''))
         top.geometry(f"{min(1200, top.winfo_screenwidth()-70)}x{min(720, top.winfo_screenheight()-90)}")
         top.configure(bg=ui.PANEL)
-        fig=make_figure(self.result,'flight_combined' if kind=='flight' else kind)
-        ui.style_plot(fig)
-        canvas=FigureCanvasTkAgg(fig,master=top)
-        toolbar=ChineseToolbar(canvas,top,pack_toolbar=False);toolbar.pack(side='bottom',fill='x')
-        canvas.get_tk_widget().pack(fill='both',expand=True);canvas.draw()
-        top.protocol('WM_DELETE_WINDOW',lambda:(fig.clear(),top.destroy()))
+        self._mount_plot(top, kind)
 
     def export(self):
-        if not self.result or self.stale:
+        if not self.result or self.stale or self.export_future is not None:
             return
         folder=filedialog.askdirectory(title='选择报告保存位置（将新建本次报告子目录）',parent=self.root)
         if folder:
             from datetime import datetime
             target=Path(folder)/('火箭仿真报告_'+datetime.now().strftime('%Y%m%d_%H%M%S_%f'))
-            path=self._guard(lambda: __import__('rocket.report',fromlist=['export_report']).export_report(self.result,target))
-            if path:
-                self.status.set('报告已导出：'+str(path))
-                messagebox.showinfo('报告已导出',str(path)+'\n用浏览器打开 report.html，可打印为 PDF。',parent=self.root)
+            self.export_button.state(['disabled'])
+            self.status.set('正在生成报告…')
+            self.export_future = self.render_executor.submit(export_report, self.result, target)
+
+    def _poll_export(self):
+        if self.export_future is None or not self.export_future.done():
+            return
+        completed, self.export_future = self.export_future, None
+        if self.result and not self.stale and not self.busy:
+            self.export_button.state(['!disabled'])
+        path = self._guard(completed.result)
+        if path:
+            self.status.set('报告已导出：' + str(path))
+            messagebox.showinfo('报告已导出', str(path) + '\n用浏览器打开 report.html，可打印为 PDF。', parent=self.root)
 
     def _close(self):
         if not self.smoke_path and not self._confirm_discard():
@@ -1038,17 +1008,20 @@ class App:
             self.root.after_cancel(self.poll_id)
             if hasattr(self,'preview_job'):
                 self.root.after_cancel(self.preview_job)
-            for key in ['layout_job','show_layout_job','fit_job','repaint_job']:
-                if hasattr(self,key):
-                    self.root.after_cancel(getattr(self,key))
+            for job in (self.layout_job, self.plot_job, getattr(self, 'repaint_job', None)):
+                if job is not None:
+                    self.root.after_cancel(job)
         except (tk.TclError,AttributeError):
             pass
         self.root.destroy()
+        self.render_executor.shutdown(wait=False, cancel_futures=True)
 
-    def start_smoke_test(self,path):
+    def start_smoke_test(self, path, screenshots=True):
         self.smoke_path=Path(path)
-        self.root.after(720, self._capture_opening_view)
-        self.root.after(1050,self.run)
+        self.smoke_screenshots = screenshots
+        if screenshots:
+            self.root.after(720, self._capture_opening_view)
+        self.root.after(1050 if screenshots else 80, self.run)
 
     def _capture_opening_view(self):
         self.smoke_path.mkdir(parents=True, exist_ok=True)
@@ -1069,9 +1042,45 @@ class App:
         ImageGrab.grab(bbox=box, include_layered_windows=True).save(path)
 
     def _finish_smoke(self):
-        from .report import export_report
-        d=self.smoke_path; d.mkdir(parents=True,exist_ok=True)
-        export_report(self.result,d/'report')
+        d = self.smoke_path
+        d.mkdir(parents=True, exist_ok=True)
+        kinds = ('flight', 'motor', 'stability')
+        verified = []
+        deadline = monotonic() + 25
+
+        def wait_for_plot(kind):
+            if self.plots_built and self.canvases[-1].presented is not None and kind in self.plots_built:
+                verified.append(kind)
+                if len(verified) < len(kinds):
+                    next_kind = kinds[len(verified)]
+                    self.plot_tabs.select(self.plot_frames[next_kind])
+                    self.root.after(25, wait_for_plot, next_kind)
+                else:
+                    self.plot_tabs.select(self.plot_frames['flight'])
+                    self._smoke_report(verified)
+            elif monotonic() >= deadline:
+                (d / 'error.txt').write_text(f'Plot did not render: {kind}', encoding='utf-8')
+                self._close()
+            else:
+                self.root.after(25, wait_for_plot, kind)
+
+        self.plot_tabs.select(self.plot_frames['flight'])
+        self.root.after(25, wait_for_plot, 'flight')
+
+    def _smoke_report(self, verified):
+        d = self.smoke_path
+        export_report(self.result, d / 'report')
+
+        def finish():
+            snapshot = {'ok': True, 'plots': verified, 'summary': self.result['flight']['summary'],
+                        'status': self.result['flight']['status']}
+            (d / 'smoke.json').write_text(json.dumps(snapshot, ensure_ascii=False, indent=2), encoding='utf-8')
+            self._close()
+
+        if not self.smoke_screenshots:
+            finish()
+            return
+
         def capture(name):
             self._capture_window(d/f'app-{name}.png')
 
@@ -1087,9 +1096,7 @@ class App:
 
         def next_view(index):
             if index == len(views):
-                snapshot = {'ok': True, 'summary': self.result['flight']['summary'], 'status': self.result['flight']['status']}
-                (d/'smoke.json').write_text(json.dumps(snapshot, ensure_ascii=False, indent=2), encoding='utf-8')
-                self._close()
+                finish()
                 return
             name, display = views[index]
             display()

@@ -6,7 +6,8 @@ from matplotlib.figure import Figure
 from matplotlib import rcParams
 from .project import save_project
 
-rcParams['font.sans-serif'] = ['Microsoft YaHei', 'SimHei', 'DejaVu Sans']
+rcParams['font.sans-serif'] = ['Microsoft YaHei', 'SimHei', 'PingFang SC', 'Heiti SC',
+                             'Songti SC', 'Arial Unicode MS', 'Noto Sans CJK SC', 'DejaVu Sans']
 rcParams['axes.unicode_minus'] = False
 
 EVENT_LABELS = {'ignition':'点火', 'liftoff':'起飞', 'rail_exit':'离轨', 'burnout':'燃尽',
