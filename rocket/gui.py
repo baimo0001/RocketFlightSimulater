@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import copy
 import json
+import logging
 import math
 import queue
 import sys
@@ -10,12 +11,12 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 from time import monotonic
 
-from .plot_view import ChineseToolbar, PlotCanvas
 from .project import default_project, validate_project, load_project, save_project, ProjectError
-from .motor import build_motor, read_curve, read_eng
-from .pipeline import run_project
 from .report import export_report, summary_text, EVENT_LABELS, STATUS_LABELS
 from . import ui_style as ui
+
+
+log = logging.getLogger(__name__)
 
 
 COMPONENTS = {
@@ -42,6 +43,22 @@ def put_value(data, path, value):
     data[keys[-1]] = value
 
 
+def _analyze_preview(project):
+    from .analysis import analyze
+    from .motor import build_motor
+
+    try:
+        return analyze(project, build_motor(project))
+    except (ValueError, ArithmeticError):
+        return None
+
+
+def _plot_widgets():
+    from .plot_view import ChineseToolbar, PlotCanvas
+
+    return ChineseToolbar, PlotCanvas
+
+
 class App:
     def __init__(self, root, project=None):
         self.root = root
@@ -49,6 +66,7 @@ class App:
         self.result = None
         self.stale = True
         self.dirty = False
+        self.closed = False
         self.loading = False
         self.busy = False
         self.revision = 0
@@ -57,9 +75,17 @@ class App:
         self.canvases = []
         self.scrollers = {}
         self.render_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='plot')
+        self.preview_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='preview')
+        self.preview_future = self.preview_project = self.preview_analysis = None
         self.export_future = None
+        self.poll_id = self.preview_job = self.repaint_job = self.schematic_job = None
+        self.focus_job = self.backend_job = None
+        self.window_size = None
+        self.resize_bindtag = None
+        self.resize_callback = None
         self.layout_job = None
         self.plot_job = None
+        self.motor_preload_job = None
         self.split_workspace = None
         self.motor_split_ready = self.results_split_ready = False
         self.active_component = None
@@ -82,9 +108,13 @@ class App:
         self._results_page()
         self.load_into_form(self.project)
         self.show_page('概览')
-        self.poll_id = root.after(100, self._poll)
         if sys.platform == 'win32':
-            root.bind('<Configure>', self._window_resized)
+            # Toplevel widget bindings also run for every descendant. A tag
+            # carried only by this window avoids hundreds of Python callbacks
+            # while Tk lays out child fields during resizing and tab changes.
+            self.resize_bindtag = f'NebulaResize{id(self)}'
+            self.resize_callback = root.bind_class(self.resize_bindtag, '<Configure>', self._window_resized)
+            root.bindtags((self.resize_bindtag, *root.bindtags()))
         root.protocol('WM_DELETE_WINDOW', self._close)
 
     def icon(self, name, color=ui.ACCENT, points=12):
@@ -188,7 +218,7 @@ class App:
         ttk.Label(viewbar,textvariable=self.overview_text,style='Subtitle.TLabel').pack(side='right')
         self.schematic=tk.Canvas(self.preview,height=300,bg=ui.VIEW,highlightthickness=1,highlightbackground=ui.LINE)
         self.schematic.pack(fill='both',expand=True)
-        self.schematic.bind('<Configure>',lambda e:self.draw_schematic())
+        self.schematic.bind('<Configure>', self._queue_schematic)
         self.results_banner=tk.StringVar(value='尚未运行仿真')
         self.main_tabs.bind('<<NotebookTabChanged>>', self._workspace_changed)
         self.main_tabs.bind('<<NotebookTabChanged>>', self._queue_visible_plot, add='+')
@@ -215,11 +245,17 @@ class App:
             self.workspace.sashpos(0, int(height * (.53 if designing else .71)))
 
     def _window_resized(self, event):
-        if event.widget != self.root:
+        size = (event.width, event.height)
+        if event.widget != self.root or size == self.window_size:
             return
-        if hasattr(self, 'repaint_job'):
+        self.window_size = size
+        if self.repaint_job is not None:
             self.root.after_cancel(self.repaint_job)
-        self.repaint_job = self.root.after(180, self.repaint_window)
+        self.repaint_job = self.root.after(180, self._repaint_after_resize)
+
+    def _repaint_after_resize(self):
+        self.repaint_job = None
+        self.repaint_window()
 
     def repaint_window(self):
         if sys.platform != 'win32' or not self.root.winfo_ismapped():
@@ -235,14 +271,14 @@ class App:
         outer_window.restype = wintypes.HWND
         redraw = user32.RedrawWindow
         redraw.argtypes = [wintypes.HWND, ctypes.c_void_p, ctypes.c_void_p, wintypes.UINT]
-        invalidate_children_now = 0x0001 | 0x0004 | 0x0080 | 0x0100
+        invalidate_children = 0x0001 | 0x0004 | 0x0080
         handle = self.root.winfo_id()
         window = outer_window(handle) or handle
         # A one-shot redraw is enough to clear stale pixels. Do not set
         # WS_EX_COMPOSITED: with Tk child windows it causes an endless
         # WM_PAINT storm that keeps the event loop 100% busy (lag, dropped
         # frames, slow clicks).
-        redraw(window, None, None, invalidate_children_now)
+        redraw(window, None, None, invalidate_children)
 
     def _workspace_changed(self, event=None):
         if self.layout_job is None:
@@ -309,8 +345,15 @@ class App:
         self.focus_field('name')
 
     def focus_field(self, path):
+        if self.focus_job is not None:
+            self.root.after_cancel(self.focus_job)
+        self.focus_job = self.root.after_idle(self._focus_field, path)
+
+    def _focus_field(self, path):
+        self.focus_job = None
         widget = self.fields[path][-1]
-        self.root.update_idletasks()
+        if not widget.winfo_ismapped():
+            return
         group = widget.master
         inner = group.master
         canvas = self.scrollers.get(inner)
@@ -353,8 +396,12 @@ class App:
             steps = int(e.delta) if sys.platform == 'darwin' else int(e.delta/120)
             canvas.yview_scroll(-steps, 'units')
             return 'break'
+        # Register once on the owning widget. Reusing its Tcl binding for the
+        # active page avoids leaking a global command on every pointer entry.
+        canvas.bind('<MouseWheel>', wheel)
+        wheel_binding = canvas.bind('<MouseWheel>')
         # Scope the binding to each page's descendants; do not hijack plot scrolling.
-        host.bind('<Enter>', lambda e: canvas.bind_all('<MouseWheel>', wheel))
+        host.bind('<Enter>', lambda e: canvas.bind_all('<MouseWheel>', wheel_binding))
         def leave(e):
             # Moving onto a child field also sends <Leave>; keep scrolling then.
             under = host.winfo_containing(e.x_root, e.y_root)
@@ -563,11 +610,12 @@ class App:
         self.export_button.state(['disabled'])
         self.status.set('参数已修改，运行仿真可更新结果。')
         self.results_banner.set('参数已修改 · 以下数据来自上次仿真' if self.result else '等待运行仿真')
-        if hasattr(self,'preview_job'):
+        if self.preview_job is not None:
             self.root.after_cancel(self.preview_job)
         self.preview_job=self.root.after(350,self._update_live_preview)
 
     def _update_live_preview(self):
+        self.preview_job = None
         try:
             self.project = self.get_project()
             self._sync_component_tree()
@@ -642,6 +690,7 @@ class App:
 
     def get_project(self):
         p = copy.deepcopy(self.project)
+        defaults = default_project()
         for path, variable in self.variables.items():
             factor, choices, boolean, optional, label, widget = self.fields[path]
             raw = variable.get()
@@ -652,7 +701,7 @@ class App:
                     value = bool(raw)
                 elif optional and not str(raw).strip():
                     value = None
-                elif isinstance(get_value(default_project(), path), (float, int)) or optional:
+                elif isinstance(get_value(defaults, path), (float, int)) or optional:
                     value = float(raw)/factor
                 else:
                     value = str(raw)
@@ -679,6 +728,14 @@ class App:
         validate_project(p)
         return p
 
+    def _queue_schematic(self, event=None):
+        if self.schematic_job is None:
+            self.schematic_job = self.root.after(16, self._redraw_schematic)
+
+    def _redraw_schematic(self):
+        self.schematic_job = None
+        self.draw_schematic()
+
     def draw_schematic(self):
         if not hasattr(self, 'schematic'):
             return
@@ -687,7 +744,7 @@ class App:
         c = self.schematic
         c.delete('all')
         width, height = c.winfo_width(), c.winfo_height()
-        if width < 120 or height < 90:
+        if width <= 145 or height < 90:
             return
         length = body['length_m']
         radius = body['diameter_m']/2
@@ -762,15 +819,24 @@ class App:
     def _preview_analysis(self, project):
         if self.result and not self.stale:
             return self.result['analysis']
-        if getattr(self, 'preview_project', None) is not project:
+        if self.preview_project is not project:
+            if self.preview_future is not None:
+                self.preview_future.cancel()
             self.preview_project = project
             self.preview_analysis = None
-            try:
-                from .analysis import analyze
-                self.preview_analysis = analyze(project, build_motor(project))
-            except (ValueError, ArithmeticError):
-                pass
+            self.preview_future = self.preview_executor.submit(_analyze_preview, project)
+            self._queue_poll()
         return self.preview_analysis
+
+    def _poll_preview(self):
+        if self.preview_future is not None and self.preview_future.done():
+            completed, self.preview_future = self.preview_future, None
+            try:
+                self.preview_analysis = completed.result()
+            except Exception:
+                log.exception('Could not update design preview')
+            if self.preview_analysis is not None and self.preview_project is self.project:
+                self._queue_schematic()
 
     def _open_preview_component(self, event):
         current = self.schematic.find_withtag('current')
@@ -838,6 +904,8 @@ class App:
 
     def check(self):
         def action():
+            from .motor import build_motor
+
             p = self.get_project(); m = build_motor(p)
             self.project = p; self.draw_schematic()
             self.status.set(f'参数检查通过 · 总冲 {m.total_impulse_ns:.3f} N·s · 推进剂 {m.propellant_mass_kg*1000:.2f} g')
@@ -848,6 +916,8 @@ class App:
         if not path:
             return
         def action():
+            from .motor import build_motor, read_curve, read_eng
+
             if Path(path).suffix.lower() == '.eng':
                 records = read_eng(path)
                 index = 0
@@ -883,14 +953,25 @@ class App:
         self.cancel_button.pack(side='right', padx=(6, 6), before=self.run_button)
         self.progress.pack(side='right', padx=(6, 3))
         self.status.set('正在计算发动机、结构、静稳定与飞行回收…'); self.progress.start(40)
+        messages, cancel = self.messages, self.cancel
         def work():
             try:
-                self.messages.put(('result',run_project(p,self.cancel)))
+                from .pipeline import run_project
+
+                result = run_project(p, cancel)
+                _plot_widgets()
+                messages.put(('result', result))
             except Exception as e:
-                self.messages.put(('error',str(e)))
+                messages.put(('error',str(e)))
         threading.Thread(target=work,daemon=True).start()
+        self._queue_poll()
+
+    def _queue_poll(self):
+        if not self.closed and self.poll_id is None:
+            self.poll_id = self.root.after(25, self._poll)
 
     def _poll(self):
+        self.poll_id = None
         try:
             kind,payload=self.messages.get_nowait()
             self.busy=False; self.progress.stop(); self.run_button.state(['!disabled']); self.cancel_button.state(['disabled'])
@@ -912,9 +993,12 @@ class App:
                     messagebox.showerror('计算未完成',payload,parent=self.root)
         except queue.Empty:
             pass
-        if self.root.winfo_exists():
-            self.poll_id=self.root.after(100,self._poll)
+        if self.closed:
+            return
+        self._poll_preview()
         self._poll_export()
+        if self.busy or self.preview_future is not None or self.export_future is not None:
+            self._queue_poll()
 
     def apply_result(self, result):
         self.result=result; self.stale=False
@@ -943,6 +1027,9 @@ class App:
         self.draw_schematic()
 
     def _clear_plots(self):
+        if self.motor_preload_job is not None:
+            self.root.after_cancel(self.motor_preload_job)
+            self.motor_preload_job = None
         for kind in ('flight', 'motor', 'stability'):
             for child in self.plot_frames[kind].winfo_children():
                 child.destroy()
@@ -970,15 +1057,52 @@ class App:
         parent=self.plot_frames[kind]
         for child in parent.winfo_children():
             child.destroy()
-        self.canvases.append(self._mount_plot(parent, kind))
+        canvas = self._mount_plot(parent, kind)
+        self.canvases.append(canvas)
+        return canvas
+
+    def warm_plot_backend(self):
+        self.backend_job = None
+        if not self.closed:
+            self.render_executor.submit(_plot_widgets)
 
     def _mount_plot(self, parent, kind):
+        ChineseToolbar, PlotCanvas = _plot_widgets()
+        on_ready = self._queue_motor_preload if parent is self.plot_frames['flight'] else None
         canvas = PlotCanvas(self.result, 'flight_combined' if kind == 'flight' else kind,
-                            parent, self.render_executor)
+                            parent, self.render_executor, on_ready=on_ready)
         toolbar = ChineseToolbar(canvas, parent, pack_toolbar=False)
         toolbar.pack(side='bottom', fill='x')
         canvas.get_tk_widget().pack(fill='both', expand=True)
         return canvas
+
+    def _queue_motor_preload(self, reference):
+        if self.motor_preload_job is not None:
+            self.root.after_cancel(self.motor_preload_job)
+        self.motor_preload_job = self.root.after(80, self._preload_motor, reference)
+
+    def _preload_motor(self, reference):
+        self.motor_preload_job = None
+        if reference.closed or not self.result or not reference.get_tk_widget().winfo_ismapped():
+            return
+        view = reference._view()
+        if (reference.render_future is not None or reference.resize_job is not None
+                or reference.presented != view):
+            self._queue_motor_preload(reference)
+            return
+        motor = next((canvas for canvas in self.canvases if canvas.plot_renderer.kind == 'motor'), None)
+        if motor is not None:
+            if motor.get_tk_widget().winfo_ismapped():
+                return
+            prepared = motor.request or motor.presented
+            if prepared is not None and (prepared.width, prepared.height, prepared.dpi) == (view.width, view.height, view.dpi):
+                return
+        focused = self.root.focus_lastfor()
+        if motor is None:
+            motor = self._build_plot('motor')
+        motor.preload(view)
+        if focused is not None:
+            focused.focus_set()
 
     def popout_plot(self):
         if not self.result:
@@ -1005,6 +1129,7 @@ class App:
         self.export_button.state(['disabled'])
         self.status.set('正在生成报告…')
         self.export_future = self.render_executor.submit(export_report, self.result, target)
+        self._queue_poll()
 
     def _poll_export(self):
         if self.export_future is None or not self.export_future.done():
@@ -1026,19 +1151,34 @@ class App:
             messagebox.showinfo('报告已导出', str(path) + '\n用浏览器打开 report.html，可打印为 PDF。', parent=self.root)
 
     def _close(self):
+        if self.closed:
+            return
         if not self.smoke_path and not self._confirm_discard():
             return
+        self.closed = True
         self.cancel.set()
-        try:
-            self.root.after_cancel(self.poll_id)
-            if hasattr(self,'preview_job'):
-                self.root.after_cancel(self.preview_job)
-            for job in (self.layout_job, self.plot_job, getattr(self, 'repaint_job', None)):
-                if job is not None:
-                    self.root.after_cancel(job)
-        except (tk.TclError,AttributeError):
-            pass
+        for job in (self.poll_id, self.preview_job, self.layout_job, self.plot_job,
+                    self.motor_preload_job, self.repaint_job, self.schematic_job,
+                    self.focus_job, self.backend_job):
+            if job is not None:
+                self.root.after_cancel(job)
+        if self.resize_bindtag is not None:
+            self.root.unbind_class(self.resize_bindtag, '<Configure>')
+            self.root.deletecommand(self.resize_callback)
+        for variable in self.variables.values():
+            for modes, callback in variable.trace_info():
+                variable.trace_remove(modes, callback)
         self.root.destroy()
+        self.variables.clear()
+        self.result_metrics.clear()
+        for name, value in tuple(vars(self).items()):
+            if isinstance(value, tk.Variable):
+                setattr(self, name, None)
+        self.icons.clear()
+        self.root.nebula_tab_surfaces.clear()
+        self.preview_executor.shutdown(wait=False, cancel_futures=True)
+        # Plot widgets cancel their obsolete drawing jobs on destruction.
+        # Explicitly requested report/SVG saves must still finish after exit.
         self.render_executor.shutdown(wait=False)
 
     def start_smoke_test(self, path, screenshots=True):
@@ -1072,8 +1212,17 @@ class App:
         self.smoke_plots = []
         deadline = monotonic() + 25
 
-        def wait_for_plot(kind):
-            if self.plots_built and self.canvases[-1].presented is not None and kind in self.plots_built:
+        def wait_for_plot(kind, exporting=False):
+            renderer_kind = 'flight_combined' if kind == 'flight' else kind
+            canvas = next((item for item in self.canvases
+                           if item.plot_renderer.kind == renderer_kind), None)
+            ready = (canvas is not None and canvas.get_tk_widget().winfo_ismapped()
+                     and self.plot_tabs.select() == str(self.plot_frames[kind])
+                     and canvas.presented is not None and canvas.presented == canvas._view())
+            if ready and exporting:
+                canvas.save_plot(self.smoke_path / 'curve.svg', 'svg')
+                self._start_report(self.smoke_path / 'report')
+            elif ready:
                 self.smoke_plots.append(kind)
                 if len(self.smoke_plots) < len(kinds):
                     next_kind = kinds[len(self.smoke_plots)]
@@ -1081,12 +1230,11 @@ class App:
                     self.root.after(25, wait_for_plot, next_kind)
                 else:
                     self.plot_tabs.select(self.plot_frames['flight'])
-                    self.canvases[-1].save_plot(self.smoke_path / 'curve.svg', 'svg')
-                    self._start_report(self.smoke_path / 'report')
+                    self.root.after(25, wait_for_plot, 'flight', True)
             elif monotonic() >= deadline:
                 self._smoke_failure(f'Plot did not render: {kind}')
             else:
-                self.root.after(25, wait_for_plot, kind)
+                self.root.after(25, wait_for_plot, kind, exporting)
 
         self.plot_tabs.select(self.plot_frames['flight'])
         self.root.after(25, wait_for_plot, 'flight')

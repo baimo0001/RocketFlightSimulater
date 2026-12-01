@@ -18,17 +18,15 @@ def main():
         p = load_project(args.project) if args.project else default_project()
         if args.run:
             from rocket.pipeline import run_project
-            from rocket.report import export_report
             result = run_project(p)
             if args.export:
+                from rocket.report import export_report
                 export_report(result, args.export)
             output = json.dumps(result['flight']['summary'], ensure_ascii=False, indent=2)
             if sys.stdout:
                 print(output)
             return 0
         import tkinter as tk
-        import matplotlib
-        matplotlib.use('TkAgg')
         from rocket.gui import App
         if sys.platform == 'win32':
             import ctypes
@@ -41,7 +39,9 @@ def main():
             root.attributes('-alpha', 0)
         app = App(root, p)
         if sys.platform == 'win32':
-            root.after(320, lambda: root.attributes('-alpha', 1))
+            root.update_idletasks()
+            root.attributes('-alpha', 1)
+        app.backend_job = root.after(150, app.warm_plot_backend)
         if args.smoke_test:
             app.start_smoke_test(args.smoke_test, screenshots=not args.smoke_no_screenshots)
         root.mainloop()

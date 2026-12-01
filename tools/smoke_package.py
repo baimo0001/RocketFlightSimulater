@@ -44,7 +44,8 @@ def smoke(archive):
             assert status['status'] == 'landed' and status['summary']['apogee_m'] > 0, status
             assert (output / 'report' / 'report.html').stat().st_size > 0
             assert len(list((output / 'report').glob('*.png'))) == 3
-            assert '<svg' in (output / 'curve.svg').read_text(encoding='utf-8')[:1024]
+            saved_curve = (output / 'curve.svg').read_text(encoding='utf-8')
+            assert '<svg' in saved_curve[:1024] and '高度 / m' in saved_curve
             print(f'{archive.name} / {name}: GUI, three charts and report passed', flush=True)
 
 

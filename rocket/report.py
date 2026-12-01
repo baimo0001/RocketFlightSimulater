@@ -1,14 +1,9 @@
 import csv
+from functools import cache
 import html
 import json
 from pathlib import Path
-from matplotlib.figure import Figure
-from matplotlib import rcParams
 from .project import save_project
-
-rcParams['font.sans-serif'] = ['Microsoft YaHei', 'SimHei', 'PingFang SC', 'Heiti SC',
-                             'Songti SC', 'Arial Unicode MS', 'Noto Sans CJK SC', 'DejaVu Sans']
-rcParams['axes.unicode_minus'] = False
 
 EVENT_LABELS = {'ignition':'点火', 'liftoff':'起飞', 'rail_exit':'离轨', 'burnout':'燃尽',
                 'apogee':'最高点', 'deployment':'开伞', 'landing':'落地', 'model_limit':'模型高度上限'}
@@ -18,7 +13,19 @@ STRUCTURE_LABELS = {'missing':'缺少压力输入，未计算', 'pass':'给定�
                     'fail':'简化校核不通过', 'not_applicable':'不满足薄壁假设，未计算'}
 
 
+@cache
+def _figure_class():
+    from matplotlib import rcParams
+    from matplotlib.figure import Figure
+
+    rcParams['font.sans-serif'] = ['Microsoft YaHei', 'SimHei', 'PingFang SC', 'Heiti SC',
+                                 'Songti SC', 'Arial Unicode MS', 'Noto Sans CJK SC', 'DejaVu Sans']
+    rcParams['axes.unicode_minus'] = False
+    return Figure
+
+
 def make_figure(result, kind='flight'):
+    Figure = _figure_class()
     fig = Figure(figsize=(10, 6), dpi=100, facecolor='#ffffff', layout='constrained')
     color = '#087f8c'
     flight = result['flight']
@@ -103,6 +110,8 @@ def summary_text(result, include_overview=True):
 
 
 def export_report(result, directory):
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
     d = Path(directory)
     d.mkdir(parents=True, exist_ok=True)
     save_project(result['project'], d/'project.json')
@@ -120,6 +129,7 @@ def export_report(result, directory):
                              m['pressure_pa'][i] if m['pressure_pa'] else ''])
     for kind in ['flight', 'motor', 'stability']:
         fig = make_figure(result, kind)
+        FigureCanvasAgg(fig)
         fig.savefig(d/f'{kind}.png', dpi=150)
         fig.clear()
     esc = html.escape

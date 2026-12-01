@@ -1,4 +1,6 @@
+import gc
 import sys
+import tempfile
 import threading
 import tkinter as tk
 import unittest
@@ -17,21 +19,36 @@ class GuiTests(unittest.TestCase):
         self.app = App(self.root)
 
     def tearDown(self):
-        self.root.update_idletasks()
-        self.app.dirty = False
-        self.app._close()
+        if self.app is not None:
+            if not self.app.closed:
+                self.root.update_idletasks()
+                self.app.dirty = False
+                self.app._close()
+            self.app.preview_executor.shutdown(wait=True, cancel_futures=True)
+            self.app.render_executor.shutdown(wait=True)
+        # Each test creates a new Tcl interpreter. Collect its Python cycles
+        # on the owning thread before the next test can start drawing workers.
+        self.app = self.root = None
+        gc.collect()
 
-    def wait_for(self, condition):
-        deadline = monotonic() + 4
+    def wait_for(self, condition, timeout=4):
+        deadline = monotonic() + timeout
+        job = None
 
         def check():
+            nonlocal job
+            job = None
             if condition() or monotonic() >= deadline:
                 self.root.quit()
             else:
-                self.root.after(12, check)
+                job = self.root.after(12, check)
 
-        self.root.after(0, check)
-        self.root.mainloop()
+        job = self.root.after(0, check)
+        try:
+            self.root.mainloop()
+        finally:
+            if job is not None:
+                self.root.after_cancel(job)
         self.assertTrue(condition(), 'The Tk callback did not complete in time')
 
     def test_unit_conversion_and_stale_result(self):
@@ -99,10 +116,185 @@ class GuiTests(unittest.TestCase):
         self.root.update()
         self.app.apply_result(run_project(self.app.get_project()))
         self.root.update()
-        self.assertEqual(self.app.plots_built, {'flight'})
+        self.assertIn('flight', self.app.plots_built)
+        self.assertNotIn('stability', self.app.plots_built)
         self.app.plot_tabs.select(self.app.plot_frames['motor'])
         self.root.update()
         self.assertEqual(self.app.plots_built, {'flight', 'motor'})
+
+    def test_first_motor_tab_uses_a_completed_background_frame(self):
+        self.root.deiconify()
+        self.app.show_page('结果')
+        self.app.apply_result(run_project(self.app.get_project()))
+        self.root.update()
+
+        def motor_frame():
+            return next((canvas for canvas in self.app.canvases
+                         if canvas.plot_renderer.kind == 'motor' and canvas.presented is not None), None)
+
+        self.wait_for(lambda: motor_frame() is not None)
+        canvas = motor_frame()
+        self.assertEqual(self.app.plot_tabs.select(), str(self.app.plot_frames['flight']))
+        image_item = canvas.get_tk_widget().find_all()[0]
+        prepared_image = canvas.get_tk_widget().itemcget(image_item, 'image')
+        self.app.plot_tabs.select(self.app.plot_frames['motor'])
+        self.root.update()
+        self.assertTrue(canvas.get_tk_widget().winfo_ismapped())
+        self.assertEqual(canvas.get_tk_widget().itemcget(image_item, 'image'), prepared_image)
+        self.assertIsNone(canvas.loading)
+        self.assertEqual(canvas.presented.width, canvas.get_tk_widget().winfo_width())
+        self.assertEqual(canvas.presented.height, canvas.get_tk_widget().winfo_height())
+
+    def test_new_results_replace_the_prepared_motor_curve(self):
+        self.root.deiconify()
+        self.app.show_page('结果')
+        result = run_project(self.app.get_project())
+        self.app.apply_result(result)
+        self.root.update()
+
+        def motor_frame():
+            return next((canvas for canvas in self.app.canvases
+                         if canvas.plot_renderer.kind == 'motor' and canvas.presented is not None), None)
+
+        self.wait_for(lambda: motor_frame() is not None)
+        previous = motor_frame()
+        project = default_project()
+        project['motor']['curve'] = [[0, 0], [.1, 30], [1, 0]]
+        updated = run_project(project)
+        self.app.apply_result(updated)
+        self.wait_for(lambda: motor_frame() is not None)
+        canvas = motor_frame()
+        self.assertIsNot(canvas, previous)
+        self.assertTrue(previous.closed)
+        self.assertEqual(list(canvas.figure.axes[0].lines[0].get_ydata()), [0, 30, 0])
+
+    def test_hidden_motor_frame_tracks_window_resizes_before_first_open(self):
+        self.root.deiconify()
+        self.app.show_page('结果')
+        self.app.apply_result(run_project(self.app.get_project()))
+
+        def motor_frame():
+            return next((canvas for canvas in self.app.canvases
+                         if canvas.plot_renderer.kind == 'motor' and canvas.presented), None)
+
+        self.wait_for(lambda: motor_frame() is not None)
+        motor = motor_frame()
+        previous = motor.presented
+        self.root.geometry(f'{self.root.winfo_width() - 120}x{self.root.winfo_height()}')
+        self.wait_for(lambda: motor.presented.width != previous.width)
+        self.assertEqual(self.app.plot_tabs.select(), str(self.app.plot_frames['flight']))
+        photo = motor._tkphoto
+        self.app.plot_tabs.select(self.app.plot_frames['motor'])
+        self.root.update()
+        self.assertIs(motor._tkphoto, photo)
+        self.assertEqual(motor.presented.width, motor.get_tk_widget().winfo_width())
+        self.assertEqual(motor.presented.height, motor.get_tk_widget().winfo_height())
+
+    def test_hidden_flight_page_stops_motor_preload_retries(self):
+        self.root.deiconify()
+        self.app.show_page('结果')
+        self.app.apply_result(run_project(self.app.get_project()))
+        self.wait_for(lambda: bool(self.app.canvases) and self.app.canvases[0].presented is not None)
+        flight = self.app.canvases[0]
+        flight.figure.axes[0].set_xlim(1, 4)
+        flight.draw()
+        self.app.show_page('发动机')
+        self.wait_for(lambda: flight.render_future is None)
+        self.wait_for(lambda: self.app.motor_preload_job is None)
+
+    def test_replaced_plots_release_tk_resources_on_the_tk_thread(self):
+        from contextlib import ExitStack
+        from tkinter import font
+        from PIL import ImageTk
+
+        self.root.deiconify()
+        self.app.show_page('结果')
+        self.app.apply_result(run_project(self.app.get_project()))
+        self.wait_for(lambda: any(canvas.plot_renderer.kind == 'motor' and canvas.presented
+                                 for canvas in self.app.canvases))
+        gc.collect()
+        main_thread = threading.get_ident()
+        off_thread = []
+
+        def record_finalizer(original):
+            def finalize(resource):
+                if threading.get_ident() != main_thread:
+                    off_thread.append(type(resource).__name__)
+                else:
+                    original(resource)
+            return finalize
+
+        enabled = gc.isenabled()
+        gc.disable()
+        try:
+            with ExitStack() as stack:
+                for owner in (ImageTk.PhotoImage, tk.Image, tk.Variable, font.Font):
+                    stack.enter_context(patch.object(owner, '__del__', record_finalizer(owner.__del__)))
+                self.app.clear_results()
+                self.app.render_executor.submit(gc.collect).result(timeout=5)
+            self.assertEqual(off_thread, [])
+        finally:
+            if enabled:
+                gc.enable()
+            gc.collect()
+
+    def test_confirmed_report_finishes_when_closed_behind_a_plot_job(self):
+        from pathlib import Path
+
+        self.app.apply_result(run_project(self.app.get_project()))
+        finish = threading.Event()
+        self.app.render_executor.submit(finish.wait, 5)
+        with tempfile.TemporaryDirectory() as directory:
+            try:
+                self.app._start_report(Path(directory))
+                exported = self.app.export_future
+                self.app._close()
+                self.assertFalse(exported.cancelled(), 'Closing cancelled an explicitly requested report')
+            finally:
+                finish.set()
+            exported.result(timeout=10)
+            self.assertTrue((Path(directory) / 'report.html').is_file())
+
+    def test_closed_application_is_released_before_solver_worker_finishes(self):
+        import weakref
+
+        result = run_project(self.app.get_project())
+        started, finish = threading.Event(), threading.Event()
+        workers = []
+
+        def blocked_solver(project, cancel):
+            workers.append(threading.current_thread())
+            started.set()
+            finish.wait(5)
+            return result
+
+        with patch('rocket.pipeline.run_project', blocked_solver):
+            self.app.run()
+            self.wait_for(started.is_set)
+            self.app._close()
+            closed_app = weakref.ref(self.app)
+            self.app = None
+            try:
+                gc.collect()
+                self.assertIsNone(closed_app(), 'A solver worker still owns the closed Tk application')
+            finally:
+                # Keep a failing implementation alive until the worker stops,
+                # so this regression itself never finalizes Tcl on that worker.
+                retained = closed_app()
+                finish.set()
+                workers[0].join(timeout=10)
+                self.assertFalse(workers[0].is_alive())
+
+    def test_package_smoke_exports_the_visible_flight_chart(self):
+        from pathlib import Path
+
+        self.root.deiconify()
+        with tempfile.TemporaryDirectory() as directory:
+            self.app.start_smoke_test(directory, screenshots=False)
+            self.wait_for(lambda: self.app.closed, timeout=15)
+            output = Path(directory)
+            self.assertFalse((output / 'error.txt').exists())
+            self.assertIn('高度 / m', (output / 'curve.svg').read_text(encoding='utf-8'))
 
     def test_hidden_results_build_no_curves_until_visible(self):
         self.root.deiconify()
@@ -113,7 +305,8 @@ class GuiTests(unittest.TestCase):
 
         self.app.show_page('结果')
         self.root.update()
-        self.assertEqual(self.app.plots_built, {'flight'})
+        self.assertIn('flight', self.app.plots_built)
+        self.assertNotIn('stability', self.app.plots_built)
 
     def test_changing_workspace_does_not_run_pending_idle_callbacks_inline(self):
         completed = []
@@ -122,6 +315,60 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(completed, [])
         self.root.update()
         self.assertEqual(completed, [True])
+
+    def test_opening_a_component_defers_layout_and_field_focus(self):
+        self.root.deiconify()
+        self.root.update()
+        completed = []
+        self.root.after_idle(lambda: completed.append(True))
+        self.app.open_component('fins')
+        self.assertEqual(completed, [])
+        self.root.update()
+        self.assertEqual(completed, [True])
+        self.assertEqual(self.root.focus_lastfor(), self.app.fields['body.fin_root_m'][-1])
+
+    def test_scroll_page_reuses_its_tk_callback_across_pointer_entries(self):
+        self.root.deiconify()
+        self.app.open_component('fins')
+        self.root.update()
+        inner = self.app.fields['body.fin_root_m'][-1].master.master
+        host = self.app.scrollers[inner].master
+
+        def wheel_commands():
+            return {name for name in self.root.tk.call('info', 'commands') if str(name).endswith('wheel')}
+
+        before = wheel_commands()
+        for _ in range(10):
+            host.event_generate('<Enter>')
+            host.event_generate('<Leave>', rootx=0, rooty=0)
+        self.assertEqual(wheel_commands(), before, 'Pointer entries leaked Tcl scroll callbacks')
+
+    def test_resize_burst_coalesces_schematic_redraws(self):
+        self.root.deiconify()
+        self.root.update()
+        self.wait_for(lambda: '起飞质量' in self.app.overview_text.get())
+        canvas = self.app.schematic
+        with patch.object(self.app, 'draw_schematic', wraps=self.app.draw_schematic) as draw:
+            for width in range(1000, 1100, 10):
+                canvas.event_generate('<Configure>', width=width, height=300, when='tail')
+            self.wait_for(lambda: draw.call_count > 0)
+            self.assertEqual(draw.call_count, 1)
+        self.assertTrue(canvas.find_withtag('nose'))
+
+    def test_preview_calculation_runs_outside_the_tk_thread(self):
+        from rocket.analysis import analyze
+
+        threads = []
+
+        def record_thread(*args, **kwargs):
+            threads.append(threading.get_ident())
+            return analyze(*args, **kwargs)
+
+        with patch('rocket.analysis.analyze', record_thread):
+            self.root.deiconify()
+            self.wait_for(lambda: '起飞质量' in self.app.overview_text.get())
+        self.assertTrue(threads)
+        self.assertNotIn(threading.get_ident(), threads)
 
     def test_plot_canvas_defers_repeated_resize_events(self):
         self.root.deiconify()
@@ -200,6 +447,18 @@ class GuiTests(unittest.TestCase):
         canvas.draw()
         self.wait_for(lambda: canvas.presented is not None and canvas.presented.dpi == 150)
         self.assertEqual(canvas.figure.dpi, 150)
+        self.wait_for(lambda: any(c.plot_renderer.kind == 'motor' and c.presented is not None
+                                 for c in self.app.canvases))
+        motor = next(c for c in self.app.canvases if c.plot_renderer.kind == 'motor')
+        self.assertEqual(motor.presented.dpi, 150)
+        self.assertEqual(motor.device_pixel_ratio, 1.5)
+        if sys.platform == 'win32':
+            self.root.tk.call('tk', 'scaling', 96 / 72)
+        self.app.plot_tabs.select(self.app.plot_frames['motor'])
+        self.root.update()
+        ratio = round(float(self.root.tk.call('tk', 'scaling')) / (96 / 72), 2) if sys.platform == 'win32' else 1.5
+        self.wait_for(lambda: motor.presented.dpi == 100 * ratio)
+        self.assertEqual(motor.device_pixel_ratio, ratio)
 
     def test_toolbar_history_updates_the_rendered_view(self):
         self.root.deiconify()

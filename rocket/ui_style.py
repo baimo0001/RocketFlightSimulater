@@ -161,13 +161,11 @@ def style_plot(figure):
               '#d08b26': WARNING, '#b8802c': WARNING, '#c44444': '#e6819b'}
     for axis in figure.axes:
         axis.set_facecolor(VIEW)
-        axis.tick_params(colors=MUTED, labelsize=9)
+        axis.tick_params(colors=MUTED, labelsize=9, grid_color='#48566e')
         axis.xaxis.label.set_color(MUTED)
         axis.yaxis.label.set_color(MUTED)
         for spine in axis.spines.values():
             spine.set_color(LINE)
-        for grid_line in axis.get_xgridlines() + axis.get_ygridlines():
-            grid_line.set_color('#48566e')
         for line in axis.lines:
             line.set_color(colors.get(line.get_color(), line.get_color()))
         for label in axis.texts:

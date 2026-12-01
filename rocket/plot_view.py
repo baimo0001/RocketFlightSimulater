@@ -53,6 +53,9 @@ class PlotRenderer:
 
     def render(self, view):
         figure = self._prepare(view)
+        # Copy the navigation state before draw() creates hundreds of cached
+        # tick artists. The Tk figure never paints those artists itself.
+        interaction_figure = deepcopy(figure) if not view.limits else None
         self.canvas.draw()
         pixels = self.canvas.buffer_rgba()
         image = Image.frombytes('RGBA', (pixels.shape[1], pixels.shape[0]), pixels.tobytes())
@@ -60,7 +63,6 @@ class PlotRenderer:
                      for axis in figure.axes]
         # The toolbar needs a local figure for navigation. Once initialized, it
         # keeps its own axes and sends only the view limits back to Agg.
-        interaction_figure = deepcopy(figure) if not view.limits else None
         return image, positions, interaction_figure
 
     def save(self, view, path, file_format):
@@ -70,8 +72,10 @@ class PlotRenderer:
 class PlotCanvas(FigureCanvasTkAgg):
     """Keep the previous Tk image on screen until a new frame is ready."""
 
-    def __init__(self, result, kind, master, executor):
+    def __init__(self, result, kind, master, executor, on_ready=None):
         self.executor = executor
+        self.on_ready = on_ready
+        self.preload_view = None
         self.plot_renderer = PlotRenderer(result, kind)
         self.prepare_future = executor.submit(self.plot_renderer.prepare)
         self.request = self.presented = None
@@ -87,15 +91,22 @@ class PlotCanvas(FigureCanvasTkAgg):
         widget.bind('<Map>', self.resize, add='+')
         self.mpl_connect('close_event', self._close_plot)
 
+    def preload(self, reference_view):
+        """Prepare this tab's first frame using the visible sibling's size."""
+        limits = tuple(axis._get_view() for axis in self.figure.axes)
+        view = PlotView(reference_view.width, reference_view.height, reference_view.dpi, limits)
+        self._set_device_pixel_ratio(view.dpi / self.figure._original_dpi)
+        self.preload_view = self.request = view
+        if self.render_future is None:
+            self._start_render()
+
     def resize(self, event):
         widget = self.get_tk_widget()
         if self.loading is not None:
             widget.coords(self.loading, widget.winfo_width() / 2, widget.winfo_height() / 2)
-            self.draw()
-            return
         if self.resize_job is not None:
             widget.after_cancel(self.resize_job)
-        self.resize_job = widget.after(55, self._draw_after_resize)
+        self.resize_job = widget.after(16 if self.loading is not None else 55, self._draw_after_resize)
 
     def _draw_after_resize(self):
         self.resize_job = None
@@ -139,9 +150,11 @@ class PlotCanvas(FigureCanvasTkAgg):
                 if self.loading is not None:
                     self.get_tk_widget().itemconfigure(self.loading, text='曲线生成失败')
             mapped = self.get_tk_widget().winfo_ismapped()
-            if mapped and self.rendering != self.request:
+            if self.rendering != self.request and (mapped or self.preload_view == self.request):
                 self._start_render()
-            elif frame is not None and mapped and self.rendering == self._view():
+            elif (frame is not None and self.rendering == self.request
+                  and ((mapped and self.rendering == self._view())
+                       or (not mapped and self.rendering == self.preload_view))):
                 self._present(*frame)
             else:
                 # Retry the same geometry when an unmounted view is shown again.
@@ -180,6 +193,9 @@ class PlotCanvas(FigureCanvasTkAgg):
             self.toolbar.enable_tools()
         self.presented = self.request = PlotView(view.width, view.height, view.dpi,
                                                   tuple(axis._get_view() for axis in self.figure.axes))
+        self.preload_view = None
+        if self.on_ready is not None:
+            self.on_ready(self)
 
     def save_plot(self, path, file_format):
         if self.save_future is None and self.presented is not None and not self.closed:
@@ -189,6 +205,7 @@ class PlotCanvas(FigureCanvasTkAgg):
 
     def _close_plot(self, event):
         self.closed = True
+        self.on_ready = None
         widget = self.get_tk_widget()
         for job in (self.resize_job, self.poll_job, self._idle_draw_id):
             if job is not None:
@@ -196,6 +213,10 @@ class PlotCanvas(FigureCanvasTkAgg):
         self.prepare_future.cancel()
         if self.render_future is not None:
             self.render_future.cancel()
+        # Destroy Tk resources on their owning thread, before the remaining
+        # Python figure cycles can be collected by an allocation-heavy worker.
+        self._tkphoto = None
+        self.figure.set_canvas(None)
 
 
 class ChineseToolbar(NavigationToolbar2Tk):
@@ -223,6 +244,17 @@ class ChineseToolbar(NavigationToolbar2Tk):
 
     def set_save_available(self, available):
         self._buttons['Save'].configure(state='normal' if available else 'disabled')
+
+    def destroy(self):
+        super().destroy()
+        for button in self._buttons.values():
+            button._ntimage = button._ntimage_alt = None
+            if hasattr(button, 'var'):
+                button.var = None
+        self._buttons.clear()
+        self.message = self._label_font = None
+        self.canvas.toolbar = None
+        self.canvas = None
 
     def _set_image_for_button(self, button):
         button.configure(bg=ui.PANEL, fg=ui.TEXT, activebackground=ui.SELECTED,

@@ -1,5 +1,7 @@
 import csv
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,6 +11,11 @@ from rocket.report import export_report
 
 
 class DeliveryTests(unittest.TestCase):
+    def test_desktop_import_does_not_load_the_plotting_or_solver_libraries(self):
+        startup = "import sys; import rocket.gui; print('matplotlib' in sys.modules, 'scipy' in sys.modules)"
+        process = subprocess.run([sys.executable, '-c', startup], capture_output=True, text=True, check=True)
+        self.assertEqual(process.stdout.strip(), 'False False')
+
     def test_source_notes_are_optional_and_excluded_from_exports(self):
         project = default_project()
         project['motor'].pop('source', None)
