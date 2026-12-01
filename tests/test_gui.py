@@ -348,7 +348,12 @@ class GuiTests(unittest.TestCase):
     def test_resize_burst_coalesces_schematic_redraws(self):
         self.root.deiconify()
         self.root.update()
-        self.wait_for(lambda: '起飞质量' in self.app.overview_text.get())
+        # The first marker can appear before the debounced initial form update
+        # on fast Cocoa Tk. Wait for that unrelated preview work to settle so
+        # this test counts only the synthetic resize burst below.
+        self.wait_for(lambda: '起飞质量' in self.app.overview_text.get()
+                      and self.app.preview_job is None and self.app.preview_future is None
+                      and self.app.schematic_job is None and self.app.layout_job is None)
         canvas = self.app.schematic
         with patch.object(self.app, 'draw_schematic', wraps=self.app.draw_schematic) as draw:
             for width in range(1000, 1100, 10):
