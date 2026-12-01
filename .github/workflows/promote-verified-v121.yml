@@ -1,0 +1,25 @@
+name: Publish verified 1.2.1 artifacts
+
+on:
+  push:
+    branches: ['ops/promote-v1.2.1-verified']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify original native builds and publish complete draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+        run: python3 tools/promote_verified_v121.py
