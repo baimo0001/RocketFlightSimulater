@@ -4,6 +4,7 @@ import tempfile
 import threading
 import tkinter as tk
 import unittest
+from statistics import median
 from time import monotonic
 from unittest.mock import patch
 from matplotlib.figure import Figure
@@ -501,6 +502,65 @@ class GuiTests(unittest.TestCase):
         self.app.open_component('recovery')
         self.assertEqual(self.app.main_tabs.select(), str(self.app.simulation_tab))
         self.assertEqual(self.app.sim_tabs.select(), str(self.app.pages['发射']))
+
+
+class ThemeTests(unittest.TestCase):
+    def setUp(self):
+        from rocket.ui_style import configure_theme
+        from tkinter import ttk
+
+        self.root = tk.Tk()
+        self.root.geometry('1000x500+30+30')
+        configure_theme(self.root)
+        self.style = ttk.Style(self.root)
+        self.notebook = ttk.Notebook(self.root, style='Workspace.TNotebook')
+        self.notebook.pack(fill='both', expand=True)
+        for name in ('Rocket design', 'Motor settings', 'Flight simulation'):
+            self.notebook.add(ttk.Frame(self.notebook), text=name)
+        nested = ttk.Notebook(self.notebook.nametowidget(self.notebook.tabs()[0]))
+        nested.pack(fill='both', expand=True)
+        for name in ('Flight', 'Motor', 'Stability', 'Structure'):
+            nested.add(ttk.Frame(nested), text=name)
+        self.root.update()
+
+    def tearDown(self):
+        self.root.destroy()
+        self.notebook = self.style = self.root = None
+        gc.collect()
+
+    def test_tab_background_keeps_content_sized_labels_and_selection(self):
+        from tkinter import font
+
+        label_font = font.Font(self.root, font=self.style.lookup('Workspace.TNotebook.Tab', 'font'))
+        label_width = sum(label_font.measure(self.notebook.tab(tab, 'text'))
+                          for tab in self.notebook.tabs())
+        # Background resources must not impose their pixel dimensions on tabs.
+        self.assertLess(self.notebook.winfo_reqwidth(), label_width + 3 * 60)
+        self.assertLess(self.notebook.winfo_reqheight(), 100)
+        for tab in self.notebook.tabs():
+            self.notebook.select(tab)
+            self.root.update()
+            self.assertEqual(self.notebook.select(), tab)
+            self.assertTrue(self.notebook.nametowidget(tab).winfo_ismapped())
+
+    @unittest.skipUnless(sys.platform == 'win32', 'Windows native paint regression')
+    def test_notebook_repaint_cost_stays_close_to_native_tk(self):
+        layout = self.style.layout('TNotebook.Tab')
+        native = [('Notebook.tab', {'sticky': 'nsew', 'children': layout[0][1]['children']})]
+        samples = {'app': [], 'native': []}
+        # Use a relative budget with an absolute allowance: this catches the
+        # thousands of image tiles without relying on a particular CPU speed.
+        for _ in range(3):
+            for name, selected_layout in (('app', layout), ('native', native)):
+                self.style.layout('TNotebook.Tab', selected_layout)
+                self.root.update()
+                start = monotonic()
+                for width in (980, 1020, 1000):
+                    self.root.geometry(f'{width}x500+30+30')
+                    self.root.update()
+                samples[name].append(monotonic() - start)
+        self.assertLess(median(samples['app']), 6 * median(samples['native']) + .030,
+                        f'Notebook repaint is blocking the event loop: {samples}')
 
 
 if __name__ == '__main__':

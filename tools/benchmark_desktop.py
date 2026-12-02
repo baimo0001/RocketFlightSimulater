@@ -50,12 +50,26 @@ def interaction():
     from rocket import __version__
     from rocket.gui import App
 
+    # Match app.main: DPI virtualisation changes native image paint cost and
+    # can hide the worst stalls on high-DPI Windows displays.
+    if sys.platform == 'win32':
+        import ctypes
+        try:
+            ctypes.windll.shcore.SetProcessDpiAwareness(1)
+        except (AttributeError, OSError):
+            pass
     root = tk.Tk()
+    if sys.platform == 'win32':
+        root.attributes('-alpha', 0)
     app = App(root)
     if hasattr(app, 'warm_plot_backend'):
         app.backend_job = root.after(150, app.warm_plot_backend)
     geometry = '1220x790+38+42'
     root.geometry(geometry)
+    if sys.platform == 'win32':
+        root.update_idletasks()
+        root.attributes('-alpha', 1)
+    scaling = float(root.tk.call('tk', 'scaling'))
     errors = []
     draw_times = []
     draw = app.draw_schematic
@@ -170,7 +184,8 @@ def interaction():
         app.dirty = False
         app._close()
 
-    return {'version': __version__, 'form_ms': median(form_times), 'preview_gap_ms': preview_gap,
+    return {'version': __version__, 'tk_scaling': scaling,
+            'form_ms': median(form_times), 'preview_gap_ms': preview_gap,
             'preview_redraws': preview_redraws, 'preview_redraw_ms': preview_ms, 'switch_gap_ms': switch_gap,
             'run_flight_ms': flight_ms, 'run_gap_ms': run_gap, 'motor_ms': motor_ms,
             'chart_resize_gap_ms': resize_gap}

@@ -61,14 +61,17 @@ def configure_theme(root):
     style.configure('Component.TButton', padding=(8, 7), font=bold)
     style.configure('TNotebook', background=BG, borderwidth=0, tabmargins=(0, 0, 0, 0))
     tab_surfaces = []
+    # Tk replicates the centre of image elements; it does not scale it. An
+    # 8x8 surface with border=3 made each tab paint thousands of 2x2 tiles.
+    # A larger flat centre keeps repaint work small, including at high DPI.
     for color, edge in [(BG, LINE), (PANEL, ACCENT), (SURFACE, LINE)]:
-        surface = Image.new('RGB', (8, 8), color)
-        ImageDraw.Draw(surface).rectangle((0, 6, 7, 7), fill=edge)
+        surface = Image.new('RGB', (256, 64), color)
+        ImageDraw.Draw(surface).rectangle((0, 62, 255, 63), fill=edge)
         tab_surfaces.append(ImageTk.PhotoImage(surface, master=root))
     root.nebula_tab_surfaces = tab_surfaces
     normal, selected, hover = tab_surfaces
     style.element_create('NebulaTab.surface', 'image', normal, ('selected', selected),
-                         ('active', hover), border=3, sticky='nsew')
+                         ('active', hover), border=3, width=8, height=8, sticky='nsew')
     style.layout('TNotebook.Tab', [('NebulaTab.surface', {'sticky': 'nsew', 'children': [
         ('Notebook.padding', {'sticky': 'nsew', 'children': [('Notebook.label', {'sticky': 'nsew'})]})]})])
     style.configure('TNotebook.Tab', background=BG, foreground=MUTED, padding=(13, 6), borderwidth=0)
