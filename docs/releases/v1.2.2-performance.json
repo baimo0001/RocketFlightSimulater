@@ -1,0 +1,288 @@
+{
+  "environment": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "python": "3.10.11",
+    "window": "1220x790",
+    "windows_display_scale_percent": 150,
+    "dpi_awareness": "system aware, matching app.main",
+    "initial_alpha": "0 then 1 after initial layout, matching app.main",
+    "scenario": "default teaching project, separate processes, alternating order, seven samples each",
+    "initial_idle_ms": 1500,
+    "units": "milliseconds unless named redraws or tk_scaling"
+  },
+  "baseline_commit": "f77d97d67553539434607cc34b068576b218308e",
+  "runtime_commit": "26dec0336d21bbbc4c85b030465bb07f331b0a37",
+  "medians": {
+    "1.2.1": {
+      "chart_resize_gap_ms": 508.6440000013681,
+      "form_ms": 0.1990999953704886,
+      "motor_ms": 174.41730000427924,
+      "preview_gap_ms": 256.4914999966277,
+      "preview_redraw_ms": 4.475899993849453,
+      "preview_redraws": 3,
+      "run_flight_ms": 1404.7314999988885,
+      "run_gap_ms": 310.2724999989732,
+      "startup_ms": 321.74700000177836,
+      "switch_gap_ms": 219.54289999848697,
+      "tk_scaling": 1.9980334316617503
+    },
+    "1.2.2": {
+      "chart_resize_gap_ms": 76.46489999751793,
+      "form_ms": 0.1981999957934022,
+      "motor_ms": 6.697700002405327,
+      "preview_gap_ms": 72.60130000213394,
+      "preview_redraw_ms": 11.021500002243556,
+      "preview_redraws": 7,
+      "run_flight_ms": 441.34029999986524,
+      "run_gap_ms": 44.050399999832734,
+      "startup_ms": 304.8363999987487,
+      "switch_gap_ms": 25.91749999555759,
+      "tk_scaling": 1.9980334316617503
+    }
+  },
+  "samples": [
+    {
+      "version": "1.2.1",
+      "startup_ms": 369.1218000021763
+    },
+    {
+      "version": "1.2.1",
+      "tk_scaling": 1.9980334316617503,
+      "form_ms": 0.1947999990079552,
+      "preview_gap_ms": 260.08220000221627,
+      "preview_redraws": 3,
+      "preview_redraw_ms": 4.621599997335579,
+      "switch_gap_ms": 220.79029999440536,
+      "run_flight_ms": 1399.4074000002001,
+      "run_gap_ms": 314.7381000017049,
+      "motor_ms": 174.41730000427924,
+      "chart_resize_gap_ms": 503.69940000382485
+    },
+    {
+      "version": "1.2.2",
+      "startup_ms": 322.7905000021565
+    },
+    {
+      "version": "1.2.2",
+      "tk_scaling": 1.9980334316617503,
+      "form_ms": 0.1959000001079403,
+      "preview_gap_ms": 72.49519999459153,
+      "preview_redraws": 7,
+      "preview_redraw_ms": 12.774599992553703,
+      "switch_gap_ms": 25.91749999555759,
+      "run_flight_ms": 421.6502999988734,
+      "run_gap_ms": 44.17099999409402,
+      "motor_ms": 6.673999996564817,
+      "chart_resize_gap_ms": 75.52369999757502
+    },
+    {
+      "version": "1.2.2",
+      "startup_ms": 317.7314999993541
+    },
+    {
+      "version": "1.2.2",
+      "tk_scaling": 1.9980334316617503,
+      "form_ms": 0.19800000154646114,
+      "preview_gap_ms": 74.77590000053169,
+      "preview_redraws": 6,
+      "preview_redraw_ms": 10.420700011309236,
+      "switch_gap_ms": 25.213900000380818,
+      "run_flight_ms": 454.20849999936763,
+      "run_gap_ms": 40.43720000481699,
+      "motor_ms": 6.409900001017377,
+      "chart_resize_gap_ms": 76.33290000376292
+    },
+    {
+      "version": "1.2.1",
+      "startup_ms": 321.74700000177836
+    },
+    {
+      "version": "1.2.1",
+      "tk_scaling": 1.9980334316617503,
+      "form_ms": 0.20260000019334257,
+      "preview_gap_ms": 256.12330000149086,
+      "preview_redraws": 2,
+      "preview_redraw_ms": 3.466199996182695,
+      "switch_gap_ms": 226.7301000028965,
+      "run_flight_ms": 1404.7314999988885,
+      "run_gap_ms": 308.8010999999824,
+      "motor_ms": 173.61019999952987,
+      "chart_resize_gap_ms": 509.1051999988849
+    },
+    {
+      "version": "1.2.1",
+      "startup_ms": 326.00580000143964
+    },
+    {
+      "version": "1.2.1",
+      "tk_scaling": 1.9980334316617503,
+      "form_ms": 0.20190000213915482,
+      "preview_gap_ms": 256.97999999829335,
+      "preview_redraws": 3,
+      "preview_redraw_ms": 4.475899993849453,
+      "switch_gap_ms": 219.54289999848697,
+      "run_flight_ms": 1419.7697999989032,
+      "run_gap_ms": 313.3575999963796,
+      "motor_ms": 173.73700000462122,
+      "chart_resize_gap_ms": 506.5379000006942
+    },
+    {
+      "version": "1.2.2",
+      "startup_ms": 306.03960000007646
+    },
+    {
+      "version": "1.2.2",
+      "tk_scaling": 1.9980334316617503,
+      "form_ms": 0.1990999953704886,
+      "preview_gap_ms": 72.74669999605976,
+      "preview_redraws": 7,
+      "preview_redraw_ms": 11.235399993893225,
+      "switch_gap_ms": 27.048500000091735,
+      "run_flight_ms": 429.5143999988795,
+      "run_gap_ms": 43.068200000561774,
+      "motor_ms": 6.469100000686012,
+      "chart_resize_gap_ms": 76.46489999751793
+    },
+    {
+      "version": "1.2.2",
+      "startup_ms": 304.8363999987487
+    },
+    {
+      "version": "1.2.2",
+      "tk_scaling": 1.9980334316617503,
+      "form_ms": 0.20909999875584617,
+      "preview_gap_ms": 73.62869999633403,
+      "preview_redraws": 7,
+      "preview_redraw_ms": 11.021500002243556,
+      "switch_gap_ms": 24.14899999712361,
+      "run_flight_ms": 442.6834999976563,
+      "run_gap_ms": 44.050399999832734,
+      "motor_ms": 6.802799995057285,
+      "chart_resize_gap_ms": 77.5495000052615
+    },
+    {
+      "version": "1.2.1",
+      "startup_ms": 295.01340000570053
+    },
+    {
+      "version": "1.2.1",
+      "tk_scaling": 1.9980334316617503,
+      "form_ms": 0.19890000112354755,
+      "preview_gap_ms": 265.0071000025491,
+      "preview_redraws": 3,
+      "preview_redraw_ms": 4.654600001231302,
+      "switch_gap_ms": 219.56629999476718,
+      "run_flight_ms": 1368.0114999951911,
+      "run_gap_ms": 309.87350000214064,
+      "motor_ms": 177.66169999958947,
+      "chart_resize_gap_ms": 509.0302000025986
+    },
+    {
+      "version": "1.2.1",
+      "startup_ms": 308.2852000006824
+    },
+    {
+      "version": "1.2.1",
+      "tk_scaling": 1.9980334316617503,
+      "form_ms": 0.20059999951627105,
+      "preview_gap_ms": 255.7883999979822,
+      "preview_redraws": 3,
+      "preview_redraw_ms": 4.4972000032430515,
+      "switch_gap_ms": 217.7388999989489,
+      "run_flight_ms": 1519.2153999960283,
+      "run_gap_ms": 308.8285999983782,
+      "motor_ms": 174.8717000009492,
+      "chart_resize_gap_ms": 502.2328999984893
+    },
+    {
+      "version": "1.2.2",
+      "startup_ms": 303.8897000005818
+    },
+    {
+      "version": "1.2.2",
+      "tk_scaling": 1.9980334316617503,
+      "form_ms": 0.19969999993918464,
+      "preview_gap_ms": 72.5044999999227,
+      "preview_redraws": 6,
+      "preview_redraw_ms": 9.045299993886147,
+      "switch_gap_ms": 27.019799999834504,
+      "run_flight_ms": 441.34029999986524,
+      "run_gap_ms": 46.29389999900013,
+      "motor_ms": 6.697700002405327,
+      "chart_resize_gap_ms": 74.06949999858625
+    },
+    {
+      "version": "1.2.2",
+      "startup_ms": 301.60139999497915
+    },
+    {
+      "version": "1.2.2",
+      "tk_scaling": 1.9980334316617503,
+      "form_ms": 0.19710000196937472,
+      "preview_gap_ms": 72.60130000213394,
+      "preview_redraws": 7,
+      "preview_redraw_ms": 11.376200011000037,
+      "switch_gap_ms": 24.290100001962855,
+      "run_flight_ms": 452.1605999980238,
+      "run_gap_ms": 51.26509999536211,
+      "motor_ms": 7.180100001278333,
+      "chart_resize_gap_ms": 77.75440000114031
+    },
+    {
+      "version": "1.2.1",
+      "startup_ms": 322.8395000041928
+    },
+    {
+      "version": "1.2.1",
+      "tk_scaling": 1.9980334316617503,
+      "form_ms": 0.19439999596215785,
+      "preview_gap_ms": 255.94090000231517,
+      "preview_redraws": 3,
+      "preview_redraw_ms": 4.355900004156865,
+      "switch_gap_ms": 216.10110000619898,
+      "run_flight_ms": 1475.364099998842,
+      "run_gap_ms": 375.5975000021863,
+      "motor_ms": 173.9856999993208,
+      "chart_resize_gap_ms": 513.383999998041
+    },
+    {
+      "version": "1.2.1",
+      "startup_ms": 314.238099999784
+    },
+    {
+      "version": "1.2.1",
+      "tk_scaling": 1.9980334316617503,
+      "form_ms": 0.1990999953704886,
+      "preview_gap_ms": 256.4914999966277,
+      "preview_redraws": 3,
+      "preview_redraw_ms": 4.44959999731509,
+      "switch_gap_ms": 218.68959999846993,
+      "run_flight_ms": 1379.8428000009153,
+      "run_gap_ms": 310.2724999989732,
+      "motor_ms": 182.1224999948754,
+      "chart_resize_gap_ms": 508.6440000013681
+    },
+    {
+      "version": "1.2.2",
+      "startup_ms": 301.72619999939343
+    },
+    {
+      "version": "1.2.2",
+      "tk_scaling": 1.9980334316617503,
+      "form_ms": 0.1981999957934022,
+      "preview_gap_ms": 72.37999999779277,
+      "preview_redraws": 7,
+      "preview_redraw_ms": 10.737400007201359,
+      "switch_gap_ms": 26.608000000123866,
+      "run_flight_ms": 422.08949999621836,
+      "run_gap_ms": 39.24140000162879,
+      "motor_ms": 6.882200003019534,
+      "chart_resize_gap_ms": 82.6290000040899
+    }
+  ],
+  "notes": [
+    "Both versions use the same corrected benchmark script. Earlier v1.2.1 interaction measurements lacked production DPI awareness and are not directly comparable.",
+    "The 10ms heartbeat measures the longest Tk event-loop interval in each scenario, not individual plot-render duration.",
+    "These source measurements exclude interpreter/PyInstaller bootstrap and do not establish macOS performance."
+  ]
+}
