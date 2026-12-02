@@ -536,7 +536,9 @@ class ThemeTests(unittest.TestCase):
                           for tab in self.notebook.tabs())
         # Background resources must not impose their pixel dimensions on tabs.
         self.assertLess(self.notebook.winfo_reqwidth(), label_width + 3 * 60)
-        self.assertLess(self.notebook.winfo_reqheight(), 100)
+        nested_font = font.Font(self.root, font=self.style.lookup('TNotebook.Tab', 'font'))
+        self.assertLess(self.notebook.winfo_reqheight(),
+                        label_font.metrics('linespace') + nested_font.metrics('linespace') + 60)
         for tab in self.notebook.tabs():
             self.notebook.select(tab)
             self.root.update()
