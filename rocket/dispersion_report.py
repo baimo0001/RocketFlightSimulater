@@ -472,6 +472,11 @@ def export_dispersion(result, directory):
         (out / "landing.geojson").write_text(json.dumps(geographic, ensure_ascii=False, allow_nan=False), encoding="utf-8")
         _write_kml(result, geographic, out / "landing.kml")
         (out / "map.html").write_text(_map_html(result, geographic), encoding="utf-8")
+    else:
+        # These are exporter-owned optional outputs. Reusing a report folder
+        # must not leave a geographic snapshot belonging to the previous run.
+        for filename in ("landing.geojson", "landing.kml", "map.html"):
+            (out / filename).unlink(missing_ok=True)
 
     report = out / "report.html"
     report.write_text(_report_html(result, geographic is not None), encoding="utf-8")

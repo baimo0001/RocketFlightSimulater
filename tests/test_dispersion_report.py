@@ -48,6 +48,17 @@ def _result(*, coordinates=False, rows=None):
 
 
 class DispersionStatisticsTests(unittest.TestCase):
+    def test_reusing_report_directory_does_not_keep_an_old_geographic_snapshot(self):
+        from rocket.dispersion_report import export_dispersion
+
+        with TemporaryDirectory() as directory:
+            out = Path(directory)
+            export_dispersion(_result(coordinates=True), out)
+            self.assertTrue((out/'map.html').exists())
+            export_dispersion(_result(coordinates=False), out)
+            for name in ('map.html', 'landing.geojson', 'landing.kml'):
+                self.assertFalse((out/name).exists(), f'Stale geographic export: {name}')
+
     def test_ellipse_contains_the_empirical_order_statistic(self):
         from rocket.dispersion_stats import summarize_trials
 

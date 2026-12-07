@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from statistics import median
 import sys
-from time import perf_counter
+from time import perf_counter, thread_time
 
 
 def benchmark(trials, workers, output):
@@ -25,7 +25,8 @@ def benchmark(trials, workers, output):
         latitude_deg=30., longitude_deg=120.,
         risk_zones=[dict(name='示例区域', east_m=0., north_m=-160., radius_m=40.)])))
     gaps, errors = [], []
-    started = last = None
+    started = last = last_cpu = None
+    intervals = []
     result = export = None
     deadline = perf_counter() + 600
     output = Path(output)
@@ -38,16 +39,21 @@ def benchmark(trials, workers, output):
     root.report_callback_exception = fail
 
     def begin():
-        nonlocal started, last
+        nonlocal started, last, last_cpu
         started = last = perf_counter()
+        last_cpu = thread_time()
         panel.run()
     root.after(1500, begin)
 
     def poll():
-        nonlocal last, result, export
+        nonlocal last, last_cpu, result, export
         now = perf_counter()
         if started is not None and result is None:
             gaps.append((now-last)*1000)
+            cpu = thread_time()
+            intervals.append(dict(at_s=now-started, wall_ms=(now-last)*1000,
+                                  main_cpu_ms=(cpu-last_cpu)*1000))
+            last_cpu = cpu
             last = now
         if now > deadline:
             raise TimeoutError('Monte Carlo benchmark timed out')
@@ -65,6 +71,7 @@ def benchmark(trials, workers, output):
                     compute_elapsed_s=result['elapsed_s'],
                     gui_wall_through_export_s=now-started,
                     heartbeat_target_ms=10, heartbeat_max_ms=max(gaps), heartbeat_median_ms=median(gaps),
+                    longest_intervals=sorted(intervals, key=lambda entry: entry['wall_ms'], reverse=True)[:8],
                     seed=result['config']['seed'], window='1200x800',
                     tk_scaling=float(root.tk.call('tk','scaling')), ellipse=result['summary']['ellipse'])
                 (output/'benchmark.json').write_text(json.dumps(summary, indent=2)+'\n', encoding='utf-8')

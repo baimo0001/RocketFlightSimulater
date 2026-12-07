@@ -209,6 +209,20 @@ def run_dispersion(project, config=None, cancel=None, progress=None):
                 future.cancel()
             if pool is not None:
                 pool.shutdown(wait=True, cancel_futures=True)
+            if cancelled():
+                # Cancellation may arrive between harvesting two futures that
+                # are both already complete. Retain every successfully returned
+                # trial; interrupted/queued work has no fictional landing row.
+                before = len(rows)
+                for future in sorted(pending, key=lambda item: pending[item]):
+                    if future.cancelled():
+                        continue
+                    try:
+                        rows.append(future.result())
+                    except Exception:
+                        continue  # Shared stop event interrupted this trial.
+                if progress is not None and len(rows) != before:
+                    progress(len(rows), c['trials'])
     rows.sort(key=lambda row: row['index'])
     return dict(version=__version__, created_at=datetime.now().astimezone().isoformat(),
                 project=p, config=c, model=MODEL_DESCRIPTION, trials=rows,

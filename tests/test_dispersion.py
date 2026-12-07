@@ -3,6 +3,7 @@ import importlib.util
 import json
 import threading
 import unittest
+from concurrent.futures import Future
 from unittest.mock import patch
 
 from rocket.project import ProjectError, default_project
@@ -86,6 +87,32 @@ class DispersionTests(unittest.TestCase):
         self.assertEqual(result['summary']['counts']['completed'], result['completed'])
         self.assertEqual(updates[-1][0], result['completed'])
         self.assertEqual(result['requested'], 30)
+
+    def test_cancellation_preserves_all_already_completed_futures(self):
+        d = self.api()
+        cancel = threading.Event()
+        class ReadyPool:
+            def __init__(self, **kwargs):
+                pass
+            def submit(self, function, index, inputs):
+                future = Future()
+                future.set_result(dict(index=index, inputs=inputs, valid=True, status='landed',
+                    east_m=float(index), north_m=0., apogee_m=200., deployment_altitude_m=190.,
+                    flight_time_s=50., max_mach=.2, error=None, warnings=[]))
+                return future
+            def shutdown(self, **kwargs):
+                pass
+        updates = []
+        def progress(completed, requested):
+            updates.append(completed)
+            if completed:
+                cancel.set()
+        with patch.object(d, 'ProcessPoolExecutor', ReadyPool):
+            result = d.run_dispersion(default_project(), {'trials': 20, 'workers': 2}, cancel, progress)
+        self.assertEqual(result['completed'], 4)
+        self.assertEqual([row['index'] for row in result['trials']], [1, 2, 3, 4])
+        self.assertEqual(updates[-1], 4)
+        self.assertTrue(result['cancelled'])
 
     def test_cancel_before_start_and_invalid_project_do_not_launch_trials(self):
         d = self.api()
