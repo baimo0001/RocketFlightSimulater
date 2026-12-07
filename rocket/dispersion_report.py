@@ -1,6 +1,7 @@
 """Plot and export Monte Carlo results without a GUI or mandatory network access."""
 
 import csv
+import hashlib
 import html
 import json
 from math import asin, atan2, cos, degrees, hypot, log10, radians, sin, tau
@@ -453,6 +454,16 @@ def export_dispersion(result, directory):
     geographic = _geographic_features(result) if has_coordinates else None
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=True)
+    manifest = out / '.nebula-dispersion-artifacts.json'
+    owned = {}
+    try:
+        prior = json.loads(manifest.read_text(encoding='utf-8'))
+        if isinstance(prior, dict) and prior.get('producer') == 'NebulaRocket.dispersion':
+            owned = prior.get('geographic_sha256', {})
+            if not isinstance(owned, dict):
+                owned = {}
+    except (OSError, ValueError):
+        pass
     (out / "result.json").write_text(json_text, encoding="utf-8")
     with (out / "trials.csv").open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream)
@@ -473,11 +484,19 @@ def export_dispersion(result, directory):
         _write_kml(result, geographic, out / "landing.kml")
         (out / "map.html").write_text(_map_html(result, geographic), encoding="utf-8")
     else:
-        # These are exporter-owned optional outputs. Reusing a report folder
-        # must not leave a geographic snapshot belonging to the previous run.
+        # Delete only unchanged files whose hashes were recorded by a previous
+        # successful export. A filename alone never establishes ownership.
         for filename in ("landing.geojson", "landing.kml", "map.html"):
-            (out / filename).unlink(missing_ok=True)
+            artifact = out / filename
+            if (filename in owned and artifact.is_file() and not artifact.is_symlink()
+                    and hashlib.sha256(artifact.read_bytes()).hexdigest() == owned[filename]):
+                artifact.unlink()
 
     report = out / "report.html"
     report.write_text(_report_html(result, geographic is not None), encoding="utf-8")
+    hashes = ({name: hashlib.sha256((out/name).read_bytes()).hexdigest()
+               for name in ('landing.geojson', 'landing.kml', 'map.html')}
+              if geographic is not None else {})
+    manifest.write_text(json.dumps(dict(producer='NebulaRocket.dispersion', geographic_sha256=hashes)),
+                        encoding='utf-8')
     return report

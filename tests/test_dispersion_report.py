@@ -48,6 +48,22 @@ def _result(*, coordinates=False, rows=None):
 
 
 class DispersionStatisticsTests(unittest.TestCase):
+    def test_export_preserves_unrelated_or_user_edited_map_files(self):
+        from rocket.dispersion_report import export_dispersion
+
+        with TemporaryDirectory() as directory:
+            out = Path(directory)
+            custom = '<html>my hand-authored map</html>'
+            (out/'map.html').write_text(custom, encoding='utf-8')
+            export_dispersion(_result(coordinates=False), out)
+            self.assertTrue((out/'map.html').exists())
+            self.assertEqual((out/'map.html').read_text(encoding='utf-8'), custom)
+            export_dispersion(_result(coordinates=True), out)
+            (out/'map.html').write_text(custom, encoding='utf-8')
+            export_dispersion(_result(coordinates=False), out)
+            self.assertEqual((out/'map.html').read_text(encoding='utf-8'), custom)
+            self.assertFalse((out/'landing.geojson').exists())
+
     def test_reusing_report_directory_does_not_keep_an_old_geographic_snapshot(self):
         from rocket.dispersion_report import export_dispersion
 
