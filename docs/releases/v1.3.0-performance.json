@@ -1,0 +1,184 @@
+{
+  "environment": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "python": "3.10.11",
+    "cpu": "AMD Ryzen 7 6800H, 8 cores / 16 logical processors",
+    "display_scale_percent": 150,
+    "project": "default educational demonstration, 245g",
+    "workers": 4,
+    "seed": 20261207
+  },
+  "samples": [
+    {
+      "version": "1.3.0",
+      "requested": 1000,
+      "completed": 1000,
+      "valid": 1000,
+      "workers": 4,
+      "compute_elapsed_s": 48.930281999999806,
+      "gui_wall_through_export_s": 50.36254680000002,
+      "heartbeat_target_ms": 10,
+      "heartbeat_max_ms": 3654.4591000001674,
+      "heartbeat_median_ms": 15.77800000040952,
+      "seed": 20261207,
+      "window": "1200x800",
+      "tk_scaling": 1.9980334316617503,
+      "ellipse": {
+        "center_east_m": -1.9405525049407126,
+        "center_north_m": -152.04663706980566,
+        "semi_major_m": 141.03750235552633,
+        "semi_minor_m": 74.11566391366682,
+        "angle_deg": 88.48714092634833,
+        "coverage": 0.95,
+        "target": 0.95,
+        "rank": 2
+      },
+      "measurement_id": "initial"
+    },
+    {
+      "version": "1.3.0",
+      "requested": 1000,
+      "completed": 1000,
+      "valid": 1000,
+      "workers": 4,
+      "compute_elapsed_s": 45.42950400000018,
+      "gui_wall_through_export_s": 46.75590939999984,
+      "heartbeat_target_ms": 10,
+      "heartbeat_max_ms": 33.08740000011312,
+      "heartbeat_median_ms": 15.793749999829743,
+      "longest_intervals": [
+        {
+          "at_s": 0.1901158000000578,
+          "wall_ms": 33.08740000011312,
+          "main_cpu_ms": 0.0
+        },
+        {
+          "at_s": 0.4844986999996763,
+          "wall_ms": 32.47169999985999,
+          "main_cpu_ms": 0.0
+        },
+        {
+          "at_s": 0.04795289999992747,
+          "wall_ms": 31.883799999832263,
+          "main_cpu_ms": 0.0
+        },
+        {
+          "at_s": 45.62556859999995,
+          "wall_ms": 18.644100000074104,
+          "main_cpu_ms": 15.625
+        },
+        {
+          "at_s": 41.2133174999999,
+          "wall_ms": 17.757799999799317,
+          "main_cpu_ms": 0.0
+        },
+        {
+          "at_s": 0.06526789999998073,
+          "wall_ms": 17.31500000005326,
+          "main_cpu_ms": 0.0
+        },
+        {
+          "at_s": 0.08242859999973007,
+          "wall_ms": 17.16069999974934,
+          "main_cpu_ms": 0.0
+        },
+        {
+          "at_s": 0.9547505999998975,
+          "wall_ms": 16.973400000097172,
+          "main_cpu_ms": 0.0
+        }
+      ],
+      "seed": 20261207,
+      "window": "1200x800",
+      "tk_scaling": 1.9980334316617503,
+      "ellipse": {
+        "center_east_m": -1.9405525049407126,
+        "center_north_m": -152.04663706980566,
+        "semi_major_m": 141.03750235552633,
+        "semi_minor_m": 74.11566391366682,
+        "angle_deg": 88.48714092634833,
+        "coverage": 0.95,
+        "target": 0.95,
+        "rank": 2
+      },
+      "measurement_id": "repeat"
+    },
+    {
+      "version": "1.3.0",
+      "requested": 1000,
+      "completed": 1000,
+      "valid": 1000,
+      "workers": 4,
+      "compute_elapsed_s": 45.6257384999999,
+      "gui_wall_through_export_s": 46.999429800000144,
+      "heartbeat_target_ms": 10,
+      "heartbeat_max_ms": 47.4791999995432,
+      "heartbeat_median_ms": 15.810350000265316,
+      "longest_intervals": [
+        {
+          "at_s": 8.776250199999595,
+          "wall_ms": 47.4791999995432,
+          "main_cpu_ms": 31.25
+        },
+        {
+          "at_s": 0.1931592000000819,
+          "wall_ms": 39.26099999989674,
+          "main_cpu_ms": 0.0
+        },
+        {
+          "at_s": 0.07703760000003967,
+          "wall_ms": 31.0338999997839,
+          "main_cpu_ms": 0.0
+        },
+        {
+          "at_s": 0.046003700000255776,
+          "wall_ms": 30.985500000497268,
+          "main_cpu_ms": 0.0
+        },
+        {
+          "at_s": 0.21755779999966762,
+          "wall_ms": 24.398599999585713,
+          "main_cpu_ms": 0.0
+        },
+        {
+          "at_s": 0.13759550000031595,
+          "wall_ms": 22.826700000223354,
+          "main_cpu_ms": 0.0
+        },
+        {
+          "at_s": 0.1147688000000926,
+          "wall_ms": 22.77779999985796,
+          "main_cpu_ms": 0.0
+        },
+        {
+          "at_s": 45.818992499999695,
+          "wall_ms": 18.684900000152993,
+          "main_cpu_ms": 0.0
+        }
+      ],
+      "seed": 20261207,
+      "window": "1200x800",
+      "tk_scaling": 1.9980334316617503,
+      "ellipse": {
+        "center_east_m": -1.9405525049407126,
+        "center_north_m": -152.04663706980566,
+        "semi_major_m": 141.03750235552633,
+        "semi_minor_m": 74.11566391366682,
+        "angle_deg": 88.48714092634833,
+        "coverage": 0.95,
+        "target": 0.95,
+        "rank": 2
+      },
+      "measurement_id": "visible"
+    }
+  ],
+  "notes": [
+    "Two fresh-process GUI runs,1000 complete integrations each. Compute excludes report export; GUI wall includes it.",
+    "A3.654s heartbeat outlier occurred in the first run. It did not reproduce in the second1000run (33.1ms maximum) or the instrumented100run (139.8ms). Cause is unconfirmed; no claim that the outlier was fixed.",
+    "This is Windows source-environment evidence,not macOS or frozen-bundle speed.",
+    "The first two runs could be obscured by the owner window. Finalvisible-window run maps the owner before creating/lifting the measured Toplevel:45.626s compute,46.999s through export,max47.5ms UI heartbeat. Plot/statistical values are identical for all1000-trial runs."
+  ],
+  "visible_window_sample_index": 2,
+  "initial_runtime_commit": "d27d4061e739a0ca7506e5c1b2a36108206f6b87",
+  "visible_runtime_commit": "b1936f18b2b58d535cd35399fcfb2586249bb145"
+}

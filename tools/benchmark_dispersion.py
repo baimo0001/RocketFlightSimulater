@@ -19,8 +19,12 @@ def benchmark(trials, workers, output):
     app = App(root)
     app.backend_job = root.after(150, app.warm_plot_backend)
     root.geometry('1220x790+20+20')
+    # Map the owner first: mapping it after the Toplevel can obscure the
+    # measured window on Windows even though its Tk callbacks still run.
+    root.update()
     panel = app.open_dispersion()
     panel.window.geometry('1200x800+40+40')
+    panel.lift()
     panel._set_config(validate_config(dict(trials=trials, workers=workers, seed=20261207,
         latitude_deg=30., longitude_deg=120.,
         risk_zones=[dict(name='示例区域', east_m=0., north_m=-160., radius_m=40.)])))

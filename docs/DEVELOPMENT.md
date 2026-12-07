@@ -2,6 +2,10 @@
 
 Python 入口是 `app.py`。Windows 和 macOS 图形界面使用 Tkinter/ttk，绘图使用 Matplotlib，数值计算使用 NumPy 和 SciPy。图形界面和命令行共用计算入口。
 
+蒙特卡洛模块分别为 `spatial.py`（平移飞行）、`dispersion.py`（抽样和spawn进程池）、`dispersion_stats.py`（统计）、`dispersion_report.py`（导出）和 `dispersion_ui.py`（Tk控制器）。入口在参数解析前调用 `multiprocessing.freeze_support()`；不能将线程中的GUI对象传入工作进程。GUI回归文件在macOS逐测试独立进程执行，`tools/smoke_package.py` 还会检查冻结程序的1/2进程复现和真实落点窗口。
+
+可用 `python -m tools.benchmark_dispersion --trials 1000 --workers 4 --output validation/mc-benchmark` 测量完整GUI运行。记录包含计算耗时、连同绘图导出的总耗时及10ms心跳实际间隔；窗口需先映射所有者再创建Toplevel，避免截图或测量时被主窗遮挡。保留异常轮次，不只发布最好的一次。
+
 | 路径 | 职责 |
 | --- | --- |
 | `rocket/gui.py`、`rocket/ui_style.py` | 中文界面、组件编辑、主题与图表交互 |

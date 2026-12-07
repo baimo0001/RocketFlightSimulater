@@ -93,7 +93,7 @@ def _scatter(ax, result, landed):
                             alpha=0.35, edgecolor="#a22b2b", label=zone["name"]))
     ax.set(xlabel=f"东向距离 / {unit_label}", ylabel=f"北向距离 / {unit_label}", aspect="equal")
     ax.autoscale_view()
-    for label in ax.legend(loc="best", fontsize=8).get_texts():
+    for label in ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1), fontsize=8).get_texts():
         label.set_parse_math(False)
     ax.grid(alpha=0.25)
 
