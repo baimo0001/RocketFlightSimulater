@@ -25,6 +25,9 @@ def _figure_class():
 
 
 def make_figure(result, kind='flight'):
+    if kind.startswith('dispersion_'):
+        from .dispersion_report import make_figure as make_dispersion_figure
+        return make_dispersion_figure(result, kind)
     Figure = _figure_class()
     fig = Figure(figsize=(10, 6), dpi=100, facecolor='#ffffff', layout='constrained')
     color = '#087f8c'

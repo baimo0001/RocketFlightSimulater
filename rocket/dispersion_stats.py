@@ -1,0 +1,143 @@
+"""Empirical landing statistics conditioned on valid simulated landings."""
+
+from math import atan2, ceil, degrees, sqrt
+
+import numpy as np
+from scipy.stats import rankdata
+
+
+_COVERAGE = 0.95
+_WILSON_Z = 1.959963984540054
+_PARAMETERS = {
+    "wind_east_m_s": "向东风速",
+    "wind_north_m_s": "向北风速",
+    "thrust_factor": "推力系数",
+    "mass_factor": "质量系数",
+    "density_factor": "空气密度系数",
+    "tilt_east_deg": "东向导轨倾角",
+    "tilt_north_deg": "北向导轨倾角",
+}
+
+
+def valid_landings(rows):
+    return [row for row in rows if row["valid"] and row["status"] == "landed"]
+
+
+def _coverage_threshold(values):
+    index = ceil(_COVERAGE * len(values)) - 1
+    return float(np.partition(values, index)[index])
+
+
+def _ellipse(points):
+    # Center relative to one point so identical coordinates stay exactly rank zero.
+    offsets = points - points[0]
+    mean_offset = offsets.mean(axis=0)
+    center = points[0] + mean_offset
+    centered = offsets - mean_offset
+    _, scales, axes = np.linalg.svd(centered, full_matrices=False)
+    rank_tol = scales[0] * max(centered.shape) * np.finfo(float).eps
+    rank = int(np.count_nonzero(scales > rank_tol))
+
+    semiaxes = [0.0, 0.0]
+    angle = 0.0
+    coverage = 1.0
+    if rank:
+        # Divide principal coordinates by their singular values. The common
+        # covariance normalization cancels when converting the radius to metres.
+        radii = np.linalg.norm((centered @ axes[:rank].T) / scales[:rank], axis=1)
+        radius = _coverage_threshold(radii)
+        tolerance = radius * 16 * np.finfo(float).eps
+        coverage = float(np.count_nonzero(radii <= radius + tolerance) / len(points))
+        semiaxes[:rank] = [radius * float(scale) for scale in scales[:rank]]
+        angle = degrees(atan2(axes[0, 1], axes[0, 0])) % 180.0
+    return {
+        "center_east_m": float(center[0]), "center_north_m": float(center[1]),
+        "semi_major_m": semiaxes[0], "semi_minor_m": semiaxes[1], "angle_deg": angle,
+        "coverage": coverage, "target": _COVERAGE, "rank": rank,
+    }
+
+
+def _deployment(rows):
+    altitudes = [row["deployment_altitude_m"] for row in rows if row["deployment_altitude_m"] is not None]
+    if not altitudes:
+        return None
+    p05, p50, p95 = np.percentile(altitudes, [5, 50, 95])
+    return {
+        "count": len(altitudes), "mean_m": float(np.mean(altitudes)), "std_m": float(np.std(altitudes)),
+        "p05_m": float(p05), "p50_m": float(p50), "p95_m": float(p95),
+        "min_m": float(min(altitudes)), "max_m": float(max(altitudes)),
+    }
+
+
+def _risk(zone, points):
+    with np.errstate(over="ignore"):
+        distances = np.hypot(points[:, 0] - zone["east_m"], points[:, 1] - zone["north_m"])
+    hits = int(np.count_nonzero(distances <= zone["radius_m"]))
+    total = len(points)
+    fraction = low = high = None
+    if total:
+        fraction = hits / total
+        z2 = _WILSON_Z ** 2
+        scale = 1.0 + z2 / total
+        center = (fraction + z2 / (2 * total)) / scale
+        half_width = _WILSON_Z * sqrt((fraction * (1.0 - fraction) + z2 / (4 * total)) / total) / scale
+        low = 0.0 if hits == 0 else center - half_width
+        high = 1.0 if hits == total else center + half_width
+    return {**zone, "hits": hits, "total": total, "fraction": fraction, "ci95_low": low, "ci95_high": high}
+
+
+def _normalized_ranks(values):
+    ranks = rankdata(values)
+    centered = ranks - ranks.mean()
+    length = np.linalg.norm(centered)
+    return centered / length if length else None
+
+
+def _sensitivity(rows, points, distances):
+    outputs = [_normalized_ranks(values) for values in (points[:, 0], points[:, 1], distances)]
+    associations = []
+    for parameter, label in _PARAMETERS.items():
+        ranks = _normalized_ranks([row["inputs"][parameter] for row in rows])
+        correlations = [
+            None if ranks is None or outcome is None else float(np.clip(ranks @ outcome, -1, 1))
+            for outcome in outputs
+        ]
+        east, north, distance = correlations
+        associations.append({
+            "parameter": parameter, "label": label,
+            "east_rho": east, "north_rho": north, "distance_rho": distance,
+            "score": max((abs(value) for value in correlations if value is not None), default=0.0),
+        })
+    return sorted(associations, key=lambda item: item["score"], reverse=True)
+
+
+def summarize_trials(rows, config):
+    """Summarize completed rows and retain the original requested count."""
+    landed = valid_landings(rows)
+    failed = non_landed = invalid_model = 0
+    for row in rows:
+        if row["status"] == "failed" or row["error"]:
+            failed += 1
+        elif row["status"] != "landed":
+            non_landed += 1
+        elif not row["valid"]:
+            invalid_model += 1
+
+    points = np.array([(row["east_m"], row["north_m"]) for row in landed], dtype=float).reshape(-1, 2)
+    distances = np.hypot(points[:, 0], points[:, 1])
+    ellipse = _ellipse(points) if landed else None
+    deployment = _deployment(landed)
+    return {
+        "counts": {
+            "requested": config["trials"], "completed": len(rows), "valid_landings": len(landed),
+            "failed": failed, "non_landed": non_landed, "invalid_model": invalid_model,
+            "no_deployment": len(landed) - (deployment["count"] if deployment else 0),
+        },
+        "center": {"east_m": ellipse["center_east_m"], "north_m": ellipse["center_north_m"]} if ellipse else None,
+        "max_distance_m": float(distances.max()) if landed else None,
+        "radius95_m": _coverage_threshold(distances) if landed else None,
+        "ellipse": ellipse,
+        "deployment": deployment,
+        "risks": [_risk(zone, points) for zone in config["risk_zones"]],
+        "sensitivity": _sensitivity(landed, points, distances) if landed else [],
+    }

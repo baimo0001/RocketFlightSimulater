@@ -235,6 +235,9 @@ class ChineseToolbar(NavigationToolbar2Tk):
             if isinstance(child, tk.Label):
                 child.configure(foreground=ui.MUTED)
         for button in self._buttons.values():
+            # Matplotlib's constructor calls its base image setter directly;
+            # apply our dark-background version after its widgets exist.
+            self._set_image_for_button(button)
             button.configure(state='disabled')
 
     def enable_tools(self):

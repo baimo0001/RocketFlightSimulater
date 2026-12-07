@@ -11,6 +11,24 @@ from rocket.report import export_report
 
 
 class DeliveryTests(unittest.TestCase):
+    def test_headless_monte_carlo_cli_runs_spawn_workers_and_exports_snapshot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / '散布 report'
+            config = Path(directory) / 'config.json'
+            config.write_text(json.dumps({'seed': 88, 'latitude_deg': 30,
+                                          'longitude_deg': 120}), encoding='utf-8')
+            process = subprocess.run([sys.executable, 'app.py', '--monte-carlo', '4',
+                                      '--workers', '2', '--mc-config', str(config), '--export', str(out)],
+                                     capture_output=True, timeout=45)
+            self.assertEqual(process.returncode, 0, process.stderr.decode('utf-8', errors='replace'))
+            saved = json.loads((out/'result.json').read_text(encoding='utf-8'))
+            self.assertEqual(saved['completed'], 4)
+            self.assertEqual(saved['workers'], 2)
+            self.assertEqual(saved['config']['seed'], 88)
+            self.assertEqual(saved['summary']['counts']['valid_landings'], 4)
+            self.assertTrue((out/'landing.geojson').is_file())
+            self.assertTrue((out/'map.html').is_file())
+
     def test_desktop_import_does_not_load_the_plotting_or_solver_libraries(self):
         startup = "import sys; import rocket.gui; print('matplotlib' in sys.modules, 'scipy' in sys.modules)"
         process = subprocess.run([sys.executable, '-c', startup], capture_output=True, text=True, check=True)

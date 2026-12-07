@@ -67,6 +67,7 @@ class App:
         self.stale = True
         self.dirty = False
         self.closed = False
+        self.dispersion_window = None
         self.loading = False
         self.busy = False
         self.revision = 0
@@ -148,6 +149,7 @@ class App:
                     self.root.bind(f'<Command-{variant}>', lambda event, action=command: action())
         ttk.Separator(toolbar, orient='vertical').pack(side='left', fill='y', padx=(6, 10), pady=5)
         self.tool_button(toolbar, '模型说明', self._show_help).pack(side='left')
+        self.tool_button(toolbar, '落点散布', self.open_dispersion).pack(side='left', padx=(5, 0))
         self.run_button = self.tool_button(toolbar, '运行仿真', self.run, 'run', 'Primary.TButton')
         self.run_button.pack(side='right')
         self.cancel_button = self.tool_button(toolbar, '取消', self.cancel.set, state='disabled')
@@ -226,7 +228,18 @@ class App:
         self.workspace.bind('<Configure>', self._workspace_changed)
 
     def _show_help(self):
-        messagebox.showinfo('模型说明', '适用范围为单级、亚声速、一维竖直飞行。\n模型假设及公式见应用附带的模型说明。', parent=self.root)
+        messagebox.showinfo('模型说明',
+                            '运行仿真适用于单级、亚声速、一维竖直飞行。\n'
+                            '落点散布采用恒定风、平地和预设姿态的亚声速三维平动模型。\n'
+                            '模型假设及公式见应用附带的模型说明。', parent=self.root)
+
+    def open_dispersion(self):
+        if self.dispersion_window is None:
+            from .dispersion_ui import DispersionWindow
+
+            self.dispersion_window = DispersionWindow(self)
+        self.dispersion_window.lift()
+        return self.dispersion_window
 
     def arrange_panes(self):
         self.layout_job = None
@@ -1157,6 +1170,8 @@ class App:
             return
         self.closed = True
         self.cancel.set()
+        if self.dispersion_window is not None:
+            self.dispersion_window.close()
         for job in (self.poll_id, self.preview_job, self.layout_job, self.plot_job,
                     self.motor_preload_job, self.repaint_job, self.schematic_job,
                     self.focus_job, self.backend_job):

@@ -159,11 +159,20 @@ def make_icon(root, name, color=ACCENT, points=12):
 
 def style_plot(figure):
     """Style embedded plots without changing the exported report theme."""
+    from matplotlib.colors import to_hex, to_rgba
+
     figure.set_facecolor(VIEW)
     colors = {'#087f8c': '#67b3f1', '#2479b5': '#83b6ff', '#74a222': GREEN,
-              '#d08b26': WARNING, '#b8802c': WARNING, '#c44444': '#e6819b'}
+              '#d08b26': WARNING, '#b8802c': WARNING, '#c44444': '#e6819b',
+              '#243c51': '#c5d5eb', '#b27626': WARNING, '#467fb6': '#83b6ff'}
+
+    def visible_color(color):
+        replacement = colors.get(to_hex(color))
+        return to_rgba(replacement, to_rgba(color)[3]) if replacement else color
+
     for axis in figure.axes:
         axis.set_facecolor(VIEW)
+        axis.title.set_color(TEXT)
         axis.tick_params(colors=MUTED, labelsize=9, grid_color='#48566e')
         axis.xaxis.label.set_color(MUTED)
         axis.yaxis.label.set_color(MUTED)
@@ -181,3 +190,13 @@ def style_plot(figure):
                 text.set_color(TEXT)
             for line in legend.get_lines():
                 line.set_color(colors.get(line.get_color(), line.get_color()))
+        # Scatter markers and histogram/sensitivity bars are collections and
+        # patches, not Line2D artists. Preserve their alpha while adapting them.
+        handles = legend.legend_handles if legend else []
+        for artist in [*axis.collections, *handles]:
+            if hasattr(artist, 'get_facecolors'):
+                artist.set_facecolors([visible_color(c) for c in artist.get_facecolors()])
+                artist.set_edgecolors([visible_color(c) for c in artist.get_edgecolors()])
+        for patch in [*axis.patches, *(legend.get_patches() if legend else [])]:
+            patch.set_facecolor(visible_color(patch.get_facecolor()))
+            patch.set_edgecolor(visible_color(patch.get_edgecolor()))

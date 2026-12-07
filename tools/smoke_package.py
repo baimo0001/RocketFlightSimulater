@@ -48,6 +48,31 @@ def smoke(archive):
             assert '<svg' in saved_curve[:1024] and '高度 / m' in saved_curve
             print(f'{archive.name} / {name}: GUI, three charts and report passed', flush=True)
 
+        # The windowed frozen executable must route spawn child arguments via
+        # freeze_support, without recursively starting a GUI or parsing them.
+        config = Path(scratch) / 'dispersion-config.json'
+        config.write_text(json.dumps({'latitude_deg': 30., 'longitude_deg': 120.}), encoding='utf-8')
+        runs = []
+        for workers in (1, 2):
+            output = Path(scratch) / f'落点报告-{workers}'
+            subprocess.run([str(executable), '--monte-carlo', '6', '--seed', '77', '--workers', str(workers),
+                            '--mc-config', str(config), '--export', str(output)],
+                           cwd=scratch, check=True, timeout=120)
+            result = json.loads((output/'result.json').read_text(encoding='utf-8'))
+            assert result['completed'] == 6 and result['summary']['counts']['valid_landings'] == 6, result
+            assert (output/'map.html').is_file() and (output/'landing.geojson').is_file()
+            assert len(list(output.glob('dispersion_*.png'))) == 3
+            runs.append(result['trials'])
+        assert runs[0] == runs[1], 'Seed replay changed with frozen process count'
+        gui = Path(scratch) / '散布窗口'
+        subprocess.run([str(executable), '--smoke-dispersion', str(gui)],
+                       cwd=scratch, check=True, timeout=120)
+        assert not (gui/'error.txt').exists(), (gui/'error.txt').read_text(encoding='utf-8')
+        state = json.loads((gui/'smoke.json').read_text(encoding='utf-8'))
+        assert state['ok'] and state['workers'] == 2 and state['completed'] == 6, state
+        assert state['plots'] == ['dispersion_scatter', 'dispersion_deployment', 'dispersion_sensitivity'], state
+        print(f'{archive.name}: frozen Monte Carlo, seed replay, GUI three plots and geographic report passed', flush=True)
+
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
