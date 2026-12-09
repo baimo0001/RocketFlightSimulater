@@ -70,6 +70,23 @@ class CalibrationWindow:
         if isinstance(saved,dict) and isinstance(saved.get('raw_record'),dict):
             self.record=copy.deepcopy(saved['raw_record'])
             self.file_label.set('已载入项目保存的原始记录：'+self.record['source_name'])
+            for key in ('time_column','altitude_column'):
+                value=self.record.get(key)
+                if value:
+                    self.widgets[key].configure(values=['自动选择',value])
+                    self.variables[key].set(value)
+            processed=saved.get('record',{})
+            restored={'time_unit':self.record.get('time_unit','auto'),
+                      'altitude_unit':self.record.get('altitude_unit','auto'),
+                      'launch_time':processed.get('launch_time_s',''),
+                      'altitude_offset':processed.get('altitude_offset_m',''),
+                      'median_window':processed.get('filter_window',5),
+                      'method':'加权上升曲线' if saved.get('method')=='curve' else '最高点 Brent'}
+            bounds=saved.get('k_bounds')
+            if isinstance(bounds,list) and len(bounds)==2:
+                restored.update(k_min=bounds[0],k_max=bounds[1])
+            for key,value in restored.items():
+                self.variables[key].set(str(value))
 
     def lift(self):
         self.window.lift()
