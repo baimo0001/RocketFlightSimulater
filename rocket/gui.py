@@ -7,7 +7,7 @@ import queue
 import sys
 import threading
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox, simpledialog
+from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
 from time import monotonic
 
@@ -119,7 +119,8 @@ class App:
             root.bindtags((self.resize_bindtag, *root.bindtags()))
         root.protocol('WM_DELETE_WINDOW', self._close)
 
-    def icon(self, name, color=ui.ACCENT, points=12):
+    def icon(self, name, color=None, points=12):
+        color = color or ui.ACCENT
         key = (name, color, points)
         if key not in self.icons:
             self.icons[key] = ui.make_icon(self.root, name, color, points)
@@ -134,30 +135,33 @@ class App:
     def _layout(self):
         main = ttk.Frame(self.root, style='Shell.TFrame', padding=(12, 8))
         main.pack(expand=True, fill='both')
+        self._menus()
+        header = ttk.Frame(main, style='Shell.TFrame')
+        header.pack(fill='x', pady=(0, 12))
         toolbar = ttk.Frame(main, style='Shell.TFrame')
-        toolbar.pack(fill='x', pady=(0, 9))
+        toolbar.pack(fill='x', pady=(0, 12))
         brand_icon = self.icon('project', points=16)
         self.root.iconphoto(True, brand_icon)
-        ttk.Label(toolbar, text=' 星云科技', image=brand_icon, compound='left',
+        ttk.Label(header, text=' 星云科技', image=brand_icon, compound='left',
                   style='Brand.TLabel').pack(side='left', padx=(0, 16))
+        file_actions=ttk.Frame(header,style='Shell.TFrame');file_actions.pack(side='right')
         for label, command, glyph, key in [('新建', self.new_project, 'new', 'n'),
                                             ('打开', self.open_project, 'open', 'o'),
                                             ('保存', self.save, 'save', 's')]:
-            self.tool_button(toolbar, label, command, glyph).pack(side='left', padx=(0, 5))
+            self.tool_button(file_actions, label, command, glyph).pack(side='left', padx=(5, 0))
             for variant in (key, key.upper()):
                 self.root.bind(f'<Control-{variant}>', lambda event, action=command: action())
                 if sys.platform == 'darwin':
                     self.root.bind(f'<Command-{variant}>', lambda event, action=command: action())
-        ttk.Separator(toolbar, orient='vertical').pack(side='left', fill='y', padx=(6, 10), pady=5)
-        self.tool_button(toolbar, '模型说明', self._show_help).pack(side='left')
+        self.tool_button(toolbar, '检查参数', self.check, 'check').pack(side='left')
         self.tool_button(toolbar, '落点散布', self.open_dispersion).pack(side='left', padx=(5, 0))
         self.tool_button(toolbar, '实飞标定', self.open_calibration).pack(side='left', padx=(5, 0))
+        self.tool_button(toolbar, '模型说明', self._show_help).pack(side='left', padx=(5, 0))
         self.run_button = self.tool_button(toolbar, '运行仿真', self.run, 'run', 'Primary.TButton')
         self.run_button.pack(side='right')
         self.cancel_button = self.tool_button(toolbar, '取消', self.cancel.set, state='disabled')
         self.export_button = self.tool_button(toolbar, '导出报告', self.export, 'export', state='disabled')
         self.export_button.pack(side='right', padx=(5, 8))
-        self.tool_button(toolbar, '检查参数', self.check, 'check').pack(side='right')
         self.root.bind('<F5>', lambda event: self.run())
         self.status = tk.StringVar(value='加载项目中…')
         footer = ttk.Frame(main, style='Shell.TFrame')
@@ -172,7 +176,7 @@ class App:
             self.main_tabs.add(frame,text=label)
         self.workspace.add(self.main_tabs,weight=4)
         split=ttk.Panedwindow(self.design_tab,orient='horizontal');split.pack(fill='both',expand=True)
-        tree_width = min(394, max(290, int(self.root.winfo_screenwidth() * .23)))
+        tree_width = min(330, max(270, int(self.root.winfo_screenwidth() * .20)))
         tree_panel = ttk.Frame(split, width=tree_width, padding=(0,0,10,0))
         tree_panel.pack_propagate(False)
         self.page_host = ttk.Frame(split, padding=(13,0,0,0))
@@ -219,7 +223,9 @@ class App:
         self.show_markers=tk.BooleanVar(value=True)
         ttk.Checkbutton(viewbar,text='重心 / 压心',variable=self.show_markers,command=self.draw_schematic).pack(side='left')
         self.overview_text=tk.StringVar(value='等待有效的设计参数')
-        ttk.Label(viewbar,textvariable=self.overview_text,style='Subtitle.TLabel').pack(side='right')
+        overview=ttk.Label(self.preview,textvariable=self.overview_text,style='Subtitle.TLabel',wraplength=1000)
+        overview.pack(fill='x',pady=(0,8))
+        overview.bind('<Configure>',lambda e:overview.configure(wraplength=max(100,e.width)))
         self.schematic=tk.Canvas(self.preview,height=300,bg=ui.VIEW,highlightthickness=1,highlightbackground=ui.LINE)
         self.schematic.pack(fill='both',expand=True)
         self.schematic.bind('<Configure>', self._queue_schematic)
@@ -228,6 +234,39 @@ class App:
         self.main_tabs.bind('<<NotebookTabChanged>>', self._queue_visible_plot, add='+')
         self.sim_tabs.bind('<<NotebookTabChanged>>', self._queue_visible_plot)
         self.workspace.bind('<Configure>', self._workspace_changed)
+
+    def _menus(self):
+        bar = tk.Menu(self.root)
+        files = tk.Menu(bar, tearoff=False)
+        shortcut = '⌘' if sys.platform=='darwin' else 'Ctrl+'
+        for label, command, key in [('新建项目',self.new_project,'N'),('打开项目…',self.open_project,'O'),
+                                    ('保存项目',self.save,'S')]:
+            files.add_command(label=label,command=command,accelerator=shortcut+key)
+        files.add_separator();files.add_command(label='导入推力曲线…',command=self.import_motor)
+        files.add_command(label='导出仿真报告…',command=self.export)
+        bar.add_cascade(label='文件',menu=files)
+        view = tk.Menu(bar,tearoff=False)
+        view.add_command(label='火箭设计',command=lambda:self.show_page('概览'))
+        view.add_command(label='发动机与推力',command=lambda:self.show_page('发动机'))
+        view.add_command(label='飞行结果',command=lambda:self.show_page('结果'))
+        size = tk.Menu(view,tearoff=False)
+        self.text_scale=tk.DoubleVar(value=1.)
+        for scale,label in [(1.,'标准 · 13 磅'),(1.25,'较大 · 16 磅'),(1.5,'大 · 20 磅'),(2.,'特大 · 26 磅')]:
+            size.add_radiobutton(label=label,variable=self.text_scale,value=scale,command=self._change_text_scale)
+        view.add_separator();view.add_cascade(label='内容字号',menu=size)
+        bar.add_cascade(label='查看',menu=view)
+        simulation = tk.Menu(bar,tearoff=False)
+        for label,command in [('检查参数',self.check),('运行仿真',self.run),('取消计算',self.cancel.set),
+                              ('实飞标定…',self.open_calibration),('落点散布…',self.open_dispersion)]:
+            simulation.add_command(label=label,command=command)
+        bar.add_cascade(label='仿真',menu=simulation)
+        help_menu=tk.Menu(bar,tearoff=False);help_menu.add_command(label='模型说明',command=self._show_help)
+        bar.add_cascade(label='帮助',menu=help_menu)
+        self.root.configure(menu=bar)
+
+    def _change_text_scale(self):
+        ui.set_text_scale(self.root,self.text_scale.get())
+        self._queue_schematic()
 
     def _show_help(self):
         messagebox.showinfo('模型说明',
@@ -385,13 +424,13 @@ class App:
         widget.focus_set()
 
     def add_mass_part(self):
-        name=simpledialog.askstring('添加质量部件','部件名称：',parent=self.root)
+        name=ui.ask_value(self.root,'添加质量部件','部件名称：')
         if not name:
             return
-        mass=simpledialog.askfloat('添加质量部件','质量 / g：',minvalue=0,parent=self.root)
+        mass=ui.ask_value(self.root,'添加质量部件','质量 / g：',kind=float,minvalue=0)
         if mass is None:
             return
-        position=simpledialog.askfloat('添加质量部件','距头锥尖端 / mm：',minvalue=0,parent=self.root)
+        position=ui.ask_value(self.root,'添加质量部件','距头锥尖端 / mm：',kind=float,minvalue=0)
         if position is None:
             return
         self.parts_text.insert('end',f'\n{name.replace(",","，")}, {mass:g}, {position:g}')
@@ -439,21 +478,36 @@ class App:
         return group
 
     def _field(self, parent, path, label, factor=1., choices=None, boolean=False, optional=False):
-        row = len(parent.grid_slaves())//2
-        ttk.Label(parent, text=label).grid(row=row, column=0, sticky='w', padx=(0, 13), pady=3)
+        caption = ttk.Label(parent, text=label)
         variable = tk.BooleanVar() if boolean else tk.StringVar()
         if boolean:
             widget = ttk.Checkbutton(parent, variable=variable)
         elif choices:
-            widget = ttk.Combobox(parent, textvariable=variable, values=list(choices.values()), state='readonly', width=22)
+            widget = ttk.Combobox(parent, textvariable=variable, values=list(choices.values()), state='readonly', width=18)
         else:
-            widget = ttk.Entry(parent, textvariable=variable, width=24)
-        widget.grid(row=row, column=1, sticky='ew', pady=3)
+            widget = ttk.Entry(parent, textvariable=variable, width=18)
+        ui.form_row(parent,caption,widget)
+        widget.bind('<FocusIn>',lambda event:self._reveal_field(widget))
         self.variables[path] = variable
         self.fields[path] = (factor, choices, boolean, optional, label, widget)
         variable.trace_add('write', lambda *_: self.invalidate())
 
-    def _text(self, parent, height, font=('Consolas', 10)):
+    def _reveal_field(self, widget):
+        inner=widget.master
+        while inner not in self.scrollers and inner is not self.root:
+            inner=inner.master
+        if inner not in self.scrollers:
+            return
+        canvas=self.scrollers[inner]
+        top=widget.winfo_rooty()-inner.winfo_rooty()
+        bottom=top+widget.winfo_height()
+        visible=canvas.canvasy(0)
+        if top<visible:
+            canvas.yview_moveto(max(0.,top-18)/max(1,inner.winfo_height()))
+        elif bottom>visible+canvas.winfo_height():
+            canvas.yview_moveto((bottom-canvas.winfo_height()+18)/max(1,inner.winfo_height()))
+
+    def _text(self, parent, height, font=ui.DATA_FONT):
         text = tk.Text(parent, height=height, font=font, wrap='none', relief='flat',
                        bg=ui.INPUT, fg=ui.TEXT, insertbackground=ui.ACCENT, padx=10, pady=10,
                        selectbackground=ui.SELECTED, selectforeground=ui.TEXT,
@@ -512,7 +566,7 @@ class App:
         ttk.Label(right, text='推力曲线', style='PanelTitle.TLabel').pack(anchor='w', padx=12, pady=(0, 7))
         ttk.Label(right, text='每行：时间(s), 推力(N), 可选剩余质量(kg)\n须从 0 秒开始，时间递增，首尾推力为 0。',
                   wraplength=380, style='Subtitle.TLabel').pack(anchor='w', padx=15, pady=(0, 10))
-        self.tool_button(right, '导入 CSV / RASP .eng', self.import_motor, 'open').pack(anchor='w', padx=12, pady=(0, 8))
+        self.tool_button(right, '导入推力记录…', self.import_motor, 'open').pack(anchor='w', padx=12, pady=(0, 8))
         self.curve_text = self._text(right, 16)
         self.curve_text.pack(fill='both', expand=True, padx=(15, 0))
         ttk.Label(right, text='未给剩余质量时采用质量流量与推力成比例近似。计算模式不使用右侧曲线，也不会改写原曲线。',
@@ -523,7 +577,7 @@ class App:
         left = ttk.Frame(page); left.pack(side='left', fill='both', expand=True, padx=(0, 20))
         right = ttk.Frame(page); right.pack(side='left', fill='both', expand=True)
         form=self._scroll(left)
-        group = self._group(form, '圆锥头锥 · 等直径箭身 · 梯形尾翼')
+        group = self._group(form, '箭体与尾翼几何')
         for path, label, factor in [
             ('diameter_m','箭体直径 / mm',1000), ('length_m','整箭总长 / mm',1000),
             ('nose_length_m','圆锥头锥长度 / mm',1000), ('drag_coefficient','常数模式基准 Cd',1),
@@ -532,7 +586,7 @@ class App:
             ('fin_sweep_m','梢前缘后掠距离 / mm',1000), ('fin_position_m','根前缘距头尖 / mm',1000)]:
             self._field(group, 'body.'+path, label, factor)
         aero=self._group(form,'阻力模型与全局标定倍率')
-        self._field(aero,'body.drag_model','阻力模式',choices={'constant':'常数 Cd','geometry':'几何估算 Cd(M, Re)'})
+        self._field(aero,'body.drag_model','阻力模式',choices={'constant':'常数阻力系数','geometry':'按几何与速度估算'})
         self._field(aero,'body.drag_scale','全局倍率 k')
         self._field(aero,'body.surface_roughness_m','表面粗糙度 / μm',1e6)
         self._field(aero,'body.fin_thickness_m','尾翼厚度 / mm',1000)
@@ -546,7 +600,8 @@ class App:
         ttk.Label(right, text='整箭干质量分项', style='PanelTitle.TLabel').pack(anchor='w', pady=(0, 8))
         ttk.Label(right, text='每行：部件名称, 质量(g), 重心距头锥尖端(mm)\n不含发动机干质量与推进剂，避免重复计入。',
                   style='Subtitle.TLabel', wraplength=460).pack(anchor='w', pady=(0, 12))
-        self.parts_text = self._text(right, 16, font=(self.font, 9))
+        self.parts_text = self._text(right, 16, font=ui.BODY_FONT)
+        self.parts_text.configure(width=24)
         self.parts_text.pack(fill='both', expand=True)
         ttk.Label(right, text='轴向坐标统一从头锥尖端向尾部为正。壳体几何计算得到的质量仅作参考；若采用该值，请在这里替换相应部件质量。',
                   wraplength=460, style='Subtitle.TLabel').pack(anchor='w', pady=16)
@@ -582,7 +637,7 @@ class App:
         for path, label in [('output_step_s','曲线输出间隔 / s'), ('max_step_s','积分最大步长 / s'),
                             ('rtol','积分相对容差'), ('max_time_s','最大仿真时间 / s')]:
             self._field(group, 'solver.'+path, label)
-        ttk.Label(inner, text='高度统一相对发射点；大气密度按绝对海拔计算。降落伞采用瞬时展开近似，不预测真实开伞冲击载荷。',
+        ttk.Label(inner, text='高度统一相对发射点；大气密度按绝对海拔计算。降落伞采用瞬时展开近似。',
                   wraplength=990, style='Subtitle.TLabel').pack(anchor='w')
 
     def _results_page(self):
@@ -609,7 +664,7 @@ class App:
         left, right = ttk.Frame(panes,width=350,height=200), ttk.Frame(panes,width=700,height=200)
         left.pack_propagate(False);right.pack_propagate(False)
         panes.add(left, weight=1); panes.add(right, weight=3)
-        self.result_text = tk.Text(left, width=30, font=(self.font, 9), wrap='word',
+        self.result_text = tk.Text(left, width=30, font=ui.BODY_FONT, wrap='word',
                                    bg=ui.INPUT, fg=ui.TEXT, relief='flat', padx=11, pady=9,
                                    selectbackground=ui.SELECTED, state='disabled')
         summary_bar=ttk.Scrollbar(left,command=self.result_text.yview)
@@ -801,22 +856,22 @@ class App:
         for tick in range(math.ceil((27-x0)/(minor*scale)), math.floor((width-14-x0)/(minor*scale))+1):
             xx = x0 + tick * minor * scale
             major = tick % 5 == 0
-            c.create_line(xx, ruler, xx, height-13, fill='#2b384b' if major else '#1d2735')
+            c.create_line(xx, ruler, xx, height-13, fill=ui.LINE if major else ui.SURFACE)
             c.create_line(xx, ruler, xx, ruler+(8 if major else 4), fill=ui.DIM if major else ui.LINE)
             if major:
-                c.create_text(xx, ruler-8, text=f'{tick*minor*100:g}', fill=ui.MUTED, font=('Consolas', 8))
+                c.create_text(xx, ruler-8, text=f'{tick*minor*100:g}', fill=ui.MUTED, font=ui.SMALL_FONT)
         for tick in range(math.ceil((ruler-y)/(minor*scale)), math.floor((height-13-y)/(minor*scale))+1):
             yy = y + tick * minor * scale
             major = tick % 5 == 0
-            c.create_line(27, yy, width-14, yy, fill='#2b384b' if major else '#1d2735')
+            c.create_line(27, yy, width-14, yy, fill=ui.LINE if major else ui.SURFACE)
         c.create_line(27, ruler, width-14, ruler, fill=ui.LINE)
         c.create_line(27, ruler, 27, height-13, fill=ui.LINE)
-        c.create_text(9, ruler-8, text='cm', fill=ui.MUTED, anchor='w', font=('Consolas', 8))
+        c.create_text(9, ruler-8, text='cm', fill=ui.MUTED, anchor='w', font=ui.SMALL_FONT)
 
         def paint(key):
             if self.active_component == key:
-                return {'fill': '#324e70', 'outline': '#b8d7ff', 'width': 2}
-            return {'fill': '#23334a', 'outline': '#87abe0', 'width': 1.6}
+                return {'fill': ui.SELECTED, 'outline': ui.ACCENT, 'width': 2}
+            return {'fill': ui.SURFACE, 'outline': ui.ACCENT, 'width': 1.6}
 
         c.create_polygon(x0, y, nose, y-half, nose, y+half, tags=('nose', 'component'), **paint('nose'))
         c.create_rectangle(nose, y-half, tail, y+half, tags=('tube', 'component'), **paint('tube'))
@@ -830,24 +885,24 @@ class App:
                              tags=('fins', 'component'), **paint('fins'))
         c.create_line(27,y,width-14,y,fill='#52657f',dash=(8,6))
         mx = x0 + p['motor']['position_m'] * scale
-        motor_color = '#ffd9a3' if self.active_component == 'motor' else '#bf9b75'
+        motor_color = ui.WARNING
         motor_half = min(.04, length / 8)*scale
         c.create_rectangle(max(x0,mx-motor_half), y-half*.6, min(tail,mx+motor_half), y+half*.6,
                            outline=motor_color, dash=(4,3), tags=('motor','component'))
         c.tag_bind('component', '<Double-1>', self._open_preview_component)
 
         caption = f"全长 {length*1000:g} mm   ·   直径 {body['diameter_m']*1000:g} mm"
-        c.create_text(42, 53, text=caption, fill=ui.MUTED, anchor='w', font=(self.font, 8))
+        c.create_text(42, 57, text=caption, fill=ui.MUTED, anchor='w', font=ui.SMALL_FONT)
         analysis = self._preview_analysis(p)
         if analysis and self.show_markers.get() and height > 105:
-            marks = [(analysis['cg_initial_m'],'重心',ui.ACCENT), (analysis['cp_m'],'压心','#f2a2a0')]
+            marks = [(analysis['cg_initial_m'],'重心',ui.ACCENT), (analysis['cp_m'],'压心',ui.WARNING)]
             for index, (position, label, color) in enumerate(marks):
                 xx = x0 + position*scale
                 direction = -1 if index == 0 else 1
                 label_y = y + direction * (half + 26)
                 c.create_line(xx, y, xx, label_y - direction*9, fill=color, dash=(3,3))
                 c.create_oval(xx-5,y-5,xx+5,y+5,fill=ui.VIEW,outline=color,width=2)
-                c.create_text(xx,label_y,text=label,fill=color,font=(self.font,8))
+                c.create_text(xx,label_y,text=label,fill=color,font=ui.SMALL_FONT)
         if analysis:
             self.overview_text.set(f"起飞质量 {analysis['initial_mass_kg']*1000:.1f} g   ·   静稳定裕度 {analysis['stability_initial_cal']:.2f} cal")
         else:
@@ -961,7 +1016,7 @@ class App:
                 index = 0
                 if len(records) > 1:
                     label='\n'.join(f"{i+1}. {r['name']}" for i,r in enumerate(records))
-                    selected=simpledialog.askinteger('选择发动机记录',label+'\n输入记录序号：',minvalue=1,maxvalue=len(records),parent=self.root)
+                    selected=ui.ask_value(self.root,'选择发动机记录',label+'\n输入记录序号：',kind=int,minvalue=1,maxvalue=len(records))
                     if selected is None:
                         return
                     index=selected-1

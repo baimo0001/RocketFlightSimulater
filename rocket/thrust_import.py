@@ -14,7 +14,7 @@ def read_hx711_curve(path,segment=None,force_column='force_N',zero_force_n=0.,th
     segments=list(dict.fromkeys(row.get('segment','0') for row in data['rows']))
     if segment is None:
         if len(segments)!=1:
-            raise ProjectError('多个采集段不能合并，请选择 segment：'+', '.join(segments))
+            raise ProjectError('多个采集段不能合并，请选择采集段：'+', '.join(segments))
         segment=segments[0]
     segment=str(segment)
     if segment not in segments:
@@ -71,12 +71,15 @@ def read_hx711_curve(path,segment=None,force_column='force_N',zero_force_n=0.,th
 def choose_hx711_import(parent,path,data):
     import tkinter as tk
     from tkinter import ttk,simpledialog,messagebox
+    from . import ui_style as ui
+    force_labels={'force_N':'实测推力（未滤波）','kalman_force_N':'卡尔曼滤波推力'}
     class ImportDialog(simpledialog.Dialog):
         def body(self,master):
+            self.configure(background=ui.PANEL);master.configure(background=ui.PANEL)
             self.values={}
             segments=list(dict.fromkeys(row.get('segment','0') for row in data['rows']))
             settings=[('segment','采集段',segments[0] if len(segments)==1 else '请选择',segments),
-                ('force_column','推力列（牛顿）','force_N',[c for c in ('force_N','kalman_force_N') if c in data['columns']]),
+                ('force_column','推力数据',force_labels['force_N'],[force_labels[c] for c in force_labels if c in data['columns']]),
                 ('zero_force_n','去皮推力 / N','0',None),('threshold_n','区间识别阈值 / N','0.1',None),
                 ('start_time_s','起始时间 / s（空=自动）','',None),('end_time_s','结束时间 / s（空=自动）','',None)]
             for row,(key,label,value,choices) in enumerate(settings):
@@ -85,11 +88,18 @@ def choose_hx711_import(parent,path,data):
                 widget=ttk.Combobox(master,textvariable=variable,values=choices,state='readonly') if choices else ttk.Entry(master,textvariable=variable)
                 widget.grid(row=row,column=1,sticky='ew',padx=5,pady=5)
             ttk.Label(master,text='会减去指定去皮值、负值归零，并将区间首尾的小噪声设零。原始记录与处理设置保存在项目中。',wraplength=450).grid(row=6,column=0,columnspan=2,pady=10)
+        def buttonbox(self):
+            box=ttk.Frame(self,padding=(12,4,12,12))
+            ttk.Button(box,text='取消',command=self.cancel).pack(side='right',padx=(8,0))
+            ttk.Button(box,text='确认导入',command=self.ok,style='Primary.TButton').pack(side='right')
+            box.pack(fill='x')
+            self.bind('<Return>',self.ok);self.bind('<Escape>',self.cancel)
         def validate(self):
             try:
                 values={k:v.get() for k,v in self.values.items()}
                 args={k:float(values[k]) if values[k].strip() else None for k in ('zero_force_n','threshold_n','start_time_s','end_time_s')}
-                self.checked=read_hx711_curve(path,segment=values['segment'],force_column=values['force_column'],**args)
+                force=next((key for key,label in force_labels.items() if label==values['force_column']),values['force_column'])
+                self.checked=read_hx711_curve(path,segment=values['segment'],force_column=force,**args)
                 return True
             except Exception as exc:
                 messagebox.showerror('推力记录未导入',str(exc),parent=self);return False

@@ -40,9 +40,9 @@ class CalibrationGuiTests(unittest.TestCase):
                 writer=csv.writer(stream);writer.writerow(['clock','height_ft'])
                 writer.writerows((s['time_s']*1000,s['altitude_m']/.3048) for s in record['samples'])
             window.load_path(path)
-            for key,value in {'time_column':'clock','altitude_column':'height_ft','time_unit':'ms',
+            for key,value in {'time_column':'clock','altitude_column':'height_ft','time_unit':'毫秒（ms）',
                               'launch_time':'2','altitude_offset':'300','median_window':'7',
-                              'method':'加权上升曲线','k_min':'0.2','k_max':'3'}.items():
+                              'method':'加权曲线拟合','k_min':'0.2','k_max':'3'}.items():
                 window.variables[key].set(value)
             heartbeat=[]
             self.root.after(1,lambda:heartbeat.append(True))
@@ -58,12 +58,12 @@ class CalibrationGuiTests(unittest.TestCase):
             path.unlink()
             restored=self.app.open_calibration()
             self.assertEqual(restored.variables['time_column'].get(),'clock')
-            self.assertEqual(restored.variables['time_unit'].get(),'ms')
-            self.assertEqual(restored.variables['altitude_unit'].get(),'ft')
+            self.assertEqual(restored.variables['time_unit'].get(),'毫秒（ms）')
+            self.assertEqual(restored.variables['altitude_unit'].get(),'英尺（ft）')
             self.assertEqual(float(restored.variables['launch_time'].get()),2.)
             self.assertEqual(float(restored.variables['altitude_offset'].get()),300.)
             self.assertEqual(restored.variables['median_window'].get(),'7')
-            self.assertEqual(restored.variables['method'].get(),'加权上升曲线')
+            self.assertEqual(restored.variables['method'].get(),'加权曲线拟合')
             self.assertEqual(float(restored.variables['k_min'].get()),.2)
             self.assertEqual(float(restored.variables['k_max'].get()),3.)
             restored.preview()

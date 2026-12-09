@@ -5,67 +5,107 @@ import queue
 import threading
 import tkinter as tk
 from tkinter import ttk,filedialog,messagebox
+import sys
 
 from .calibration import fit_drag_scale,project_signature
 from .measurements import inspect_csv,read_altimeter,align_altimeter,choose_column,TIME_ALIASES,HEIGHT_ALIASES
 from .project import ProjectError
 from .report import export_report,summary_text
+from . import ui_style as ui
+
+
+TIME_UNITS={'auto':'自动识别','s':'秒（s）','ms':'毫秒（ms）'}
+HEIGHT_UNITS={'auto':'自动识别','m':'米（m）','ft':'英尺（ft）','cm':'厘米（cm）'}
+FIT_METHODS={'apogee':'最高点拟合','curve':'加权曲线拟合'}
+
+
+def _unit_code(value, labels):
+    return next((code for code,label in labels.items() if label==value),value)
 
 
 class CalibrationWindow:
     def __init__(self,app):
         self.app=app
         self.window=tk.Toplevel(app.root)
-        self.window.title('实飞标定 · Cd有效 = k × Cd模型')
-        self.window.geometry(f'{min(1240,app.root.winfo_screenwidth()-60)}x{min(820,app.root.winfo_screenheight()-100)}')
-        self.window.minsize(900,650)
+        self.window.title('实飞标定')
+        self.window.configure(background=ui.BG)
+        width,height=min(1240,app.root.winfo_screenwidth()-60),min(820,app.root.winfo_screenheight()-100)
+        self.window.geometry(f'{width}x{height}')
+        self.window.minsize(min(820,width),min(540,height))
         self.window.protocol('WM_DELETE_WINDOW',self.close)
         self.executor=ThreadPoolExecutor(max_workers=1,thread_name_prefix='calibration')
         self.messages=queue.Queue();self.cancel=threading.Event()
         self.future=self.export_future=self.poll_id=None
-        self.result=None;self.closed=False;self.path=None;self.record=None;self.canvases=[]
+        self.result=None;self.closed=False;self.path=None;self.record=None;self.canvases=[];self.scrollers={}
         self.source_signature=None
-        shell=ttk.Frame(self.window,padding=12);shell.pack(fill='both',expand=True)
+        shell=ttk.Frame(self.window,padding=16,style='Shell.TFrame');shell.pack(fill='both',expand=True)
+        header=ttk.Frame(shell,style='Shell.TFrame');header.pack(fill='x',pady=(0,12))
+        ttk.Label(header,text='实飞标定',style='Brand.TLabel').pack(side='left')
+        ttk.Label(header,text='有效阻力系数 = k × 模型阻力系数',style='Shell.TLabel').pack(side='right')
+        files=ttk.Frame(shell,style='Shell.TFrame');files.pack(fill='x',pady=(0,12))
+        ttk.Button(files,text='导入高度计记录…',command=self.browse).pack(side='left',padx=(0,12))
+        self.file_label=tk.StringVar(value='选择 CSV 文件，核对时间与高度列')
+        source=ttk.Label(files,textvariable=self.file_label,style='Shell.TLabel',wraplength=700)
+        source.pack(side='left',fill='x',expand=True)
+        source.bind('<Configure>',lambda e:source.configure(wraplength=max(100,e.width)))
         panes=ttk.Panedwindow(shell,orient='horizontal');panes.pack(fill='both',expand=True)
-        left=ttk.Frame(panes,width=340,padding=(0,0,12,0));right=ttk.Frame(panes)
+        left=ttk.Frame(panes,width=390,padding=(0,0,12,0));right=ttk.Frame(panes)
         panes.add(left,weight=0);panes.add(right,weight=1)
-        ttk.Label(left,text='高度计记录与标定',style='PanelTitle.TLabel').pack(anchor='w',pady=(0,8))
-        ttk.Button(left,text='导入高度计 CSV',command=self.browse).pack(fill='x')
-        self.file_label=tk.StringVar(value='支持 UTF-8 / GB18030、逗号 / 制表符 / 分号')
-        ttk.Label(left,textvariable=self.file_label,wraplength=330,style='Subtitle.TLabel').pack(anchor='w',pady=8)
-        form=ttk.Frame(left);form.pack(fill='x');form.columnconfigure(1,weight=1)
+        actions=ttk.Frame(left);actions.pack(side='bottom',fill='x',pady=(12,0))
+        ttk.Label(actions,text='先称重并导入实测推力，再标定 k；用另一次飞行检验预测。',
+                  wraplength=360,style='Subtitle.TLabel').pack(fill='x',pady=(0,8))
+        self.apply_button=ttk.Button(actions,text='应用到当前项目',command=self.apply,state='disabled')
+        self.apply_button.pack(side='bottom',fill='x',pady=(8,0))
+        run_row=ttk.Frame(actions);run_row.pack(fill='x')
+        self.run_button=ttk.Button(run_row,text='开始标定',command=self.run,style='Primary.TButton')
+        self.run_button.pack(side='left',expand=True,fill='x')
+        self.cancel_button=ttk.Button(run_row,text='取消计算',command=self.cancel.set,state='disabled')
+        self.cancel_button.pack(side='left',padx=(8,0))
+        self.control_tabs=ttk.Notebook(left);self.control_tabs.pack(fill='both',expand=True)
+        self.control_tabs.enable_traversal()
+        record_page,fit_page=ttk.Frame(self.control_tabs),ttk.Frame(self.control_tabs)
+        self.control_tabs.add(record_page,text='记录与对齐');self.control_tabs.add(fit_page,text='拟合设置')
+        form=self._scroll_form(record_page);fit_form=self._scroll_form(fit_page)
         self.variables={};self.widgets={}
-        def field(key,label,value='',choices=None):
-            row=len(self.variables);variable=tk.StringVar(value=value)
-            ttk.Label(form,text=label).grid(row=row,column=0,sticky='w',pady=4,padx=(0,8))
-            widget=(ttk.Combobox(form,textvariable=variable,values=choices,state='readonly',width=18)
-                    if choices else ttk.Entry(form,textvariable=variable,width=19))
-            widget.grid(row=row,column=1,sticky='ew',pady=4)
+        def field(key,label,value='',choices=None,parent=form):
+            variable=tk.StringVar(value=value)
+            caption=ttk.Label(parent,text=label)
+            widget=(ttk.Combobox(parent,textvariable=variable,values=choices,state='readonly',width=18)
+                    if choices else ttk.Entry(parent,textvariable=variable,width=19))
+            ui.form_row(parent,caption,widget)
+            widget.bind('<FocusIn>',self._reveal_field)
             self.variables[key]=variable;self.widgets[key]=widget
         field('time_column','时间列','自动选择',['自动选择'])
         field('altitude_column','高度列','自动选择',['自动选择'])
-        field('time_unit','时间单位','auto',['auto','s','ms'])
-        field('altitude_unit','高度单位','auto',['auto','m','ft','cm'])
-        field('launch_time','点火时间 / s（空=自动）')
-        field('altitude_offset','地面基准 / m（空=自动）')
-        field('median_window','中值窗口（奇数）','5')
-        field('method','拟合方法','最高点 Brent',['最高点 Brent','加权上升曲线'])
-        field('k_min','k 下限','0.05');field('k_max','k 上限','5')
-        ttk.Button(left,text='预览起飞与最高点识别',command=self.preview).pack(fill='x',pady=(8,4))
-        ttk.Label(left,text='自动起飞时刻可手动覆盖，时间不会按最高点对齐。曲线拟合的动力段权重为1，滑行段为4。',
-                  wraplength=325,style='Subtitle.TLabel').pack(anchor='w',pady=5)
-        actions=ttk.Frame(left);actions.pack(fill='x',pady=5)
-        self.run_button=ttk.Button(actions,text='标定 k',command=self.run,style='Primary.TButton');self.run_button.pack(side='left',expand=True,fill='x')
-        self.cancel_button=ttk.Button(actions,text='取消计算',command=self.cancel.set,state='disabled');self.cancel_button.pack(side='left',padx=(6,0))
-        self.apply_button=ttk.Button(left,text='应用 k 与记录至当前项目',command=self.apply,state='disabled');self.apply_button.pack(fill='x',pady=4)
-        self.export_button=ttk.Button(left,text='导出实飞对比报告',command=self.export,state='disabled');self.export_button.pack(fill='x',pady=4)
-        ttk.Label(left,text='请先称重，并使用采集卡实测推力。单次拟合会吸收质量、推力、时钟及气压误差；请用其他飞行验证。',
-                  wraplength=325,style='Subtitle.TLabel').pack(anchor='w',pady=8)
+        field('time_unit','时间单位',TIME_UNITS['auto'],list(TIME_UNITS.values()))
+        field('altitude_unit','高度单位',HEIGHT_UNITS['auto'],list(HEIGHT_UNITS.values()))
+        field('launch_time','点火时间 / s（留空自动识别）')
+        field('altitude_offset','地面基准 / m（留空自动识别）')
+        field('median_window','中值滤波窗口（1～51，奇数）','5')
+        field('method','拟合方法',FIT_METHODS['apogee'],list(FIT_METHODS.values()),parent=fit_form)
+        field('k_min','阻力倍率 k 下限','0.05',parent=fit_form)
+        field('k_max','阻力倍率 k 上限','5',parent=fit_form)
+        ttk.Label(fit_form,text='最高点拟合采用 Brent 求根；曲线拟合按动力段 1、滑行段 4 加权。只调整 k，不改变质量或推力。',
+                  wraplength=330,style='Subtitle.TLabel').grid(row=8,column=0,columnspan=2,sticky='ew',pady=12)
+        ttk.Button(left,text='检查起飞与最高点',command=self.preview).pack(fill='x',pady=(8,0))
+        right_actions=ttk.Frame(right);right_actions.pack(side='bottom',fill='x',pady=(8,0))
+        self.export_button=ttk.Button(right_actions,text='导出对比报告…',command=self.export,state='disabled')
+        self.export_button.pack(side='right')
         self.tabs=ttk.Notebook(right);self.tabs.pack(fill='both',expand=True)
-        self.chart=ttk.Frame(self.tabs);self.details=tk.Text(self.tabs,wrap='word',width=42,font=(app.font,10),state='disabled')
-        self.tabs.add(self.chart,text='实测与仿真');self.tabs.add(self.details,text='拟合信息与记录')
+        self.tabs.enable_traversal()
+        self.chart=ttk.Frame(self.tabs)
+        detail_page=ttk.Frame(self.tabs)
+        self.details=tk.Text(detail_page,wrap='word',width=42,font=ui.BODY_FONT,state='disabled',
+                             background=ui.INPUT,foreground=ui.TEXT,relief='flat',padx=16,pady=12,spacing3=5)
+        detail_bar=ttk.Scrollbar(detail_page,command=self.details.yview);detail_bar.pack(side='right',fill='y')
+        self.details.configure(yscrollcommand=detail_bar.set);self.details.pack(fill='both',expand=True)
+        self.tabs.add(self.chart,text='曲线对比');self.tabs.add(detail_page,text='标定摘要')
         self.status=tk.StringVar(value='选择文件后可先预览自动识别结果')
-        ttk.Label(shell,textvariable=self.status,wraplength=1100,style='Subtitle.TLabel').pack(fill='x',pady=(8,0))
+        status=ttk.Label(shell,textvariable=self.status,wraplength=1100,style='Shell.TLabel')
+        status.pack(fill='x',pady=(12,0))
+        status.bind('<Configure>',lambda e:status.configure(wraplength=max(100,e.width)))
+        self.window.bind('<MouseWheel>',self._scroll_wheel)
+        self.window.bind('<Escape>',lambda e:self.close())
         saved=app.project.get('flight_calibration',{})
         if isinstance(saved,dict) and isinstance(saved.get('raw_record'),dict):
             self.record=copy.deepcopy(saved['raw_record'])
@@ -76,12 +116,12 @@ class CalibrationWindow:
                     self.widgets[key].configure(values=['自动选择',value])
                     self.variables[key].set(value)
             processed=saved.get('record',{})
-            restored={'time_unit':self.record.get('time_unit','auto'),
-                      'altitude_unit':self.record.get('altitude_unit','auto'),
+            restored={'time_unit':TIME_UNITS.get(self.record.get('time_unit'),TIME_UNITS['auto']),
+                      'altitude_unit':HEIGHT_UNITS.get(self.record.get('altitude_unit'),HEIGHT_UNITS['auto']),
                       'launch_time':processed.get('launch_time_s',''),
                       'altitude_offset':processed.get('altitude_offset_m',''),
                       'median_window':processed.get('filter_window',5),
-                      'method':'加权上升曲线' if saved.get('method')=='curve' else '最高点 Brent'}
+                      'method':FIT_METHODS.get(saved.get('method'),FIT_METHODS['apogee'])}
             bounds=saved.get('k_bounds')
             if isinstance(bounds,list) and len(bounds)==2:
                 restored.update(k_min=bounds[0],k_max=bounds[1])
@@ -90,6 +130,33 @@ class CalibrationWindow:
 
     def lift(self):
         self.window.lift()
+
+    def _scroll_form(self,parent):
+        canvas=tk.Canvas(parent,background=ui.PANEL,highlightthickness=0,yscrollincrement=16)
+        bar=ttk.Scrollbar(parent,command=canvas.yview);bar.pack(side='right',fill='y')
+        canvas.pack(side='left',fill='both',expand=True);canvas.configure(yscrollcommand=bar.set)
+        content=ttk.Frame(canvas,padding=(12,8,12,12))
+        item=canvas.create_window(0,0,anchor='nw',window=content)
+        canvas.bind('<Configure>',lambda e:canvas.itemconfigure(item,width=e.width))
+        content.bind('<Configure>',lambda e:canvas.configure(scrollregion=canvas.bbox(item)))
+        self.scrollers[content]=canvas
+        return content
+
+    def _scroll_wheel(self,event):
+        node=event.widget
+        while node is not self.window:
+            if node in self.scrollers:
+                step=int(event.delta) if sys.platform=='darwin' else int(event.delta/120)
+                self.scrollers[node].yview_scroll(-step,'units');return 'break'
+            node=node.master
+
+    def _reveal_field(self,event):
+        widget=event.widget;content=widget.master;canvas=self.scrollers[content]
+        top=widget.winfo_y();bottom=top+widget.winfo_height();visible=canvas.canvasy(0)
+        if top<visible:
+            canvas.yview_moveto(max(0,top-16)/max(1,content.winfo_height()))
+        elif bottom>visible+canvas.winfo_height():
+            canvas.yview_moveto((bottom-canvas.winfo_height()+16)/max(1,content.winfo_height()))
 
     def browse(self):
         if self.future is not None:
@@ -118,7 +185,8 @@ class CalibrationWindow:
             values={key:var.get() for key,var in self.variables.items()}
             return read_altimeter(self.path,time_column=None if values['time_column']=='自动选择' else values['time_column'],
                                   altitude_column=None if values['altitude_column']=='自动选择' else values['altitude_column'],
-                                  time_unit=values['time_unit'],altitude_unit=values['altitude_unit'])
+                                  time_unit=_unit_code(values['time_unit'],TIME_UNITS),
+                                  altitude_unit=_unit_code(values['altitude_unit'],HEIGHT_UNITS))
         if self.record:
             return copy.deepcopy(self.record)
         raise ProjectError('请先导入高度计记录')
@@ -153,7 +221,7 @@ class CalibrationWindow:
         self.apply_button.state(['disabled']);self.export_button.state(['disabled'])
         messages=self.messages
         self.future=self.executor.submit(fit_drag_scale,project,record,k_bounds=bounds,cancel=self.cancel,
-                     method='curve' if self.variables['method'].get()=='加权上升曲线' else 'apogee',
+                     method='curve' if self.variables['method'].get() in (FIT_METHODS['curve'],'加权上升曲线') else 'apogee',
                      progress=lambda count,k,height:messages.put((count,k,height)),**settings)
         self.status.set('正在标定全局 k；当前项目的阻力模型保持所选模式')
         self._queue_poll()
@@ -206,7 +274,7 @@ class CalibrationWindow:
         info=result['calibration'];metrics=info['metrics']
         rmse='无重叠样本' if metrics['ascent_rmse_m'] is None else f"{metrics['ascent_rmse_m']:.4g} m"
         self.status.set(f"k={info['fitted_k']:.6g} · 最高点残差 {metrics['apogee_difference_m']:.4g} m · "
-                        f"上升段 RMSE {rmse}；结果尚未应用到主项目")
+                        f"上升段均方根误差 {rmse}；结果尚未应用到主项目")
 
     def apply(self):
         if self.result is None:
@@ -241,5 +309,6 @@ class CalibrationWindow:
         if self.poll_id is not None:
             self.window.after_cancel(self.poll_id)
         self.window.destroy();self.canvases.clear()
+        self.scrollers.clear()
         self.executor.shutdown(wait=False,cancel_futures=True)
         self.app.calibration_window=None

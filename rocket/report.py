@@ -47,7 +47,7 @@ def make_figure(result, kind='flight'):
         ax,residual=fig.subplots(2,1,sharex=True,gridspec_kw={'height_ratios':[3,1]})
         raw=np.array([s.get('raw_altitude_m',s['altitude_m']) for s in measured])
         ax.plot(mt,raw,color='#899aa8',alpha=.5,label='高度计原始记录',linewidth=.8)
-        ax.plot(mt,mh,color='#d08b26',label='高度计中值滤波',linewidth=1.4)
+        ax.plot(mt,mh,color='#d08b26',label='高度计中值滤波',linewidth=1.4,linestyle='--')
         ax.plot(t,[s['altitude_m'] for s in samples],color=color,label='仿真',linewidth=1.6)
         ax.set(ylabel='相对发射点高度 / m');ax.legend(fontsize=9);ax.grid(alpha=.2)
         # A rejected pressure spike must not flatten the useful comparison.
@@ -163,7 +163,7 @@ def summary_text(result, include_overview=True):
                       f"高度计最高点：{metrics['measured_apogee_m']:.3f} m",
                       f"最高点残差：{metrics['apogee_difference_m']:.4g} m",
                       f"最高点时间差：{metrics['apogee_time_difference_s']:.4g} s",
-                      f"上升段曲线 RMSE：{fmt(metrics['ascent_rmse_m'])} m",
+                      f"上升段均方根误差：{fmt(metrics['ascent_rmse_m'])} m",
                       f"记录：{calibration['record']['source_name']}，中值窗口 {calibration['record']['filter_window']}",
                       calibration['notice']])
     if not include_overview:
@@ -216,7 +216,7 @@ def export_report(result, directory):
     rows = ''.join(f"<tr><td>{esc(EVENT_LABELS[e['event']])}</td><td>{e['time_s']:.4f}</td>"
                    f"<td>{e['altitude_m']:.3f}</td><td>{e['velocity_m_s']:.3f}</td></tr>" for e in result['flight']['events'])
     text = f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>{esc(result['project']['name'])}</title>
-<style>body{{font:16px/1.65 "Microsoft YaHei",sans-serif;color:#193348;max-width:1100px;margin:40px auto;padding:0 24px}}
+<style>body{{font:17px/1.75 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#193348;max-width:1100px;margin:40px auto;padding:0 24px}}
 h1{{font-size:30px}}h2{{margin-top:32px}}pre{{white-space:pre-wrap;background:#f3f7f8;padding:20px;border-radius:8px}}
 table{{border-collapse:collapse;width:100%}}td,th{{text-align:left;border-bottom:1px solid #ccd8df;padding:8px}}
 img{{width:100%;height:auto}}small{{color:#526779}}@media print{{body{{margin:0}}h2{{break-after:avoid}}img{{break-inside:avoid}}}}</style>
