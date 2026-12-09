@@ -18,8 +18,13 @@ def _figure_class():
     from matplotlib import rcParams
     from matplotlib.figure import Figure
 
-    rcParams['font.sans-serif'] = ['Microsoft YaHei', 'SimHei', 'PingFang SC', 'Heiti SC',
-                                 'Songti SC', 'Arial Unicode MS', 'Noto Sans CJK SC', 'DejaVu Sans']
+    rcParams['font.sans-serif'] = ['PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI',
+                                 'Microsoft YaHei', 'SimHei', 'Heiti SC', 'Noto Sans CJK SC',
+                                 'Arial Unicode MS', 'DejaVu Sans', 'Songti SC']
+    rcParams['font.size'] = 11
+    rcParams['axes.labelsize'] = 11
+    rcParams['xtick.labelsize'] = rcParams['ytick.labelsize'] = 10
+    rcParams['legend.fontsize'] = 10
     rcParams['axes.unicode_minus'] = False
     return Figure
 
@@ -49,7 +54,7 @@ def make_figure(result, kind='flight'):
         ax.plot(mt,raw,color='#899aa8',alpha=.5,label='高度计原始记录',linewidth=.8)
         ax.plot(mt,mh,color='#d08b26',label='高度计中值滤波',linewidth=1.4,linestyle='--')
         ax.plot(t,[s['altitude_m'] for s in samples],color=color,label='仿真',linewidth=1.6)
-        ax.set(ylabel='相对发射点高度 / m');ax.legend(fontsize=9);ax.grid(alpha=.2)
+        ax.set(ylabel='相对发射点高度 / m');ax.legend(fontsize=10);ax.grid(alpha=.2)
         # A rejected pressure spike must not flatten the useful comparison.
         visible=np.r_[mh,predicted]
         visible=visible[np.isfinite(visible)]
@@ -60,7 +65,7 @@ def make_figure(result, kind='flight'):
             clipped=np.count_nonzero((raw<lower-margin)|(raw>upper+margin))
             if clipped:
                 ax.text(.02,.97,f'{clipped} 个原始尖峰超出纵轴范围，CSV保留完整记录',
-                        va='top',transform=ax.transAxes,fontsize=8,color='#677684')
+                        va='top',transform=ax.transAxes,fontsize=10,color='#677684')
         residual.plot(mt,predicted-np.array(mh),color=color,linewidth=1)
         residual.axhline(0,color='#899aa8',linewidth=.8)
         residual.axvline(result['motor']['burnout_time_s'],color='#d08b26',linestyle='--',label='燃尽')
@@ -76,13 +81,13 @@ def make_figure(result, kind='flight'):
         ax.plot(mach,[r['cd_model'] for r in rows],label='模型 Cd，滑行',color='#899aa8')
         ax.plot(mach,[r['cd_effective'] for r in rows],label='有效 Cd = k × 模型',color=color)
         ax.plot(mach,[r['cd_effective'] for r in powered],label='有效 Cd，发动机工作',linestyle='--',color='#d08b26')
-        ax.set(ylabel='Cd（箭体迎风面积）');ax.grid(alpha=.2);ax.legend(fontsize=8)
+        ax.set(ylabel='Cd（箭体迎风面积）');ax.grid(alpha=.2);ax.legend(fontsize=10)
         components=[('constant','常数 Cd'),('body_friction','箭身摩擦'),('fin_friction','尾翼摩擦'),
                     ('nose_pressure','头锥低速压差'),('nose_wave','头锥跨声速/波阻'),
                     ('fin_leading','尾翼前缘'),('fin_trailing','尾翼后缘'),('base','底阻'),('launch_lug','导轨凸起')]
         active=[(key,label) for key,label in components if any(row[key] for row in rows)]
         stack.stackplot(mach,*[[row[key] for row in rows] for key,_ in active],labels=[label for _,label in active],alpha=.8)
-        stack.set(xlabel='马赫数（发射点大气，零迎角）',ylabel='有效 Cd 分量');stack.legend(fontsize=7,ncol=3,loc='upper left');stack.grid(alpha=.15)
+        stack.set(xlabel='马赫数（发射点大气，零迎角）',ylabel='有效 Cd 分量');stack.legend(fontsize=10,ncol=3,loc='upper left');stack.grid(alpha=.15)
         fig.suptitle('干涉项按 Niskanen 零迎角近似忽略；图线不代表姿态与跨声速稳定性验证',fontsize=10)
     elif kind == 'flight_combined':
         ax=fig.subplots();right=ax.twinx()
@@ -90,7 +95,7 @@ def make_figure(result, kind='flight'):
         line2=right.plot(t,[x['velocity_m_s'] for x in samples],color='#74a222',label='竖直速度 / m/s',linewidth=1.5)
         ax.set(xlabel='时间 / s',ylabel='高度 / m');right.set_ylabel('竖直速度 / m/s')
         ax.grid(alpha=.25,linestyle='--');lines=line1+line2
-        ax.legend(lines,[x.get_label() for x in lines],loc='upper right',fontsize=9)
+        ax.legend(lines,[x.get_label() for x in lines],loc='upper right',fontsize=10)
         for event in flight['events']:
             if event['event'] in ['burnout','apogee','deployment','landing']:
                 ax.plot(event['time_s'],event['altitude_m'],'o',markersize=4,color='#b8802c')
