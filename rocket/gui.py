@@ -11,7 +11,7 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 from time import monotonic
 
-from .project import default_project, validate_project, load_project, save_project, ProjectError
+from .project import default_project, validate_project, load_project, save_project, ProjectError, without_source_fields
 from .report import export_report, summary_text, EVENT_LABELS, STATUS_LABELS
 from . import ui_style as ui
 
@@ -62,12 +62,13 @@ def _plot_widgets():
 class App:
     def __init__(self, root, project=None):
         self.root = root
-        self.project = copy.deepcopy(project or default_project())
+        self.project = copy.deepcopy(without_source_fields(project or default_project()))
         self.result = None
         self.stale = True
         self.dirty = False
         self.closed = False
         self.dispersion_window = None
+        self.calibration_window = None
         self.loading = False
         self.busy = False
         self.revision = 0
@@ -150,6 +151,7 @@ class App:
         ttk.Separator(toolbar, orient='vertical').pack(side='left', fill='y', padx=(6, 10), pady=5)
         self.tool_button(toolbar, '模型说明', self._show_help).pack(side='left')
         self.tool_button(toolbar, '落点散布', self.open_dispersion).pack(side='left', padx=(5, 0))
+        self.tool_button(toolbar, '实飞标定', self.open_calibration).pack(side='left', padx=(5, 0))
         self.run_button = self.tool_button(toolbar, '运行仿真', self.run, 'run', 'Primary.TButton')
         self.run_button.pack(side='right')
         self.cancel_button = self.tool_button(toolbar, '取消', self.cancel.set, state='disabled')
@@ -240,6 +242,13 @@ class App:
             self.dispersion_window = DispersionWindow(self)
         self.dispersion_window.lift()
         return self.dispersion_window
+
+    def open_calibration(self):
+        if self.calibration_window is None:
+            from .calibration_ui import CalibrationWindow
+            self.calibration_window=CalibrationWindow(self)
+        self.calibration_window.lift()
+        return self.calibration_window
 
     def arrange_panes(self):
         self.layout_job = None
@@ -513,14 +522,27 @@ class App:
         page = self.pages['箭体']
         left = ttk.Frame(page); left.pack(side='left', fill='both', expand=True, padx=(0, 20))
         right = ttk.Frame(page); right.pack(side='left', fill='both', expand=True)
-        group = self._group(self._scroll(left), '圆锥头锥 · 等直径箭身 · 梯形尾翼')
+        form=self._scroll(left)
+        group = self._group(form, '圆锥头锥 · 等直径箭身 · 梯形尾翼')
         for path, label, factor in [
             ('diameter_m','箭体直径 / mm',1000), ('length_m','整箭总长 / mm',1000),
-            ('nose_length_m','圆锥头锥长度 / mm',1000), ('drag_coefficient','箭体阻力系数 Cd',1),
+            ('nose_length_m','圆锥头锥长度 / mm',1000), ('drag_coefficient','常数模式基准 Cd',1),
             ('fin_count','尾翼数量（3 或 4）',1), ('fin_root_m','尾翼根弦 / mm',1000),
             ('fin_tip_m','尾翼梢弦 / mm',1000), ('fin_span_m','单片外露翼展 / mm',1000),
             ('fin_sweep_m','梢前缘后掠距离 / mm',1000), ('fin_position_m','根前缘距头尖 / mm',1000)]:
             self._field(group, 'body.'+path, label, factor)
+        aero=self._group(form,'阻力模型与全局标定倍率')
+        self._field(aero,'body.drag_model','阻力模式',choices={'constant':'常数 Cd','geometry':'几何估算 Cd(M, Re)'})
+        self._field(aero,'body.drag_scale','全局倍率 k')
+        self._field(aero,'body.surface_roughness_m','表面粗糙度 / μm',1e6)
+        self._field(aero,'body.fin_thickness_m','尾翼厚度 / mm',1000)
+        self._field(aero,'body.fin_profile','尾翼截面',choices={'square':'平板直角边','rounded':'圆前缘与圆后缘','airfoil':'圆前缘与尖后缘'})
+        self._field(aero,'body.powered_base_diameter_m','底部有效喷流直径 / mm（未知=0）',1000)
+        lug=self._group(form,'导轨凸起（等效导向管）')
+        for key,label,factor in [('launch_lug_count','数量（0表示无）',1),
+                ('launch_lug_outer_diameter_m','外径 / mm',1000),('launch_lug_inner_diameter_m','内径 / mm',1000),
+                ('launch_lug_length_m','长度 / mm',1000)]:
+            self._field(lug,'body.'+key,label,factor)
         ttk.Label(right, text='整箭干质量分项', style='PanelTitle.TLabel').pack(anchor='w', pady=(0, 8))
         ttk.Label(right, text='每行：部件名称, 质量(g), 重心距头锥尖端(mm)\n不含发动机干质量与推进剂，避免重复计入。',
                   style='Subtitle.TLabel', wraplength=460).pack(anchor='w', pady=(0, 12))
@@ -596,7 +618,8 @@ class App:
         self.result_text.pack(fill='both', expand=True, padx=(0, 10))
         self.plot_tabs = ttk.Notebook(right); self.plot_tabs.pack(fill='both', expand=True)
         self.plot_frames = {}
-        for key, title in [('flight','飞行曲线'), ('motor','发动机'), ('stability','静稳定'), ('events','飞行事件')]:
+        for key, title in [('flight','飞行曲线'), ('motor','发动机'), ('stability','静稳定'),
+                           ('aerodynamics','阻力分量'),('calibration','实飞对比'),('events','飞行事件')]:
             f = ttk.Frame(self.plot_tabs)
             f.pack_propagate(False)
             self.plot_tabs.add(f, text=title)
@@ -637,6 +660,7 @@ class App:
             pass
 
     def load_into_form(self, p):
+        p=without_source_fields(p)
         self.loading = True
         self.clear_results()
         self.project = copy.deepcopy(p)
@@ -691,7 +715,7 @@ class App:
         self.result_text.configure(state='normal');self.result_text.delete('1.0','end')
         self.result_text.insert('1.0','尚未运行当前项目。');self.result_text.configure(state='disabled')
         self._clear_plots()
-        for kind in ['flight','motor','stability']:
+        for kind in ['flight','motor','stability','aerodynamics','calibration']:
             placeholder = ttk.Label(self.plot_frames[kind], text='运行仿真后显示曲线', style='Subtitle.TLabel')
             placeholder.place(relx=.5, rely=.5, anchor='center')
         for child in self.event_tree.get_children():
@@ -931,6 +955,7 @@ class App:
         def action():
             from .motor import build_motor, read_curve, read_eng
 
+            measurement=None
             if Path(path).suffix.lower() == '.eng':
                 records = read_eng(path)
                 index = 0
@@ -943,9 +968,22 @@ class App:
                 record=records[index]
                 curve=record['curve']
             else:
-                record=None; curve=read_curve(path)
+                record=None
+                from .measurements import inspect_csv
+                data=inspect_csv(path)
+                if {'elapsed_ms','force_N'}.issubset(data['columns']):
+                    from .thrust_import import choose_hx711_import
+                    imported=choose_hx711_import(self.root,path,data)
+                    if imported is None:
+                        return
+                    curve=imported['curve'];measurement=imported['measurement']
+                else:
+                    curve=read_curve(path)
             # Validate prospective input before replacing the editor.
             p=self.get_project(); p['motor'].update(mode='curve',curve=curve)
+            p['motor'].pop('measurement',None)
+            if measurement:
+                p['motor']['measurement']=measurement
             if record:
                 p['motor'].update(propellant_mass_kg=record['propellant_mass_kg'],dry_mass_kg=record['dry_mass_kg'])
             build_motor(p)
@@ -1043,7 +1081,7 @@ class App:
         if self.motor_preload_job is not None:
             self.root.after_cancel(self.motor_preload_job)
             self.motor_preload_job = None
-        for kind in ('flight', 'motor', 'stability'):
+        for kind in ('flight', 'motor', 'stability','aerodynamics','calibration'):
             for child in self.plot_frames[kind].winfo_children():
                 child.destroy()
         self.canvases.clear()
@@ -1064,7 +1102,7 @@ class App:
         self._build_plot(kind)
 
     def _build_plot(self, kind):
-        if kind not in ('flight','motor','stability') or kind in self.plots_built or not self.result:
+        if kind not in ('flight','motor','stability','aerodynamics','calibration') or kind in self.plots_built or not self.result:
             return
         self.plots_built.add(kind)
         parent=self.plot_frames[kind]
@@ -1172,6 +1210,8 @@ class App:
         self.cancel.set()
         if self.dispersion_window is not None:
             self.dispersion_window.close()
+        if self.calibration_window is not None:
+            self.calibration_window.close()
         for job in (self.poll_id, self.preview_job, self.layout_job, self.plot_job,
                     self.motor_preload_job, self.repaint_job, self.schematic_job,
                     self.focus_job, self.backend_job):

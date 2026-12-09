@@ -77,6 +77,11 @@ def grain_state(g, regression):
 
 
 def read_curve(path):
+    from .measurements import inspect_csv
+    data=inspect_csv(path)
+    if {'elapsed_ms','force_N'}.issubset(data['columns']):
+        from .thrust_import import read_hx711_curve
+        return read_hx711_curve(path)['curve']
     try:
         with open(path, encoding='utf-8-sig', newline='') as f:
             reader = csv.DictReader(f)

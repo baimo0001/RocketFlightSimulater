@@ -7,16 +7,16 @@ from .analysis import analyze
 from .flight import simulate
 
 
-def run_project(project, cancel=None):
+def run_project(project, cancel=None, models=None):
     validate_project(project)
     p = copy.deepcopy(without_source_fields(project))
     motor = build_motor(p, cancel)
     analysis = analyze(p, motor)
-    flight = simulate(p, motor, cancel)
+    flight = simulate(p, motor, cancel,models=models)
     warnings = motor.warnings+flight['warnings']
     if min(analysis['stability_initial_cal'], analysis['stability_burnout_cal']) <= 0:
         warnings.append('点火或燃尽静稳定裕度非正；一维模型不模拟因此产生的姿态偏离。')
-    return {'project': p, 'version': __version__, 'created_at': datetime.now().astimezone().isoformat(),
+    result = {'project': p, 'version': __version__, 'created_at': datetime.now().astimezone().isoformat(),
             'analysis': analysis, 'flight': flight, 'warnings': warnings,
             'motor': {'time_s': motor.time.tolist(), 'thrust_n': motor.thrust.tolist(),
                       'remaining_propellant_kg': motor.remaining.tolist(),
@@ -25,3 +25,9 @@ def run_project(project, cancel=None):
                       'propellant_mass_kg': motor.propellant_mass_kg,
                       'duration_s': motor.duration, 'burnout_time_s':motor.burnout_time,
                       'effective_burn_time_s':motor.effective_burn_time}}
+    from .calibration import attach_saved_calibration
+    if models is None:
+        attach_saved_calibration(result)
+    elif 'flight_calibration' in p:
+        result['warnings'].append('本次使用外部模型提供器，保存的标定仅保留为原始记录，未作为当前模型的验证结果。')
+    return result

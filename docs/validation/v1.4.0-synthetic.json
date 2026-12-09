@@ -1,0 +1,83 @@
+{
+  "kind": "synthetic_only_not_real_flight",
+  "forward_solver": "unmodified v1.3.0 04f5e4eb0e4f4c5bca00f8c6ee71fd2770a39764",
+  "known_k": 1.35,
+  "noise_sigma_m": 0.08,
+  "sample_interval_s": 0.04,
+  "single_pressure_spike_m": 800,
+  "apogee_fit_with_independent_auto_aligned_prediction": {
+    "k": 1.349883704,
+    "measured_apogee_m": 217.92415223757132,
+    "simulated_apogee_m": 217.92415212694624,
+    "apogee_difference_m": -1.1062508065151633e-07,
+    "apogee_time_difference_s": 0.022781680446787078,
+    "ascent_rmse_m": 0.07573090664183528,
+    "ascent_comparison_points": 165,
+    "validation_flights": [
+      {
+        "fitted": false,
+        "k": 1.349883704,
+        "source_name": "synthetic_B.csv",
+        "source_sha256": "5efeda36995f47809ee5253995f99c6e16610e8ebe625a798dbcdea297da7ebb",
+        "metrics": {
+          "measured_apogee_m": 217.91442428589465,
+          "simulated_apogee_m": 217.92415212694624,
+          "apogee_difference_m": 0.009727841051585528,
+          "apogee_time_difference_s": 0.182781680446789,
+          "ascent_rmse_m": 3.191330541121681,
+          "ascent_comparison_points": 161
+        }
+      }
+    ]
+  },
+  "weighted_curve_fit": {
+    "k": 1.350005543,
+    "measured_apogee_m": 217.92415223757132,
+    "simulated_apogee_m": 217.91579045837454,
+    "apogee_difference_m": -0.008361779196775387,
+    "apogee_time_difference_s": 0.022630959970524778,
+    "ascent_rmse_m": 0.07560077392629698,
+    "ascent_comparison_points": 165,
+    "validation_flights": []
+  },
+  "manually_aligned_two_flight_leave_one_out": [
+    {
+      "held_out": "synthetic_A.csv",
+      "held_out_sha256": "28f82b6d6c453a387b85fdf8e213892564a3a9f71cb08a5aa4028aaf01ed58c5",
+      "training_sha256": [
+        "5efeda36995f47809ee5253995f99c6e16610e8ebe625a798dbcdea297da7ebb"
+      ],
+      "fitted": false,
+      "k": 1.349878088,
+      "source_name": "synthetic_A.csv",
+      "source_sha256": "28f82b6d6c453a387b85fdf8e213892564a3a9f71cb08a5aa4028aaf01ed58c5",
+      "metrics": {
+        "measured_apogee_m": 217.92415223757132,
+        "simulated_apogee_m": 217.9245375671079,
+        "apogee_difference_m": 0.00038532953658432234,
+        "apogee_time_difference_s": 0.022788628024728474,
+        "ascent_rmse_m": 0.07574294406789556,
+        "ascent_comparison_points": 165
+      }
+    },
+    {
+      "held_out": "synthetic_B.csv",
+      "held_out_sha256": "5efeda36995f47809ee5253995f99c6e16610e8ebe625a798dbcdea297da7ebb",
+      "training_sha256": [
+        "28f82b6d6c453a387b85fdf8e213892564a3a9f71cb08a5aa4028aaf01ed58c5"
+      ],
+      "fitted": false,
+      "k": 1.349883704,
+      "source_name": "synthetic_B.csv",
+      "source_sha256": "5efeda36995f47809ee5253995f99c6e16610e8ebe625a798dbcdea297da7ebb",
+      "metrics": {
+        "measured_apogee_m": 217.9245376403885,
+        "simulated_apogee_m": 217.92415212694624,
+        "apogee_difference_m": -0.00038551344226789297,
+        "apogee_time_difference_s": 0.10278168044678715,
+        "ascent_rmse_m": 0.08057896021426404,
+        "ascent_comparison_points": 163
+      }
+    }
+  ]
+}
