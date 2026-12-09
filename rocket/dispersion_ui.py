@@ -28,6 +28,7 @@ UNCERTAINTY_FIELDS = (
     ('thrust_error_pct', '推力偏差（±%）', float),
     ('mass_error_pct', '质量偏差（±%）', float),
     ('density_error_pct', '空气密度偏差（±%）', float),
+    ('cd_std_fraction','已标定 k 的相对标准差',float),
     ('rail_tilt_deg', '名义导轨倾角（°）', float),
     ('rail_azimuth_deg', '名义导轨方位（°）', float),
     ('rail_error_deg', '导轨每轴偏差（±°）', float),
@@ -36,15 +37,23 @@ LOCATION_FIELDS = (
     ('latitude_deg', '发射点纬度（°）', float),
     ('longitude_deg', '发射点经度（°）', float),
 )
-CONFIG_FIELDS = RUN_FIELDS + UNCERTAINTY_FIELDS + LOCATION_FIELDS
+ADVANCED_FIELDS=(('attitude_mode','散布姿态档位（A / B）',str),
+    ('convergence_window','面积收敛观察窗口 / 次',int),('convergence_min_trials','最少有效收敛样本',int),
+    ('convergence_check_every','收敛检查间隔 / 次',int),('convergence_tolerance','面积最大相对变化（0.02 = 2%）',float))
+CONFIG_FIELDS = RUN_FIELDS + UNCERTAINTY_FIELDS + LOCATION_FIELDS + ADVANCED_FIELDS
+PARAMETER_LABELS=dict(wind_speed_m_s='测风风速（m/s）',wind_direction_deg='风来向（度）',
+    wind_shear_exponent='风切指数',gust_fraction='阵风强度比例',temperature_offset_k='温度偏差（K）',
+    rail_tilt_deg='导轨倾角（度）',rail_azimuth_deg='导轨方位（度）',thrust_factor='总冲倍率',
+    mass_factor='质量倍率',cg_shift_m='重心偏移（m）',cd_factor='已标定 k 的倍率',
+    deployment_delay_offset_s='开伞延时偏差（s）',parachute_factor='降落伞 CdA 倍率',
+    thrust_tilt_east_deg='局部东向推力偏角（度）',thrust_tilt_north_deg='局部北向推力偏角（度）')
 ZONE_COLUMNS = ('name', 'east_m', 'north_m', 'radius_m')
 PLOT_TABS = (
     ('dispersion_scatter', '落点图'),
     ('dispersion_deployment', '开伞高度'),
     ('dispersion_sensitivity', '敏感性'),
 )
-MODEL_NOTE = ('亚声速、平地、恒定风、预设姿态的三维平动模型。'
-              '模型未计入风标效应、翻滚、地形和阵风历程。')
+MODEL_NOTE = ('共享三维平动与箭轴姿态内核，包含风廓线、OU 阵风和渐进双伞；不含地形、滚转、科氏力和多级。')
 
 
 def _coordinate_run(project, config, cancel, messages):
@@ -82,7 +91,7 @@ def _summary(result):
         MODEL_NOTE,
         '',
         '试验结果',
-        f"{'已取消' if result['cancelled'] else '已完成'}  ·  "
+        f"{'已取消' if result['cancelled'] else '面积已收敛' if result.get('converged') else '已完成'}  ·  "
         f"请求 {result['requested']}  ·  完成 {result['completed']}  ·  "
         f"未完成 {result['requested'] - result['completed']}",
         f"有效落地 {counts['valid_landings']}  ·  数值失败 {counts['failed']}  ·  "
@@ -160,10 +169,31 @@ class DispersionWindow:
         self.cancel_event = self.poll_job = self.export_future = None
         self.messages = queue.SimpleQueue()
         self.variables = {key: tk.StringVar(self.window) for key, _, _ in CONFIG_FIELDS}
+        self.loading_config=False
+        self.config_dirty=False
         self.form_scrollers = {}
         self.plots = {}
         self._layout()
-        self._set_config(default_config())
+        from .dispersion import project_config
+        self._set_config(project_config(app.project))
+        for variable in [*self.variables.values(),self.auto_stop]:
+            variable.trace_add('write',self._config_changed)
+        for widget in (self.risk_text,self.parameters_text):
+            widget.edit_modified(False)
+            widget.bind('<<Modified>>',self._text_config_changed)
+
+    def _config_changed(self,*args):
+        if self.loading_config or self.closed:return
+        self.config_dirty=True;self.app.dirty=True
+        try:self.app.project['montecarlo']=deepcopy(self.get_config(persist=False))
+        except ProjectError:pass
+        self.app._update_title()
+
+    def _text_config_changed(self,event):
+        if self.closed:return
+        if event.widget.edit_modified():
+            event.widget.edit_modified(False)
+            self._config_changed()
 
     def lift(self):
         self.window.deiconify()
@@ -232,6 +262,30 @@ class DispersionWindow:
         self._note(location, '风险区可留空。每行填写名称, 东偏移(m), 北偏移(m), 半径(m)。'
                    '名称中含逗号时使用英文双引号。').pack(fill='x', pady=(0, 5))
         self.risk_text = self._text_panel(location, height=5)
+        parameters=ttk.Frame(tabs,padding=10);tabs.add(parameters,text='完整参数表')
+        buttons=ttk.Frame(parameters);buttons.pack(fill='x')
+        for label,name in [('标准预设','standard'),('实测后预设','measured'),('零不确定度','zero')]:
+            ttk.Button(buttons,text=label,command=lambda value=name:self._load_parameter_preset(value)).pack(side='left',padx=(0,5))
+        self._note(parameters,'每行：参数, 分布（正态/均匀）, 均值, 标准差, 下界, 上界；无界留空。'
+            '完整表优先于基础表单，未列出的扰动取名义值；清空表格可恢复基础表单。'
+            'k 使用相对已标定值的倍率，标准差应采用标定不确定度。').pack(fill='x',pady=6)
+        self.parameters_text=self._text_panel(parameters,height=15)
+        convergence=ttk.Frame(tabs);tabs.add(convergence,text='姿态与收敛')
+        form=self._scrollable_form(convergence);self._form_fields(form,ADVANCED_FIELDS)
+        self.auto_stop=tk.BooleanVar(self.window,value=True)
+        ttk.Checkbutton(form,text='95% 椭圆面积稳定后自动停止',variable=self.auto_stop).grid(row=100,column=0,columnspan=2,sticky='w')
+
+    def _load_parameter_preset(self,name):
+        from .dispersion import parameter_preset
+        self._write_parameter_table(parameter_preset(self.app.get_project(include_montecarlo=False),name))
+        self._config_changed()
+
+    def _write_parameter_table(self,parameters):
+        stream=io.StringIO();writer=csv.writer(stream,lineterminator='\n')
+        for row in parameters:
+            writer.writerow([PARAMETER_LABELS[row['name']],{'normal':'正态','uniform':'均匀'}[row['distribution']],
+                row['mean'],row['sigma'],'' if row['lower'] is None else row['lower'],'' if row['upper'] is None else row['upper']])
+        self.parameters_text.delete('1.0','end');self.parameters_text.insert('1.0',stream.getvalue())
 
     def _form_fields(self, parent, fields):
         for key, label, _ in fields:
@@ -312,7 +366,7 @@ class DispersionWindow:
             ttk.Label(frame, text='运行散布后显示图表。', style='Subtitle.TLabel').pack(pady=12)
             self.plot_frames[kind] = frame
 
-    def get_config(self):
+    def get_config(self,persist=True):
         from .dispersion import validate_config
 
         config = {}
@@ -335,9 +389,21 @@ class DispersionWindow:
                 config['risk_zones'].append(dict(zip(ZONE_COLUMNS, values)))
         except (ValueError, csv.Error) as error:
             raise ProjectError(f'风险区第 {zones.line_num} 行需要名称、东偏移、北偏移和半径') from error
-        return validate_config(config)
+        config['parameters']=[];config['auto_stop']=self.auto_stop.get()
+        try:
+            names={value:key for key,value in PARAMETER_LABELS.items()}
+            for row in csv.reader(io.StringIO(self.parameters_text.get('1.0','end-1c')),skipinitialspace=True):
+                if not row or len(row)==1 and not row[0].strip():continue
+                key,distribution,mean,sigma,lower,upper=[value.strip() for value in row]
+                config['parameters'].append(dict(name=names.get(key,key),
+                    distribution={'正态':'normal','均匀':'uniform'}.get(distribution,distribution),
+                    mean=float(mean),sigma=float(sigma),lower=float(lower) if lower else None,upper=float(upper) if upper else None))
+        except (ValueError,csv.Error) as error:raise ProjectError('完整参数表需要六列，均值、标准差和边界使用数值') from error
+        result=validate_config(config)
+        return result
 
     def _set_config(self, config):
+        self.loading_config=True
         for key, variable in self.variables.items():
             value = config[key]
             variable.set('' if value is None else str(value))
@@ -347,6 +413,9 @@ class DispersionWindow:
             writer.writerow([zone[key] for key in ZONE_COLUMNS])
         self.risk_text.delete('1.0', 'end')
         self.risk_text.insert('1.0', text.getvalue())
+        self._write_parameter_table(config['parameters']);self.auto_stop.set(config['auto_stop'])
+        self.risk_text.edit_modified(False);self.parameters_text.edit_modified(False)
+        self.loading_config=False;self.config_dirty=False
 
     def load_config(self):
         from .dispersion import validate_config
@@ -360,6 +429,7 @@ class DispersionWindow:
             if not isinstance(data, dict):
                 raise ProjectError('散布配置必须为 JSON 对象')
             self._set_config(validate_config(data))
+            self._config_changed()
         except (ValueError, OSError) as error:
             messagebox.showerror('配置载入失败', str(error), parent=self.window)
 
@@ -516,5 +586,6 @@ class DispersionWindow:
         self.status = self.window = self.app = None
         self.run_button = self.cancel_button = self.export_button = self.progress = None
         self.summary_text = self.risk_text = self.snapshot_label = self.settings_page = self.results_page = None
+        self.parameters_text=self.auto_stop=None
         self.tabs = self.result_tabs = None
         self.export_future = self.result = None

@@ -64,3 +64,7 @@ bash build_macos.sh
 构建生成 `dist/NebulaRocket.app` 及对应架构的 ZIP。发布流程分别在 Windows、macOS Apple 芯片和 macOS Intel 运行器上打包。每份 ZIP 都会在解压后启动应用，打开两个示例，验证三个曲线页及报告导出。
 
 提交内容以源码、公开示例、文档和测试为主。`.gitignore` 已忽略构建产物、虚拟环境、运行日志和本地验证输出。
+
+## 发布版本
+
+先更新 `rocket/__init__.py` 的版本号和 `docs/releases/vX.Y.Z.md`，合并到主分支后，在 GitHub Actions 的 **Desktop release → Run workflow** 选择 `main` 并填写对应 `release_tag`（如 `v1.5.0`）。留空时只构建。正式发布会在三个原生平台完成全部回归、数值矩阵和解压启动检查，再创建指向本次主分支提交的版本标签与 GitHub Release，上传三个安装包、源码和 SHA-256 清单。版本不匹配或已有标签指向其他提交时拒绝发布。也保留直接推送版本标签触发的发布方式。

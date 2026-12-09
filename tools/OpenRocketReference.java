@@ -12,11 +12,13 @@ import net.sf.openrocket.simulation.listeners.*;
 import net.sf.openrocket.aerodynamics.*;
 import net.sf.openrocket.logging.*;
 import net.sf.openrocket.file.openrocket.OpenRocketSaver;
+import net.sf.openrocket.masscalc.RigidBody;
 
 /** Runs the locally installed OpenRocket engine for comparison. */
 public class OpenRocketReference {
     static Properties p;
     static double n(String key) { return Double.parseDouble(p.getProperty(key)); }
+    static double optional(String key,double fallback) { return Double.parseDouble(p.getProperty(key,Double.toString(fallback))); }
     static double[] array(String key) { return Arrays.stream(p.getProperty(key).split(",")).mapToDouble(Double::parseDouble).toArray(); }
     static void mass(RocketComponent c, double m, double x) {
         c.setMassOverridden(true); c.setOverrideMass(m);
@@ -34,6 +36,13 @@ public class OpenRocketReference {
         stage.addChild(nose);mass(nose,0,0);
         BodyTube tube=new BodyTube(n("length")-n("nose"),n("diameter")/2,.001);
         stage.addChild(tube);mass(tube,n("airframe_mass"),n("airframe_cg")-n("nose"));
+        final boolean spatial=Boolean.parseBoolean(p.getProperty("spatial","false"));
+        if(spatial) {
+            Parachute parachute=new Parachute();tube.addChild(parachute);mass(parachute,0,0);
+            parachute.setArea(n("recovery_area"));parachute.setCDAutomatic(false);parachute.setCD(n("recovery_cd"));
+            DeploymentConfiguration deployment=parachute.getDeploymentConfigurations().getDefault();
+            deployment.setDeployEvent(DeploymentConfiguration.DeployEvent.APOGEE);deployment.setDeployDelay(n("recovery_delay"));
+        }
         TrapezoidFinSet fins=new TrapezoidFinSet();tube.addChild(fins);
         fins.setFinCount((int)n("fin_count"));fins.setRootChord(n("fin_root"));fins.setTipChord(n("fin_tip"));
         fins.setHeight(n("fin_span"));fins.setSweep(n("fin_sweep"));fins.setThickness(n("fin_thickness"));
@@ -64,12 +73,29 @@ public class OpenRocketReference {
         options.setRandomSeed(12345);
         final boolean matched=p.getProperty("matched").equals("true");
         AbstractSimulationListener listener=new AbstractSimulationListener() {
+            public RigidBody postMassCalculation(SimulationStatus status,RigidBody body) {
+                if(!spatial || p.getProperty("inertia_airframe")==null) return body;
+                double time=status.getSimulationTime();int i=Arrays.binarySearch(times,time);
+                if(i<0)i=-i-2;i=Math.max(0,Math.min(i,times.length-2));
+                double u=Math.max(0,Math.min(1,(time-times[i])/(times[i+1]-times[i])));
+                double fuel=time>=times[times.length-1]?0:remaining[i]+u*(remaining[i+1]-remaining[i]);
+                // This hook is called separately for structure and motor.
+                double inertia;
+                if(Math.abs(body.getMass()-n("airframe_mass"))<1e-6) inertia=n("inertia_airframe");
+                else {
+                    double xd=n("inertia_motor_x")-body.cm.x,xp=n("inertia_propellant_x")-body.cm.x;
+                    inertia=n("motor_dry")*(n("inertia_propellant_intrinsic")+xd*xd)+fuel*(n("inertia_propellant_intrinsic")+xp*xp);
+                }
+                return new RigidBody(body.cm,body.Ixx,inertia,inertia);
+            }
             public double preGravityModel(SimulationStatus status) { return 9.80665; }
-            public Coordinate preWindModel(SimulationStatus status) { return Coordinate.ZERO; }
+            // OR 23.09 forms v_rel = v + wind (a coming-from vector).
+            // The application uses ENU air velocity and v_rel = v - w.
+            public Coordinate preWindModel(SimulationStatus status) { return new Coordinate(0,optional("wind",0),0); }
             public AerodynamicForces postAerodynamicCalculation(SimulationStatus status,AerodynamicForces f) {
                 if(matched) {
                     f.setCD(n("cd"));f.setCDaxial(n("cd"));
-                    f.setCN(0);f.setCm(0);f.setCside(0);f.setCyaw(0);
+                    if(!spatial) { f.setCN(0);f.setCm(0);f.setCside(0);f.setCyaw(0); }
                     f.setCroll(0);f.setCrollDamp(0);f.setCrollForce(0);
                 }
                 return f;
@@ -80,19 +106,23 @@ public class OpenRocketReference {
         FlightConditions fc=new FlightConditions(rocket.getSelectedConfiguration());fc.setMach(0);fc.setAOA(0);
         double cp=new BarrowmanCalculator().getCP(rocket.getSelectedConfiguration(),fc,new WarningSet()).x;
         try(PrintWriter out=new PrintWriter(Files.newBufferedWriter(output.resolve("summary.csv")))) {
-            out.println("apogee_m,max_ascent_speed_m_s,initial_mass_kg,initial_cg_m,cp_m,total_impulse_ns,burn_time_s,launch_rod_speed_m_s");
-            out.printf("%.12g,%.12g,%.12g,%.12g,%.12g,%.12g,%.12g,%.12g%n",data.getMaxAltitude(),
+            out.println("apogee_m,max_ascent_speed_m_s,initial_mass_kg,initial_cg_m,cp_m,total_impulse_ns,burn_time_s,launch_rod_speed_m_s,flight_time_s,east_m,north_m,distance_m");
+            int last=branch.getLength()-1;
+            double east=branch.getByIndex(FlightDataType.TYPE_POSITION_X,last),north=branch.getByIndex(FlightDataType.TYPE_POSITION_Y,last);
+            out.printf("%.12g,%.12g,%.12g,%.12g,%.12g,%.12g,%.12g,%.12g,%.12g,%.12g,%.12g,%.12g%n",data.getMaxAltitude(),
                 branch.getMaximum(FlightDataType.TYPE_VELOCITY_Z),branch.getByIndex(FlightDataType.TYPE_MASS,0),
                 branch.getByIndex(FlightDataType.TYPE_CG_LOCATION,0),cp,motor.getTotalImpulseEstimate(),
-                motor.getBurnTime(),data.getLaunchRodVelocity());
+                motor.getBurnTime(),data.getLaunchRodVelocity(),branch.getByIndex(FlightDataType.TYPE_TIME,last),east,north,Math.hypot(east,north));
         }
         FlightDataType[] types={FlightDataType.TYPE_TIME,FlightDataType.TYPE_ALTITUDE,FlightDataType.TYPE_VELOCITY_Z,
             FlightDataType.TYPE_MASS,FlightDataType.TYPE_CG_LOCATION,FlightDataType.TYPE_CP_LOCATION,
             FlightDataType.TYPE_THRUST_FORCE,FlightDataType.TYPE_DRAG_COEFF,FlightDataType.TYPE_GRAVITY,
             FlightDataType.TYPE_REYNOLDS_NUMBER,FlightDataType.TYPE_FRICTION_DRAG_COEFF,
-            FlightDataType.TYPE_PRESSURE_DRAG_COEFF,FlightDataType.TYPE_BASE_DRAG_COEFF};
+            FlightDataType.TYPE_PRESSURE_DRAG_COEFF,FlightDataType.TYPE_BASE_DRAG_COEFF,
+            FlightDataType.TYPE_LONGITUDINAL_INERTIA,FlightDataType.TYPE_AOA,
+            FlightDataType.TYPE_POSITION_X,FlightDataType.TYPE_POSITION_Y};
         try(PrintWriter out=new PrintWriter(Files.newBufferedWriter(output.resolve("trajectory.csv")))) {
-            out.println("time_s,altitude_m,velocity_m_s,mass_kg,cg_m,cp_m,thrust_n,cd,gravity_m_s2,reynolds,cd_friction,cd_pressure,cd_base");
+            out.println("time_s,altitude_m,velocity_m_s,mass_kg,cg_m,cp_m,thrust_n,cd,gravity_m_s2,reynolds,cd_friction,cd_pressure,cd_base,inertia_kg_m2,alpha_rad,east_m,north_m");
             for(int i=0;i<branch.getLength();i++) {
                 for(int j=0;j<types.length;j++) { if(j>0)out.print(',');out.print(branch.getByIndex(types[j],i)); }
                 out.println();

@@ -14,6 +14,27 @@ from rocket.gui import App
 
 
 class GuiTests(unittest.TestCase):
+    def test_three_dimensional_inputs_survive_form_and_project_roundtrip(self):
+        from rocket.project import save_project,load_project
+        self.app.variables['attitude.mode'].set('B 档 · 五自由度')
+        self.app.variables['wind.mode'].set('高空风表插值')
+        self.app.variables['recovery.main.enabled'].set(True)
+        self.app.variables['body.drag_scale_std'].set('.04')
+        self.app.wind_table_text.insert('1.0','0, 1, -2\n100, 3, -4')
+        p=self.app.get_project()
+        self.assertEqual(p['attitude']['mode'],'B')
+        self.assertEqual(p['wind']['table'],[[0.,1.,-2.],[100.,3.,-4.]])
+        self.assertTrue(p['recovery']['main']['enabled'])
+        self.assertEqual(p['body']['drag_scale_std'],.04)
+        self.assertEqual(p['body']['parts'][0]['length_m'],.18)
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            from pathlib import Path
+            path=Path(directory)/'project.json';save_project(p,path)
+            self.app.load_into_form(load_project(path))
+            restored=self.app.get_project()
+            for key in ('wind','attitude','recovery'):self.assertEqual(restored[key],p[key])
+
     def setUp(self):
         self.root = tk.Tk()
         self.root.withdraw()

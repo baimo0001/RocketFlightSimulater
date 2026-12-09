@@ -282,10 +282,13 @@ class CalibrationWindow:
         if self.app.busy:
             messagebox.showinfo('请稍候','主窗口正在计算，请完成后应用标定。',parent=self.window);return
         try:
-            if project_signature(self.app.get_project()) != self.source_signature:
+            current=self.app.get_project()
+            if project_signature(current) != self.source_signature:
                 raise ProjectError('主项目参数已改变，请用当前参数重新标定后应用')
-            self.app.load_into_form(copy.deepcopy(self.result['project']))
-            self.app.apply_result(copy.deepcopy(self.result))
+            applied=copy.deepcopy(self.result)
+            applied['project']['montecarlo']=copy.deepcopy(current.get('montecarlo',{}))
+            self.app.load_into_form(applied['project'])
+            self.app.apply_result(applied)
             self.app.dirty=True;self.app._update_title();self.app.show_page('结果')
             self.app.plot_tabs.select(self.app.plot_frames['calibration'])
             self.app._queue_visible_plot()
@@ -312,3 +315,8 @@ class CalibrationWindow:
         self.scrollers.clear()
         self.executor.shutdown(wait=False,cancel_futures=True)
         self.app.calibration_window=None
+        self.variables.clear();self.widgets.clear()
+        for name,value in tuple(vars(self).items()):
+            if isinstance(value,(tk.Variable,tk.Misc)):
+                setattr(self,name,None)
+        self.app=None

@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 import tkinter as tk
 import unittest
+import weakref
 from time import monotonic
 from unittest.mock import patch
 
@@ -13,6 +14,24 @@ from test_calibration import synthetic_record
 
 
 class CalibrationGuiTests(unittest.TestCase):
+    def test_applying_fit_preserves_later_montecarlo_settings(self):
+        p=self.app.get_project();window=self.app.open_calibration()
+        window.source_signature=project_signature(p)
+        result=fit_drag_scale(p,synthetic_record(p),launch_time_s=2,altitude_offset_m=300)
+        window.show_result(result)
+        scatter=self.app.open_dispersion();scatter.variables['seed'].set('987')
+        window.apply()
+        self.assertEqual(self.app.get_project()['montecarlo']['seed'],987)
+        self.assertEqual(scatter.variables['seed'].get(),'987')
+
+    def test_closed_controller_releases_tk_objects_before_workers_finish(self):
+        window=self.app.open_calibration()
+        top=weakref.ref(window.window)
+        variables=[weakref.ref(value) for value in window.variables.values()]
+        window.close()
+        self.assertIsNone(top())
+        self.assertTrue(all(ref() is None for ref in variables))
+
     def setUp(self):
         self.root=tk.Tk();self.root.withdraw();self.app=App(self.root)
 

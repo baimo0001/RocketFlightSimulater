@@ -270,8 +270,8 @@ class App:
 
     def _show_help(self):
         messagebox.showinfo('模型说明',
-                            '运行仿真适用于单级、亚声速、一维竖直飞行。\n'
-                            '落点散布采用恒定风、平地和预设姿态的亚声速三维平动模型。\n'
+                            '普通仿真与落点散布共用东北天三维平动和箭轴姿态内核。\n'
+                            'A 档准静态；B 档五自由度，含线性气动与喷流阻尼。\n'
                             '模型假设及公式见应用附带的模型说明。', parent=self.root)
 
     def open_dispersion(self):
@@ -588,6 +588,7 @@ class App:
         aero=self._group(form,'阻力模型与全局标定倍率')
         self._field(aero,'body.drag_model','阻力模式',choices={'constant':'常数阻力系数','geometry':'按几何与速度估算'})
         self._field(aero,'body.drag_scale','全局倍率 k')
+        self._field(aero,'body.drag_scale_std','k 标准差（未估计可留空）',optional=True)
         self._field(aero,'body.surface_roughness_m','表面粗糙度 / μm',1e6)
         self._field(aero,'body.fin_thickness_m','尾翼厚度 / mm',1000)
         self._field(aero,'body.fin_profile','尾翼截面',choices={'square':'平板直角边','rounded':'圆前缘与圆后缘','airfoil':'圆前缘与尖后缘'})
@@ -598,7 +599,7 @@ class App:
                 ('launch_lug_length_m','长度 / mm',1000)]:
             self._field(lug,'body.'+key,label,factor)
         ttk.Label(right, text='整箭干质量分项', style='PanelTitle.TLabel').pack(anchor='w', pady=(0, 8))
-        ttk.Label(right, text='每行：部件名称, 质量(g), 重心距头锥尖端(mm)\n不含发动机干质量与推进剂，避免重复计入。',
+        ttk.Label(right, text='每行：名称, 质量(g), 重心位置(mm), 长度(mm), 半径(mm)\n后两项可省略；惯量按细圆筒近似，不含发动机和推进剂。',
                   style='Subtitle.TLabel', wraplength=460).pack(anchor='w', pady=(0, 12))
         self.parts_text = self._text(right, 16, font=ui.BODY_FONT)
         self.parts_text.configure(width=24)
@@ -624,20 +625,56 @@ class App:
 
     def _launch_page(self):
         inner = self._scroll(self.pages['发射'])
-        group = self._group(inner, '竖直发射 · 静止空气')
+        group = self._group(inner, '发射条件 · 东北天坐标')
         for path, label, factor in [('altitude_m','发射点绝对海拔 / m',1), ('rail_length_m','导轨长度 / m',1),
                                     ('temperature_k','海平面基准温度 / K',1), ('sea_level_pressure_pa','海平面基准压力 / kPa',.001)]:
             self._field(group, 'launch.'+path, label, factor)
+        self._field(group,'launch.ground_pressure_pa','发射点实测气压 / kPa（可留空）',.001,optional=True)
+        self._field(group,'launch.temperature_offset_k','标准大气温度偏差 / K')
+        self._field(group,'launch.variable_gravity','重力随绝对海拔变化',boolean=True)
+        self._field(group,'launch.rail_tilt_deg','导轨偏离竖直 / °')
+        self._field(group,'launch.rail_azimuth_deg','导轨方位（北起顺时针）/ °')
+        attitude=self._group(inner,'箭轴姿态')
+        self._field(attitude,'attitude.mode','姿态模型',choices={'A':'A 档 · 准静态对齐','B':'B 档 · 五自由度','fixed':'旧项目 · 固定箭轴'})
+        for path,label,factor in [('freeze_speed_m_s','低速冻结阈值 / m/s',1),('max_step_s','B 档最大步长 / s',1),
+            ('pitch_damping_factor','分组件线性气动阻尼倍率',1),
+            ('jet_damping_factor','喷流阻尼倍率',1),('thrust_tilt_east_deg','局部东向推力偏角 / °',1),
+            ('thrust_tilt_north_deg','局部北向推力偏角 / °',1),('thrust_offset_east_m','局部东向推力偏心 / mm',1000),
+            ('thrust_offset_north_m','局部北向推力偏心 / mm',1000)]:self._field(attitude,'attitude.'+path,label,factor)
+        wind=self._group(inner,'风廓线与可复现阵风')
+        self._field(wind,'wind.mode','风廓线',choices={'constant':'定常风','power':'幂律廓线','table':'高空风表插值'})
+        for path,label in [('speed_m_s','测风高度平均风速 / m/s'),('direction_deg','风的来向（北风 0°）/ °'),
+            ('reference_height_m','测风高度 / m'),('shear_exponent','幂律风切指数（开阔地约 0.14）'),
+            ('gust_fraction','阵风标准差 / 平均风速'),('gust_tau_s','阵风相关时间 / s'),
+            ('gust_step_s','阵风离散间隔 / s'),('seed','阵风随机种子')]:self._field(wind,'wind.'+path,label)
+        self._field(wind,'wind.gust_enabled','启用 OU 阵风',boolean=True)
+        ttk.Label(wind,text='高空风表：每行 高度(m), 向东风速(m/s), 向北风速(m/s)',style='Subtitle.TLabel').grid(row=1000,column=0,columnspan=2,sticky='w')
+        self.wind_table_text=self._text(wind,5);self.wind_table_text.grid(row=1001,column=0,columnspan=2,sticky='ew')
+        self.wind_table_text.bind('<<Modified>>',lambda event:self._text_changed(self.wind_table_text))
         group = self._group(inner, '回收装置')
-        self._field(group, 'recovery.mode', '开伞方式', choices={'apogee':'最高点后延时', 'altitude':'下降穿越指定高度', 'none':'不使用降落伞'})
+        self._field(group, 'recovery.mode', '首伞触发', choices={'apogee':'最高点后延时', 'altitude':'下降穿越指定高度', 'motor_delay':'燃尽后发动机延时', 'none':'不使用降落伞'})
         for path, label in [('delay_s','最高点后延时 / s'), ('deploy_altitude_m','下降开伞高度 / m（相对发射点）'),
                             ('area_m2','降落伞有效面积 / m²'), ('drag_coefficient','降落伞阻力系数 Cd')]:
             self._field(group, 'recovery.'+path, label)
+        self._field(group,'motor.ejection_delay_s','发动机药包延时 / s（可留空）',optional=True)
+        self._field(group,'motor.length_m','发动机长度（惯量）/ mm',1000)
+        self._field(group,'motor.diameter_m','发动机直径（惯量）/ mm',1000)
+        self._field(group,'motor.nozzle_position_m','喷口距头尖 / mm（留空取箭尾）',1000,optional=True)
+        self._field(group,'recovery.inflation_time_s','首伞充气时间 / s')
+        self._field(group,'recovery.opening_coefficient','经验开伞载荷系数')
+        self._field(group,'recovery.main.enabled','启用主伞（首伞作为减速伞）',boolean=True)
+        self._field(group,'recovery.main.mode','主伞触发',choices={'apogee':'最高点后延时','altitude':'下降高度','motor_delay':'发动机延时'})
+        for path,label in [('delay_s','主伞附加延时 / s'),('deploy_altitude_m','主伞触发高度 / m'),
+            ('area_m2','主伞有效面积 / m²'),('drag_coefficient','主伞 Cd'),('inflation_time_s','主伞充气时间 / s'),
+            ('opening_coefficient','主伞经验载荷系数')]:self._field(group,'recovery.main.'+path,label)
+        self._field(group,'recovery.main_replace_drogue','主伞充气时逐渐替代减速伞',boolean=True)
         group = self._group(inner, '数值求解')
+        self._field(group,'solver.method','积分器',choices={'LSODA':'LSODA · 自动刚性切换','DOP853':'DOP853 · 高阶显式','Radau':'Radau · 隐式','RK45':'RK45 · 旧项目兼容'})
         for path, label in [('output_step_s','曲线输出间隔 / s'), ('max_step_s','积分最大步长 / s'),
                             ('rtol','积分相对容差'), ('max_time_s','最大仿真时间 / s')]:
             self._field(group, 'solver.'+path, label)
-        ttk.Label(inner, text='高度统一相对发射点；大气密度按绝对海拔计算。降落伞采用瞬时展开近似。',
+        self._field(group,'solver.atol','积分绝对容差')
+        ttk.Label(inner, text='高度相对发射点；大气与重力按绝对海拔计算，开伞后切回点质量。开伞载荷为经验系数 × 动压 × 有效 CdA。',
                   wraplength=990, style='Subtitle.TLabel').pack(anchor='w')
 
     def _results_page(self):
@@ -719,6 +756,9 @@ class App:
         self.loading = True
         self.clear_results()
         self.project = copy.deepcopy(p)
+        if getattr(self,'dispersion_window',None) is not None and not self.dispersion_window.closed:
+            from .dispersion import project_config
+            self.dispersion_window._set_config(project_config(p))
         for path, variable in self.variables.items():
             factor, choices, boolean, optional, label, widget = self.fields[path]
             value = get_value(p, path)
@@ -735,7 +775,9 @@ class App:
         self.curve_text.delete('1.0','end')
         self.curve_text.insert('1.0', '\n'.join(', '.join(f'{x:.10g}' for x in row) for row in p['motor']['curve']))
         self.parts_text.delete('1.0','end')
-        self.parts_text.insert('1.0', '\n'.join(f"{x['name']}, {x['mass_kg']*1000:.10g}, {x['position_m']*1000:.10g}" for x in p['body']['parts']))
+        self.parts_text.insert('1.0', '\n'.join(f"{x['name']}, {x['mass_kg']*1000:.10g}, {x['position_m']*1000:.10g}, {x.get('length_m',0)*1000:.10g}, {x.get('radius_m',p['body']['diameter_m']/2)*1000:.10g}" for x in p['body']['parts']))
+        self.wind_table_text.delete('1.0','end');self.wind_table_text.insert('1.0','\n'.join(', '.join(f'{v:g}' for v in row) for row in p['wind']['table']))
+        self.wind_table_text.edit_modified(False)
         self.curve_text.edit_modified(False); self.parts_text.edit_modified(False)
         self.loading = False
         self.invalidate()
@@ -780,7 +822,7 @@ class App:
         for value in self.result_metrics.values():
             value.set('—')
 
-    def get_project(self):
+    def get_project(self,include_montecarlo=True):
         p = copy.deepcopy(self.project)
         defaults = default_project()
         for path, variable in self.variables.items():
@@ -812,11 +854,18 @@ class App:
                 continue
             values = line.split(',')
             try:
-                name, mass, pos = values
-                parts.append({'name':name.strip(), 'mass_kg':float(mass)/1000, 'position_m':float(pos)/1000})
+                name,mass,pos=values[:3]
+                part={'name':name.strip(),'mass_kg':float(mass)/1000,'position_m':float(pos)/1000}
+                if len(values)==5:part.update(length_m=float(values[3])/1000,radius_m=float(values[4])/1000)
+                elif len(values)!=3:raise ValueError('需要三列或五列')
+                parts.append(part)
             except ValueError as e:
-                raise ProjectError('质量分项：每行需要“名称,质量(g),位置(mm)”') from e
+                raise ProjectError('质量分项：每行需要名称、质量(g)、位置(mm)，可追加长度(mm)、半径(mm)') from e
         p['body']['parts'] = parts
+        if include_montecarlo and self.dispersion_window is not None and not self.dispersion_window.closed:
+            p['montecarlo']=self.dispersion_window.get_config(persist=False)
+        try:p['wind']['table']=[[float(v.strip()) for v in line.split(',')] for line in self.wind_table_text.get('1.0','end').splitlines() if line.strip()]
+        except ValueError as error:raise ProjectError('高空风表需要每行高度、东风速、北风速') from error
         validate_project(p)
         return p
 
@@ -1041,6 +1090,12 @@ class App:
                 p['motor']['measurement']=measurement
             if record:
                 p['motor'].update(propellant_mass_kg=record['propellant_mass_kg'],dry_mass_kg=record['dry_mass_kg'])
+                for key in ('length_m','diameter_m','ejection_delays_s','ejection_delay_s'):p['motor'][key]=record[key]
+                if len(record['ejection_delays_s'])>1:
+                    selected=ui.ask_value(self.root,'发动机药包延时','可选延时：'+', '.join(str(v) for v in record['ejection_delays_s'])+' 秒；请输入本次使用值：',kind=float,minvalue=0)
+                    if selected is None:return
+                    if selected not in record['ejection_delays_s']:raise ProjectError('请选择 .eng 中列出的延时')
+                    p['motor']['ejection_delay_s']=selected
             build_motor(p)
             self.load_into_form(p)
             self.dirty = True

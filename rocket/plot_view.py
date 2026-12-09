@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import logging
 from pathlib import Path
 import tkinter as tk
+import tkinter.font as tkfont
 from tkinter import filedialog, messagebox
 
 from matplotlib.backends.backend_agg import FigureCanvasAgg
@@ -217,6 +218,9 @@ class PlotCanvas(FigureCanvasTkAgg):
         # Python figure cycles can be collected by an allocation-heavy worker.
         self._tkphoto = None
         self.figure.set_canvas(None)
+        # NavigationToolbar owns the canvas too. Break the reverse link before
+        # a worker's cyclic GC can reclaim a destroyed Tk object graph.
+        self.toolbar = None
 
 
 class ChineseToolbar(NavigationToolbar2Tk):
@@ -240,6 +244,20 @@ class ChineseToolbar(NavigationToolbar2Tk):
             self._set_image_for_button(button)
             button.configure(state='disabled')
         self._label_font.configure(size=11)
+
+    def destroy(self):
+        if getattr(self,'_nebula_destroyed',False):return
+        self._nebula_destroyed=True
+        widgets=[self,*self.winfo_children()]
+        super().destroy()
+        # Tk images, fonts and variables must lose their final references on
+        # this UI thread, even while pure Agg rendering continues in a worker.
+        for widget in widgets:
+            for name,value in tuple(vars(widget).items()):
+                if isinstance(value,(tk.Variable,tk.Image,tkfont.Font,tk.Misc)):
+                    setattr(widget,name,None)
+        self._buttons.clear()
+        self.canvas=None
 
     def set_message(self, message):
         message=str(message).replace('pan/zoom','平移视图').replace('zoom rect','框选缩放')
