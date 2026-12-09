@@ -140,10 +140,10 @@ class App:
         header.pack(fill='x', pady=(0, 12))
         toolbar = ttk.Frame(main, style='Shell.TFrame')
         toolbar.pack(fill='x', pady=(0, 12))
-        brand_icon = self.icon('project', points=16)
-        self.root.iconphoto(True, brand_icon)
-        ttk.Label(header, text=' 星云科技', image=brand_icon, compound='left',
-                  style='Brand.TLabel').pack(side='left', padx=(0, 16))
+        self.brand_logo=ui.company_logo(self.root)
+        self.root.iconphoto(True,self.brand_logo)
+        self.brand_label=ttk.Label(header,image=self.brand_logo,style='Brand.TLabel')
+        self.brand_label.pack(side='left',padx=(2,16),pady=2)
         file_actions=ttk.Frame(header,style='Shell.TFrame');file_actions.pack(side='right')
         for label, command, glyph, key in [('新建', self.new_project, 'new', 'n'),
                                             ('打开', self.open_project, 'open', 'o'),
@@ -1285,7 +1285,9 @@ class App:
             if isinstance(value, tk.Variable):
                 setattr(self, name, None)
         self.icons.clear()
+        self.brand_logo=None
         self.root.nebula_tab_surfaces.clear()
+        self.root.nebula_fonts.clear()
         self.preview_executor.shutdown(wait=False, cancel_futures=True)
         # Plot widgets cancel their obsolete drawing jobs on destruction.
         # Explicitly requested report/SVG saves must still finish after exit.

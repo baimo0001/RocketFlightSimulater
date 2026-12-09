@@ -3,6 +3,7 @@
 import tkinter as tk
 from tkinter import font, ttk
 import sys
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageTk
 
@@ -278,6 +279,15 @@ def make_icon(root, name, color=None, points=12):
         line((4, 9), (4, 4), (9, 4)); line((15, 4), (20, 4), (20, 9))
         line((4, 15), (4, 20), (9, 20)); line((15, 20), (20, 20), (20, 15))
     return ImageTk.PhotoImage(image.resize((size, size), Image.Resampling.LANCZOS), master=root)
+
+
+def company_logo(root, points=32):
+    """Load the bundled original company mark at the display's pixel density."""
+    size=max(28,round(root.winfo_fpixels(f'{points}p')))
+    with Image.open(Path(__file__).with_name('assets')/'company-logo.png') as source:
+        image=source.convert('RGBA')
+        image.thumbnail((size,size),Image.Resampling.LANCZOS)
+    return ImageTk.PhotoImage(image,master=root)
 
 
 def style_plot(figure):
