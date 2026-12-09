@@ -63,6 +63,31 @@ class GuiTests(unittest.TestCase):
         self.assertIn('disabled', self.app.export_button.state())
         self.assertAlmostEqual(self.app.get_project()['body']['diameter_m'], .06)
 
+    def test_larger_text_keeps_aerodynamic_fields_and_run_action_reachable(self):
+        from tkinter import font
+        from rocket import ui_style as ui
+
+        self.root.geometry('1000x650+20+20');self.root.deiconify()
+        self.app.text_scale.set(2.);self.app._change_text_scale()
+        self.app.show_page('箭体');self.root.update()
+        self.assertEqual(font.nametofont(ui.BODY_FONT,root=self.root).actual('size'),26)
+        field=self.app.fields['body.launch_lug_length_m'][-1]
+        field.event_generate('<FocusIn>');self.root.update()
+        inner=field.master
+        while inner not in self.app.scrollers:
+            inner=inner.master
+        canvas=self.app.scrollers[inner]
+        self.assertTrue(field.winfo_ismapped())
+        self.assertGreaterEqual(field.winfo_rooty(),canvas.winfo_rooty())
+        self.assertLessEqual(field.winfo_rooty()+field.winfo_height(),
+                             canvas.winfo_rooty()+canvas.winfo_height()+2)
+        run=self.app.run_button
+        self.assertTrue(run.winfo_ismapped())
+        self.assertLessEqual(run.winfo_rootx()+run.winfo_width(),
+                             self.root.winfo_rootx()+self.root.winfo_width())
+        self.app.variables['body.launch_lug_length_m'].set('25')
+        self.assertAlmostEqual(self.app.get_project()['body']['launch_lug_length_m'],.025)
+
     def test_text_edits_invalidate_results_and_bad_fields_explain_path(self):
         self.app.apply_result(run_project(self.app.get_project()))
         self.app.parts_text.insert('end', '\n坏数据')
@@ -298,6 +323,8 @@ class GuiTests(unittest.TestCase):
             output = Path(directory)
             self.assertFalse((output / 'error.txt').exists())
             self.assertIn('高度 / m', (output / 'curve.svg').read_text(encoding='utf-8'))
+            self.assertTrue((output/'report'/'aerodynamics.png').is_file())
+            self.assertIn('cd_effective',(output/'report'/'aerodynamics.csv').read_text(encoding='utf-8-sig'))
 
     def test_hidden_results_build_no_curves_until_visible(self):
         self.root.deiconify()

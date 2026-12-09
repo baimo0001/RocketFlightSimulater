@@ -36,7 +36,8 @@ public class OpenRocketReference {
         stage.addChild(tube);mass(tube,n("airframe_mass"),n("airframe_cg")-n("nose"));
         TrapezoidFinSet fins=new TrapezoidFinSet();tube.addChild(fins);
         fins.setFinCount((int)n("fin_count"));fins.setRootChord(n("fin_root"));fins.setTipChord(n("fin_tip"));
-        fins.setHeight(n("fin_span"));fins.setSweep(n("fin_sweep"));fins.setThickness(.001);
+        fins.setHeight(n("fin_span"));fins.setSweep(n("fin_sweep"));fins.setThickness(n("fin_thickness"));
+        fins.setCrossSection(FinSet.CrossSection.valueOf(p.getProperty("fin_profile").toUpperCase(Locale.ROOT)));
         fins.setAxialMethod(AxialMethod.TOP);fins.setAxialOffset(n("fin_position")-n("nose"));mass(fins,0,0);
         tube.setMotorMount(true);tube.setMotorOverhang(n("motor_position")-n("length")+.05);
         double[] times=array("times"),forces=array("forces"),remaining=array("remaining");
@@ -87,9 +88,11 @@ public class OpenRocketReference {
         }
         FlightDataType[] types={FlightDataType.TYPE_TIME,FlightDataType.TYPE_ALTITUDE,FlightDataType.TYPE_VELOCITY_Z,
             FlightDataType.TYPE_MASS,FlightDataType.TYPE_CG_LOCATION,FlightDataType.TYPE_CP_LOCATION,
-            FlightDataType.TYPE_THRUST_FORCE,FlightDataType.TYPE_DRAG_COEFF,FlightDataType.TYPE_GRAVITY};
+            FlightDataType.TYPE_THRUST_FORCE,FlightDataType.TYPE_DRAG_COEFF,FlightDataType.TYPE_GRAVITY,
+            FlightDataType.TYPE_REYNOLDS_NUMBER,FlightDataType.TYPE_FRICTION_DRAG_COEFF,
+            FlightDataType.TYPE_PRESSURE_DRAG_COEFF,FlightDataType.TYPE_BASE_DRAG_COEFF};
         try(PrintWriter out=new PrintWriter(Files.newBufferedWriter(output.resolve("trajectory.csv")))) {
-            out.println("time_s,altitude_m,velocity_m_s,mass_kg,cg_m,cp_m,thrust_n,cd,gravity_m_s2");
+            out.println("time_s,altitude_m,velocity_m_s,mass_kg,cg_m,cp_m,thrust_n,cd,gravity_m_s2,reynolds,cd_friction,cd_pressure,cd_base");
             for(int i=0;i<branch.getLength();i++) {
                 for(int j=0;j<types.length;j++) { if(j>0)out.print(',');out.print(branch.getByIndex(types[j],i)); }
                 out.println();

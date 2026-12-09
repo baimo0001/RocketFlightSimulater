@@ -1,0 +1,6603 @@
+{
+  "source_commit": "04f5e4eb0e4f4c5bca00f8c6ee71fd2770a39764",
+  "source_tag": "v1.3.0",
+  "scope": "Unmodified v1.3.0 constant-Cd solver, 16 scenarios, original and refined integrator settings",
+  "cases": [
+    {
+      "name": "基准_顶点开伞",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 180.0
+        }
+      },
+      "expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 246.13953447298456,
+          "max_speed_m_s": 78.11910183243782,
+          "max_mach": 0.22972096423224214,
+          "flight_time_s": 56.979894402188556,
+          "landing_speed_m_s": 4.929328844946879,
+          "rail_exit_speed_m_s": 11.627378994636885,
+          "deployment_altitude_m": 244.91503796053217
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19073585827656317,
+            "altitude_m": 1.0,
+            "velocity_m_s": 11.627378994636885
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 66.36798460330192,
+            "velocity_m_s": 77.1714964937731
+          },
+          {
+            "event": "apogee",
+            "time_s": 7.081243365723798,
+            "altitude_m": 246.13953447298456,
+            "velocity_m_s": -3.164135620181696e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 7.581243365723798,
+            "altitude_m": 244.91503796053217,
+            "velocity_m_s": -4.892656144513346
+          },
+          {
+            "event": "landing",
+            "time_s": 56.979894402188556,
+            "altitude_m": 1.7319479184152442e-14,
+            "velocity_m_s": -4.929328844946879
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 180.0
+        }
+      },
+      "fine_expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 246.13953447221306,
+          "max_speed_m_s": 78.11910182328239,
+          "max_mach": 0.22972096420673427,
+          "flight_time_s": 56.97989440429256,
+          "landing_speed_m_s": 4.929328844946879,
+          "rail_exit_speed_m_s": 11.627378994642216,
+          "deployment_altitude_m": 244.91503795976075
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19073585827474016,
+            "altitude_m": 1.0000000000000002,
+            "velocity_m_s": 11.627378994642216
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 66.36798460360853,
+            "velocity_m_s": 77.17149649339807
+          },
+          {
+            "event": "apogee",
+            "time_s": 7.08124336798029,
+            "altitude_m": 246.13953447221306,
+            "velocity_m_s": 2.060851489460447e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 7.58124336798029,
+            "altitude_m": 244.91503795976075,
+            "velocity_m_s": -4.89265614451334
+          },
+          {
+            "event": "landing",
+            "time_s": 56.97989440429256,
+            "altitude_m": 5.35682609381638e-15,
+            "velocity_m_s": -4.929328844946879
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      }
+    },
+    {
+      "name": "干质量_0.7倍",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.017499999999999998,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.055999999999999994,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.010499999999999999,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.041999999999999996,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 180.0
+        }
+      },
+      "expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 292.4530382332243,
+          "max_speed_m_s": 98.27172067819846,
+          "max_mach": 0.2890348897075593,
+          "flight_time_s": 75.25032500516629,
+          "landing_speed_m_s": 4.281778080817931,
+          "rail_exit_speed_m_s": 13.493628774755585,
+          "deployment_altitude_m": 291.2289670383308
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.004256883886372072,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.16780243672229997,
+            "altitude_m": 1.0000000000000002,
+            "velocity_m_s": 13.493628774755585
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 85.70312995523946,
+            "velocity_m_s": 96.25941272381377
+          },
+          {
+            "event": "apogee",
+            "time_s": 7.235764824376661,
+            "altitude_m": 292.4530382332243,
+            "velocity_m_s": 3.7192471324942744e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 7.735764824376661,
+            "altitude_m": 291.2289670383308,
+            "velocity_m_s": -4.889260390174242
+          },
+          {
+            "event": "landing",
+            "time_s": 75.25032500516629,
+            "altitude_m": 1.772193503057906e-14,
+            "velocity_m_s": -4.281778080817931
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.191,
+          "dry_mass_kg": 0.166,
+          "cg_initial_m": 0.5119633507853403,
+          "cg_burnout_m": 0.4761144578313252,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.3532886561533273,
+          "stability_burnout_cal": 3.0702665152336284,
+          "peak_thrust_weight": 11.74542234843687,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.017499999999999998,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.055999999999999994,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.010499999999999999,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.041999999999999996,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 180.0
+        }
+      },
+      "fine_expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 292.45303822577614,
+          "max_speed_m_s": 98.27172071450434,
+          "max_mach": 0.28903488981062975,
+          "flight_time_s": 75.25032500362505,
+          "landing_speed_m_s": 4.281778080817931,
+          "rail_exit_speed_m_s": 13.493628773798795,
+          "deployment_altitude_m": 291.2289670308825
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.004256883886372072,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.16780243672256245,
+            "altitude_m": 1.0000000000000002,
+            "velocity_m_s": 13.493628773798795
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 85.70312995393186,
+            "velocity_m_s": 96.25941272107893
+          },
+          {
+            "event": "apogee",
+            "time_s": 7.2357648242255665,
+            "altitude_m": 292.45303822577614,
+            "velocity_m_s": -2.9282132274488504e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 7.7357648242255665,
+            "altitude_m": 291.2289670308825,
+            "velocity_m_s": -4.88926039017424
+          },
+          {
+            "event": "landing",
+            "time_s": 75.25032500362505,
+            "altitude_m": 0.0,
+            "velocity_m_s": -4.281778080817931
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.191,
+          "dry_mass_kg": 0.166,
+          "cg_initial_m": 0.5119633507853403,
+          "cg_burnout_m": 0.4761144578313252,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.3532886561533273,
+          "stability_burnout_cal": 3.0702665152336284,
+          "peak_thrust_weight": 11.74542234843687,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      }
+    },
+    {
+      "name": "干质量_1.4倍",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.034999999999999996,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.11199999999999999,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.020999999999999998,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.08399999999999999,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 180.0
+        }
+      },
+      "expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 182.63512383359264,
+          "max_speed_m_s": 59.376562806206735,
+          "max_mach": 0.1745766327722068,
+          "flight_time_s": 38.82541184261663,
+          "landing_speed_m_s": 5.679058369167434,
+          "rail_exit_speed_m_s": 9.921900177815141,
+          "deployment_altitude_m": 181.41030481378888
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.007064987398572101,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.21948136419467087,
+            "altitude_m": 1.0,
+            "velocity_m_s": 9.921900177815141
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 49.65637600348425,
+            "velocity_m_s": 58.84963794460448
+          },
+          {
+            "event": "apogee",
+            "time_s": 6.476453492514507,
+            "altitude_m": 182.63512383359264,
+            "velocity_m_s": -1.6245685352522798e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 6.976453492514507,
+            "altitude_m": 181.41030481378888,
+            "velocity_m_s": -4.895232315017381
+          },
+          {
+            "event": "landing",
+            "time_s": 38.82541184261663,
+            "altitude_m": 0.0,
+            "velocity_m_s": -5.679058369167434
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.317,
+          "dry_mass_kg": 0.292,
+          "cg_initial_m": 0.4631545741324921,
+          "cg_burnout_m": 0.4385958904109589,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 3.3294641892102903,
+          "stability_burnout_cal": 3.8206378636409544,
+          "peak_thrust_weight": 7.076894853474582,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.034999999999999996,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.11199999999999999,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.020999999999999998,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.08399999999999999,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 180.0
+        }
+      },
+      "fine_expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 182.63512383342203,
+          "max_speed_m_s": 59.37656281105415,
+          "max_mach": 0.1745766327869648,
+          "flight_time_s": 38.82541184262276,
+          "landing_speed_m_s": 5.679058369167433,
+          "rail_exit_speed_m_s": 9.92190017776053,
+          "deployment_altitude_m": 181.41030481361832
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.007064987398572101,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.21948136419322234,
+            "altitude_m": 0.9999999999999999,
+            "velocity_m_s": 9.92190017776053
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 49.65637600361452,
+            "velocity_m_s": 58.849637944517625
+          },
+          {
+            "event": "apogee",
+            "time_s": 6.476453492509665,
+            "altitude_m": 182.63512383342203,
+            "velocity_m_s": 5.828670879282072e-16
+          },
+          {
+            "event": "deployment",
+            "time_s": 6.976453492509665,
+            "altitude_m": 181.41030481361832,
+            "velocity_m_s": -4.895232315017379
+          },
+          {
+            "event": "landing",
+            "time_s": 38.82541184262276,
+            "altitude_m": 1.2774503677093207e-14,
+            "velocity_m_s": -5.679058369167433
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.317,
+          "dry_mass_kg": 0.292,
+          "cg_initial_m": 0.4631545741324921,
+          "cg_burnout_m": 0.4385958904109589,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 3.3294641892102903,
+          "stability_burnout_cal": 3.8206378636409544,
+          "peak_thrust_weight": 7.076894853474582,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      }
+    },
+    {
+      "name": "阻力系数_0.25",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.25,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 180.0
+        }
+      },
+      "expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 310.7119199060908,
+          "max_speed_m_s": 82.40113037951848,
+          "max_mach": 0.24232181639115905,
+          "flight_time_s": 70.87795720016753,
+          "landing_speed_m_s": 4.937695862676852,
+          "rail_exit_speed_m_s": 11.634851038859285,
+          "deployment_altitude_m": 309.4867524562316
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19070005765800938,
+            "altitude_m": 0.9999999999999999,
+            "velocity_m_s": 11.634851038859285
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 68.27599248170593,
+            "velocity_m_s": 81.90521708055374
+          },
+          {
+            "event": "apogee",
+            "time_s": 8.158160588159854,
+            "altitude_m": 310.7119199060908,
+            "velocity_m_s": 9.114237142782144e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 8.658160588159854,
+            "altitude_m": 309.4867524562316,
+            "velocity_m_s": -4.898016773172789
+          },
+          {
+            "event": "landing",
+            "time_s": 70.87795720016753,
+            "altitude_m": 2.5202062658991053e-14,
+            "velocity_m_s": -4.937695862676852
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.25,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 180.0
+        }
+      },
+      "fine_expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 310.71191990582867,
+          "max_speed_m_s": 82.4011303882673,
+          "max_mach": 0.24232181641620426,
+          "flight_time_s": 70.87795720016918,
+          "landing_speed_m_s": 4.937695862676852,
+          "rail_exit_speed_m_s": 11.634851038881449,
+          "deployment_altitude_m": 309.4867524559694
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19070005765778392,
+            "altitude_m": 1.0000000000000002,
+            "velocity_m_s": 11.634851038881449
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 68.27599248186118,
+            "velocity_m_s": 81.9052170804573
+          },
+          {
+            "event": "apogee",
+            "time_s": 8.158160588210698,
+            "altitude_m": 310.71191990582867,
+            "velocity_m_s": -7.840950111415168e-16
+          },
+          {
+            "event": "deployment",
+            "time_s": 8.658160588210698,
+            "altitude_m": 309.4867524559694,
+            "velocity_m_s": -4.898016773172799
+          },
+          {
+            "event": "landing",
+            "time_s": 70.87795720016918,
+            "altitude_m": 5.837344496661956e-15,
+            "velocity_m_s": -4.937695862676852
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      }
+    },
+    {
+      "name": "阻力系数_0.9",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.9,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 180.0
+        }
+      },
+      "expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 191.88445654502726,
+          "max_speed_m_s": 72.45238468488878,
+          "max_mach": 0.21304725924213133,
+          "flight_time_s": 45.21399334177298,
+          "landing_speed_m_s": 4.916029640366395,
+          "rail_exit_speed_m_s": 11.615439976918701,
+          "deployment_altitude_m": 190.66103703273112
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19079315065528282,
+            "altitude_m": 1.0,
+            "velocity_m_s": 11.615439976918701
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 63.638554822702545,
+            "velocity_m_s": 70.76000378871395
+          },
+          {
+            "event": "apogee",
+            "time_s": 6.103709998401239,
+            "altitude_m": 191.88445654502726,
+            "velocity_m_s": -1.3877787807814457e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 6.603709998401239,
+            "altitude_m": 190.66103703273112,
+            "velocity_m_s": -4.884060986161516
+          },
+          {
+            "event": "landing",
+            "time_s": 45.21399334177298,
+            "altitude_m": 6.6058269965196814e-15,
+            "velocity_m_s": -4.916029640366395
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.9,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 180.0
+        }
+      },
+      "fine_expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 191.88445654257518,
+          "max_speed_m_s": 72.4523847202921,
+          "max_mach": 0.21304725934673888,
+          "flight_time_s": 45.21399335446439,
+          "landing_speed_m_s": 4.916029640366395,
+          "rail_exit_speed_m_s": 11.61543997687406,
+          "deployment_altitude_m": 190.66103703027923
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.1907931506488444,
+            "altitude_m": 0.9999999999999999,
+            "velocity_m_s": 11.61543997687406
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 63.63855482299206,
+            "velocity_m_s": 70.76000378723522
+          },
+          {
+            "event": "apogee",
+            "time_s": 6.10371001158534,
+            "altitude_m": 191.88445654257518,
+            "velocity_m_s": -1.9567680809018384e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 6.60371001158534,
+            "altitude_m": 190.66103703027923,
+            "velocity_m_s": -4.884060986161513
+          },
+          {
+            "event": "landing",
+            "time_s": 45.21399335446439,
+            "altitude_m": 0.0,
+            "velocity_m_s": -4.916029640366395
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      }
+    },
+    {
+      "name": "发射海拔_2500m",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 2500,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 180.0
+        }
+      },
+      "expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 269.6591459244122,
+          "max_speed_m_s": 79.91169006647887,
+          "max_mach": 0.24192637223432,
+          "flight_time_s": 55.82313364144728,
+          "landing_speed_m_s": 5.5775199392128725,
+          "rail_exit_speed_m_s": 11.630649199842868,
+          "deployment_altitude_m": 268.43435367116166
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.1907201846215157,
+            "altitude_m": 0.9999999999999999,
+            "velocity_m_s": 11.630649199842868
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 67.18263084636749,
+            "velocity_m_s": 79.16727491942774
+          },
+          {
+            "event": "apogee",
+            "time_s": 7.48302231541005,
+            "altitude_m": 269.6591459244122,
+            "velocity_m_s": 7.077671781985373e-16
+          },
+          {
+            "event": "deployment",
+            "time_s": 7.98302231541005,
+            "altitude_m": 268.43435367116166,
+            "velocity_m_s": -4.895018451855336
+          },
+          {
+            "event": "landing",
+            "time_s": 55.82313364144728,
+            "altitude_m": 0.0,
+            "velocity_m_s": -5.5775199392128725
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 2500,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 180.0
+        }
+      },
+      "fine_expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 269.6591459239765,
+          "max_speed_m_s": 79.91169007091197,
+          "max_mach": 0.24192637224912766,
+          "flight_time_s": 55.82313364462075,
+          "landing_speed_m_s": 5.5775199392128725,
+          "rail_exit_speed_m_s": 11.630649199856725,
+          "deployment_altitude_m": 268.4343536707259
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19072018462051368,
+            "altitude_m": 1.0,
+            "velocity_m_s": 11.630649199856725
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 67.1826308466182,
+            "velocity_m_s": 79.1672749192093
+          },
+          {
+            "event": "apogee",
+            "time_s": 7.483022318621807,
+            "altitude_m": 269.6591459239765,
+            "velocity_m_s": 2.9282132274488504e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 7.983022318621807,
+            "altitude_m": 268.4343536707259,
+            "velocity_m_s": -4.895018451855333
+          },
+          {
+            "event": "landing",
+            "time_s": 55.82313364462075,
+            "altitude_m": 0.0,
+            "velocity_m_s": -5.5775199392128725
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      }
+    },
+    {
+      "name": "发射海拔_10000m",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 10000,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 180.0
+        }
+      },
+      "expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 344.1000195049799,
+          "max_speed_m_s": 83.96200693542153,
+          "max_mach": 0.2806417085579841,
+          "flight_time_s": 49.34466836546536,
+          "landing_speed_m_s": 8.493928341358988,
+          "rail_exit_speed_m_s": 11.637290159953954,
+          "deployment_altitude_m": 342.874629912224
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19068838062442517,
+            "altitude_m": 1.0,
+            "velocity_m_s": 11.637290159953954
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 68.93834244120066,
+            "velocity_m_s": 83.59996107024263
+          },
+          {
+            "event": "apogee",
+            "time_s": 8.688057727473925,
+            "altitude_m": 344.1000195049799,
+            "velocity_m_s": 3.2751579226442118e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 9.188057727473925,
+            "altitude_m": 342.874629912224,
+            "velocity_m_s": -4.899792651939335
+          },
+          {
+            "event": "landing",
+            "time_s": 49.34466836546536,
+            "altitude_m": 1.3822276656583199e-14,
+            "velocity_m_s": -8.493928341358988
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 10000,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 180.0
+        }
+      },
+      "fine_expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 344.1000195048292,
+          "max_speed_m_s": 83.96200693342631,
+          "max_mach": 0.2806417085503657,
+          "flight_time_s": 49.344668367256446,
+          "landing_speed_m_s": 8.493928341358984,
+          "rail_exit_speed_m_s": 11.63729015997968,
+          "deployment_altitude_m": 342.8746299120731
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19068838062449608,
+            "altitude_m": 1.0000000000000002,
+            "velocity_m_s": 11.63729015997968
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 68.93834244129515,
+            "velocity_m_s": 83.59996107018351
+          },
+          {
+            "event": "apogee",
+            "time_s": 8.688057729271419,
+            "altitude_m": 344.1000195048292,
+            "velocity_m_s": -1.0842021724855044e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 9.188057729271419,
+            "altitude_m": 342.8746299120731,
+            "velocity_m_s": -4.899792651939339
+          },
+          {
+            "event": "landing",
+            "time_s": 49.344668367256446,
+            "altitude_m": 2.120742817468546e-14,
+            "velocity_m_s": -8.493928341358984
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      }
+    },
+    {
+      "name": "降落伞_0.06m2",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.06,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 250
+        }
+      },
+      "expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 246.13953447298456,
+          "max_speed_m_s": 78.11910183243782,
+          "max_mach": 0.22972096423224214,
+          "flight_time_s": 42.742105518931034,
+          "landing_speed_m_s": 6.948048144361781,
+          "rail_exit_speed_m_s": 11.627378994636885,
+          "deployment_altitude_m": 244.91503796053217
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19073585827656317,
+            "altitude_m": 1.0,
+            "velocity_m_s": 11.627378994636885
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 66.36798460330192,
+            "velocity_m_s": 77.1714964937731
+          },
+          {
+            "event": "apogee",
+            "time_s": 7.081243365723798,
+            "altitude_m": 246.13953447298456,
+            "velocity_m_s": -3.164135620181696e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 7.581243365723798,
+            "altitude_m": 244.91503796053217,
+            "velocity_m_s": -4.892656144513346
+          },
+          {
+            "event": "landing",
+            "time_s": 42.742105518931034,
+            "altitude_m": 4.690692279041286e-15,
+            "velocity_m_s": -6.948048144361781
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.06,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 250
+        }
+      },
+      "fine_expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 246.13953447221306,
+          "max_speed_m_s": 78.11910182328239,
+          "max_mach": 0.22972096420673427,
+          "flight_time_s": 42.742105521109856,
+          "landing_speed_m_s": 6.948048144361781,
+          "rail_exit_speed_m_s": 11.627378994642216,
+          "deployment_altitude_m": 244.91503795976075
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19073585827474016,
+            "altitude_m": 1.0000000000000002,
+            "velocity_m_s": 11.627378994642216
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 66.36798460360853,
+            "velocity_m_s": 77.17149649339807
+          },
+          {
+            "event": "apogee",
+            "time_s": 7.08124336798029,
+            "altitude_m": 246.13953447221306,
+            "velocity_m_s": 2.060851489460447e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 7.58124336798029,
+            "altitude_m": 244.91503795976075,
+            "velocity_m_s": -4.89265614451334
+          },
+          {
+            "event": "landing",
+            "time_s": 42.742105521109856,
+            "altitude_m": 0.0,
+            "velocity_m_s": -6.948048144361781
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      }
+    },
+    {
+      "name": "降落伞_0.24m2",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.24,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 250
+        }
+      },
+      "expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 246.13953447298456,
+          "max_speed_m_s": 78.11910183243782,
+          "max_mach": 0.22972096423224214,
+          "flight_time_s": 77.25492788576581,
+          "landing_speed_m_s": 3.491374042255781,
+          "rail_exit_speed_m_s": 11.627378994636885,
+          "deployment_altitude_m": 244.91503796053217
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19073585827656317,
+            "altitude_m": 1.0,
+            "velocity_m_s": 11.627378994636885
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 66.36798460330192,
+            "velocity_m_s": 77.1714964937731
+          },
+          {
+            "event": "apogee",
+            "time_s": 7.081243365723798,
+            "altitude_m": 246.13953447298456,
+            "velocity_m_s": -3.164135620181696e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 7.581243365723798,
+            "altitude_m": 244.91503796053217,
+            "velocity_m_s": -4.892656144513346
+          },
+          {
+            "event": "landing",
+            "time_s": 77.25492788576581,
+            "altitude_m": 1.0685896612017132e-15,
+            "velocity_m_s": -3.491374042255781
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.24,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 250
+        }
+      },
+      "fine_expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 246.13953447221306,
+          "max_speed_m_s": 78.11910182328239,
+          "max_mach": 0.22972096420673427,
+          "flight_time_s": 77.25492789184256,
+          "landing_speed_m_s": 3.491374042255781,
+          "rail_exit_speed_m_s": 11.627378994642216,
+          "deployment_altitude_m": 244.91503795976075
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19073585827474016,
+            "altitude_m": 1.0000000000000002,
+            "velocity_m_s": 11.627378994642216
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 66.36798460360853,
+            "velocity_m_s": 77.17149649339807
+          },
+          {
+            "event": "apogee",
+            "time_s": 7.08124336798029,
+            "altitude_m": 246.13953447221306,
+            "velocity_m_s": 2.060851489460447e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 7.58124336798029,
+            "altitude_m": 244.91503795976075,
+            "velocity_m_s": -4.89265614451334
+          },
+          {
+            "event": "landing",
+            "time_s": 77.25492789184256,
+            "altitude_m": 2.2801205368239152e-14,
+            "velocity_m_s": -3.491374042255781
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      }
+    },
+    {
+      "name": "无降落伞",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "none",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 180.0
+        }
+      },
+      "expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 246.13953447298456,
+          "max_speed_m_s": 78.11910183243782,
+          "max_mach": 0.22972096423224214,
+          "flight_time_s": 14.969665077702498,
+          "landing_speed_m_s": 51.606805622169915,
+          "rail_exit_speed_m_s": 11.627378994636885,
+          "deployment_altitude_m": null
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19073585827656317,
+            "altitude_m": 1.0,
+            "velocity_m_s": 11.627378994636885
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 66.36798460330192,
+            "velocity_m_s": 77.1714964937731
+          },
+          {
+            "event": "apogee",
+            "time_s": 7.081243365723798,
+            "altitude_m": 246.13953447298456,
+            "velocity_m_s": -3.164135620181696e-15
+          },
+          {
+            "event": "landing",
+            "time_s": 14.969665077702498,
+            "altitude_m": 0.0,
+            "velocity_m_s": -51.606805622169915
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "none",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 180.0
+        }
+      },
+      "fine_expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 246.13953447221306,
+          "max_speed_m_s": 78.11910182328239,
+          "max_mach": 0.22972096420673427,
+          "flight_time_s": 14.969665079628417,
+          "landing_speed_m_s": 51.606805622131546,
+          "rail_exit_speed_m_s": 11.627378994642216,
+          "deployment_altitude_m": null
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19073585827474016,
+            "altitude_m": 1.0000000000000002,
+            "velocity_m_s": 11.627378994642216
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 66.36798460360853,
+            "velocity_m_s": 77.17149649339807
+          },
+          {
+            "event": "apogee",
+            "time_s": 7.08124336798029,
+            "altitude_m": 246.13953447221306,
+            "velocity_m_s": 2.060851489460447e-15
+          },
+          {
+            "event": "landing",
+            "time_s": 14.969665079628417,
+            "altitude_m": 0.0,
+            "velocity_m_s": -51.606805622131546
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      }
+    },
+    {
+      "name": "下降30m开伞",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "altitude",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 30,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 180.0
+        }
+      },
+      "expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 246.13953447298456,
+          "max_speed_m_s": 78.11910183243782,
+          "max_mach": 0.22972096423224214,
+          "flight_time_s": 19.597268669621027,
+          "landing_speed_m_s": 4.929328852829075,
+          "rail_exit_speed_m_s": 11.627378994636885,
+          "deployment_altitude_m": 29.99999999999996
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19073585827656317,
+            "altitude_m": 1.0,
+            "velocity_m_s": 11.627378994636885
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 66.36798460330192,
+            "velocity_m_s": 77.1714964937731
+          },
+          {
+            "event": "apogee",
+            "time_s": 7.081243365723798,
+            "altitude_m": 246.13953447298456,
+            "velocity_m_s": -3.164135620181696e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 14.379298141915694,
+            "altitude_m": 29.99999999999996,
+            "velocity_m_s": -49.97848660725598
+          },
+          {
+            "event": "landing",
+            "time_s": 19.597268669621027,
+            "altitude_m": 0.0,
+            "velocity_m_s": -4.929328852829075
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "altitude",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 30,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 180.0
+        }
+      },
+      "fine_expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 246.13953447221306,
+          "max_speed_m_s": 78.11910182328239,
+          "max_mach": 0.22972096420673427,
+          "flight_time_s": 19.59726873958365,
+          "landing_speed_m_s": 4.929328852829064,
+          "rail_exit_speed_m_s": 11.627378994642216,
+          "deployment_altitude_m": 30.00000000000004
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19073585827474016,
+            "altitude_m": 1.0000000000000002,
+            "velocity_m_s": 11.627378994642216
+          },
+          {
+            "event": "burnout",
+            "time_s": 1.5,
+            "altitude_m": 66.36798460360853,
+            "velocity_m_s": 77.17149649339807
+          },
+          {
+            "event": "apogee",
+            "time_s": 7.08124336798029,
+            "altitude_m": 246.13953447221306,
+            "velocity_m_s": 2.060851489460447e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 14.379298144156815,
+            "altitude_m": 30.00000000000004,
+            "velocity_m_s": -49.978486607209135
+          },
+          {
+            "event": "landing",
+            "time_s": 19.59726873958365,
+            "altitude_m": 0.0,
+            "velocity_m_s": -4.929328852829064
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      }
+    },
+    {
+      "name": "内孔燃烧内弹道",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "computed",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 180.0
+        }
+      },
+      "expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 440.8294423693921,
+          "max_speed_m_s": 102.04005994666286,
+          "max_mach": 0.3004988033521091,
+          "flight_time_s": 100.24436983013301,
+          "landing_speed_m_s": 4.9293288449468795,
+          "rail_exit_speed_m_s": 3.414998716223824,
+          "deployment_altitude_m": 439.604920992957
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.6867417112052807,
+            "altitude_m": 1.0,
+            "velocity_m_s": 3.414998716223824
+          },
+          {
+            "event": "burnout",
+            "time_s": 5.086563968001655,
+            "altitude_m": 188.70578168530804,
+            "velocity_m_s": 102.04005984572474
+          },
+          {
+            "event": "apogee",
+            "time_s": 11.493146254207737,
+            "altitude_m": 440.8294423693921,
+            "velocity_m_s": -2.4980018054066022e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 11.993146254207737,
+            "altitude_m": 439.604920992957,
+            "velocity_m_s": -4.892854716894527
+          },
+          {
+            "event": "landing",
+            "time_s": 100.24436983013301,
+            "altitude_m": 0.0,
+            "velocity_m_s": -4.9293288449468795
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.26453207586463534,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.5044721191647253,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.503113288565626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 5.958884828613064,
+          "structure": {
+            "status": "pass",
+            "pressure_pa": 1080906.8843616932,
+            "hoop_stress_pa": 17294510.14978709,
+            "axial_stress_pa": 8647255.074893545,
+            "bolt_stress_pa": 27166153.01700262,
+            "shell_mass_kg": 0.016794954326091054,
+            "utilization": 0.9055384339000874
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 43.94265532122011,
+          "isp_s": 100.62193868652238,
+          "propellant_mass_kg": 0.04453207586463531,
+          "duration_s": 5.086563968001655,
+          "burnout_time_s": 5.086563968001655,
+          "effective_burn_time_s": 5.086563967501655
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "computed",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 180.0
+        }
+      },
+      "fine_expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 440.8294423696514,
+          "max_speed_m_s": 102.04005994666284,
+          "max_mach": 0.30049880335210905,
+          "flight_time_s": 100.24436983827391,
+          "landing_speed_m_s": 4.929328844946879,
+          "rail_exit_speed_m_s": 3.4149987162238236,
+          "deployment_altitude_m": 439.60492099321647
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.6867417112052806,
+            "altitude_m": 0.9999999999999997,
+            "velocity_m_s": 3.4149987162238236
+          },
+          {
+            "event": "burnout",
+            "time_s": 5.086563968001655,
+            "altitude_m": 188.70578168530798,
+            "velocity_m_s": 102.04005984572471
+          },
+          {
+            "event": "apogee",
+            "time_s": 11.493146262292921,
+            "altitude_m": 440.8294423696514,
+            "velocity_m_s": 5.592748486549226e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 11.993146262292921,
+            "altitude_m": 439.60492099321647,
+            "velocity_m_s": -4.892854716894518
+          },
+          {
+            "event": "landing",
+            "time_s": 100.24436983827391,
+            "altitude_m": 2.0605045447652515e-14,
+            "velocity_m_s": -4.929328844946879
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.26453207586463534,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.5044721191647253,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.503113288565626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 5.958884828613064,
+          "structure": {
+            "status": "pass",
+            "pressure_pa": 1080906.8843616932,
+            "hoop_stress_pa": 17294510.14978709,
+            "axial_stress_pa": 8647255.074893545,
+            "bolt_stress_pa": 27166153.01700262,
+            "shell_mass_kg": 0.016794954326091054,
+            "utilization": 0.9055384339000874
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 43.94265532122011,
+          "isp_s": 100.62193868652238,
+          "propellant_mass_kg": 0.04453207586463531,
+          "duration_s": 5.086563968001655,
+          "burnout_time_s": 5.086563968001655,
+          "effective_burn_time_s": 5.086563967501655
+        }
+      }
+    },
+    {
+      "name": "端面燃烧内弹道",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "computed",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": false,
+            "burn_outer": false,
+            "burn_ends": true
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.003,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 180.0
+        }
+      },
+      "expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 5.220771195976343,
+          "max_speed_m_s": 4.927829435991464,
+          "max_mach": 0.014481094610503866,
+          "flight_time_s": 18.31733936937723,
+          "landing_speed_m_s": 4.927829435991464,
+          "rail_exit_speed_m_s": 0.8014421158649454,
+          "deployment_altitude_m": 3.9963059480274152
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 10.375178096876441,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 14.142600340172022,
+            "altitude_m": 0.9999999999999996,
+            "velocity_m_s": 0.8014421158649454
+          },
+          {
+            "event": "burnout",
+            "time_s": 16.766398459216617,
+            "altitude_m": 4.941926931094027,
+            "velocity_m_s": 2.3394923823909846
+          },
+          {
+            "event": "apogee",
+            "time_s": 17.004839148220547,
+            "altitude_m": 5.220771195976343,
+            "velocity_m_s": 1.1102230246251565e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 17.504839148220547,
+            "altitude_m": 3.9963059480274152,
+            "velocity_m_s": -4.892406464527479
+          },
+          {
+            "event": "landing",
+            "time_s": 18.31733936937723,
+            "altitude_m": 1.6766147777752968e-14,
+            "velocity_m_s": -4.927829435991464
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.26453207586463534,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.5044721191647253,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.503113288565626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 0.8958281498019777,
+          "structure": {
+            "status": "pass",
+            "pressure_pa": 274426.5375364863,
+            "hoop_stress_pa": 4390824.600583781,
+            "axial_stress_pa": 2195412.3002918903,
+            "bolt_stress_pa": 6897091.154197671,
+            "shell_mass_kg": 0.016794954326091054,
+            "utilization": 0.22990303847325572
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 38.963997229219764,
+          "isp_s": 89.22157551746965,
+          "propellant_mass_kg": 0.04453207586463531,
+          "duration_s": 16.766398459216617,
+          "burnout_time_s": 16.766398459216617,
+          "effective_burn_time_s": 16.766398458716615
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "computed",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": false,
+            "burn_outer": false,
+            "burn_ends": true
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.003,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 180.0
+        }
+      },
+      "fine_expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 5.220771195948737,
+          "max_speed_m_s": 4.927829436156476,
+          "max_mach": 0.014481094610988777,
+          "flight_time_s": 18.317339373946414,
+          "landing_speed_m_s": 4.927829436156476,
+          "rail_exit_speed_m_s": 0.8014421158649458,
+          "deployment_altitude_m": 3.996305947999857
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 10.375178096876441,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 14.142600340172024,
+            "altitude_m": 0.9999999999999994,
+            "velocity_m_s": 0.8014421158649458
+          },
+          {
+            "event": "burnout",
+            "time_s": 16.766398459216617,
+            "altitude_m": 4.941926931094032,
+            "velocity_m_s": 2.339492382390987
+          },
+          {
+            "event": "apogee",
+            "time_s": 17.00483915309384,
+            "altitude_m": 5.220771195948737,
+            "velocity_m_s": 7.94850296692573e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 17.50483915309384,
+            "altitude_m": 3.996305947999857,
+            "velocity_m_s": -4.89240646452747
+          },
+          {
+            "event": "landing",
+            "time_s": 18.317339373946414,
+            "altitude_m": 0.0,
+            "velocity_m_s": -4.927829436156476
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.26453207586463534,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.5044721191647253,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.503113288565626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 0.8958281498019777,
+          "structure": {
+            "status": "pass",
+            "pressure_pa": 274426.5375364863,
+            "hoop_stress_pa": 4390824.600583781,
+            "axial_stress_pa": 2195412.3002918903,
+            "bolt_stress_pa": 6897091.154197671,
+            "shell_mass_kg": 0.016794954326091054,
+            "utilization": 0.22990303847325572
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 38.963997229219764,
+          "isp_s": 89.22157551746965,
+          "propellant_mass_kg": 0.04453207586463531,
+          "duration_s": 16.766398459216617,
+          "burnout_time_s": 16.766398459216617,
+          "effective_burn_time_s": 16.766398458716615
+        }
+      }
+    },
+    {
+      "name": "零推力尾段",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.1,
+              20
+            ],
+            [
+              0.5,
+              0
+            ],
+            [
+              10,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 180.0
+        }
+      },
+      "expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 18.5281249314305,
+          "max_speed_m_s": 16.736239738793365,
+          "max_mach": 0.049184142533478345,
+          "flight_time_s": 6.151943083808215,
+          "landing_speed_m_s": 4.929328809483114,
+          "rail_exit_speed_m_s": 10.905887034059802,
+          "deployment_altitude_m": 17.30365794212558
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.012009610199104197,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.224217650685046,
+            "altitude_m": 1.0,
+            "velocity_m_s": 10.905887034059802
+          },
+          {
+            "event": "burnout",
+            "time_s": 0.5,
+            "altitude_m": 5.16297774324633,
+            "velocity_m_s": 16.49056725822162
+          },
+          {
+            "event": "apogee",
+            "time_s": 2.140958330466067,
+            "altitude_m": 18.5281249314305,
+            "velocity_m_s": -1.0547118733938987e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 2.640958330466067,
+            "altitude_m": 17.30365794212558,
+            "velocity_m_s": -4.892420370820323
+          },
+          {
+            "event": "landing",
+            "time_s": 6.151943083808215,
+            "altitude_m": 0.0,
+            "velocity_m_s": -4.929328809483114
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 8.324213983493292,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 5.0,
+          "isp_s": 20.394324259558566,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 10.0,
+          "burnout_time_s": 0.5,
+          "effective_burn_time_s": 0.475
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.1,
+              20
+            ],
+            [
+              0.5,
+              0
+            ],
+            [
+              10,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 180.0
+        }
+      },
+      "fine_expected": {
+        "status": "landed",
+        "summary": {
+          "apogee_m": 18.528124930896197,
+          "max_speed_m_s": 16.736239737865535,
+          "max_mach": 0.04918414253071963,
+          "flight_time_s": 6.151943091529475,
+          "landing_speed_m_s": 4.929328809483133,
+          "rail_exit_speed_m_s": 10.905887034900978,
+          "deployment_altitude_m": 17.303657941591307
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.012009610199104197,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.22421765070065972,
+            "altitude_m": 1.0,
+            "velocity_m_s": 10.905887034900978
+          },
+          {
+            "event": "burnout",
+            "time_s": 0.5,
+            "altitude_m": 5.162977742934402,
+            "velocity_m_s": 16.490567257962965
+          },
+          {
+            "event": "apogee",
+            "time_s": 2.1409583382951807,
+            "altitude_m": 18.528124930896197,
+            "velocity_m_s": 1.1587952819525071e-15
+          },
+          {
+            "event": "deployment",
+            "time_s": 2.6409583382951807,
+            "altitude_m": 17.303657941591307,
+            "velocity_m_s": -4.89242037082032
+          },
+          {
+            "event": "landing",
+            "time_s": 6.151943091529475,
+            "altitude_m": 0.0,
+            "velocity_m_s": -4.929328809483133
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 8.324213983493292,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 5.0,
+          "isp_s": 20.394324259558566,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 10.0,
+          "burnout_time_s": 0.5,
+          "effective_burn_time_s": 0.475
+        }
+      }
+    },
+    {
+      "name": "推力不足未起飞",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0.1
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 180.0
+        }
+      },
+      "expected": {
+        "status": "no_liftoff",
+        "summary": {
+          "apogee_m": 0.0,
+          "max_speed_m_s": 0.0,
+          "max_mach": 0.0,
+          "flight_time_s": 2.0,
+          "landing_speed_m_s": null,
+          "rail_exit_speed_m_s": null,
+          "deployment_altitude_m": null
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "burnout",
+            "time_s": 2.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 0.04162106991746646,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 0.1,
+          "isp_s": 0.4078864851911713,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 2.0,
+          "burnout_time_s": 2.0,
+          "effective_burn_time_s": 1.9
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0.1
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 180.0
+        }
+      },
+      "fine_expected": {
+        "status": "no_liftoff",
+        "summary": {
+          "apogee_m": 0.0,
+          "max_speed_m_s": 0.0,
+          "max_mach": 0.0,
+          "flight_time_s": 2.0,
+          "landing_speed_m_s": null,
+          "rail_exit_speed_m_s": null,
+          "deployment_altitude_m": null
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "burnout",
+            "time_s": 2.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 0.04162106991746646,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 0.1,
+          "isp_s": 0.4078864851911713,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 2.0,
+          "burnout_time_s": 2.0,
+          "effective_burn_time_s": 1.9
+        }
+      }
+    },
+    {
+      "name": "最大时间截断",
+      "project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-07,
+          "max_time_s": 1
+        }
+      },
+      "expected": {
+        "status": "truncated",
+        "summary": {
+          "apogee_m": 30.572849193519446,
+          "max_speed_m_s": 60.017527998725434,
+          "max_mach": 0.17643048792215324,
+          "flight_time_s": 1.0,
+          "landing_speed_m_s": null,
+          "rail_exit_speed_m_s": 11.627378994636885,
+          "deployment_altitude_m": null
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19073585827656317,
+            "altitude_m": 1.0,
+            "velocity_m_s": 11.627378994636885
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      },
+      "fine_project": {
+        "schema_version": 1,
+        "name": "演示demo单级模型火箭",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "头锥",
+              "mass_kg": 0.025,
+              "position_m": 0.11
+            },
+            {
+              "name": "箭身",
+              "mass_kg": 0.08,
+              "position_m": 0.5
+            },
+            {
+              "name": "尾翼",
+              "mass_kg": 0.015,
+              "position_m": 0.74
+            },
+            {
+              "name": "载荷与回收",
+              "mass_kg": 0.06,
+              "position_m": 0.27
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.01,
+          "rtol": 1e-09,
+          "max_time_s": 1
+        }
+      },
+      "fine_expected": {
+        "status": "truncated",
+        "summary": {
+          "apogee_m": 30.57284919361488,
+          "max_speed_m_s": 60.017527998837224,
+          "max_mach": 0.17643048792248203,
+          "flight_time_s": 1.0,
+          "landing_speed_m_s": null,
+          "rail_exit_speed_m_s": 11.627378994642216,
+          "deployment_altitude_m": null
+        },
+        "events": [
+          {
+            "event": "ignition",
+            "time_s": 0.0,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "liftoff",
+            "time_s": 0.005460366807957524,
+            "altitude_m": 0.0,
+            "velocity_m_s": 0.0
+          },
+          {
+            "event": "rail_exit",
+            "time_s": 0.19073585827474016,
+            "altitude_m": 1.0000000000000002,
+            "velocity_m_s": 11.627378994642216
+          }
+        ],
+        "analysis": {
+          "initial_mass_kg": 0.245,
+          "dry_mass_kg": 0.22,
+          "cg_initial_m": 0.4848979591836735,
+          "cg_burnout_m": 0.4547727272727273,
+          "cp_m": 0.6296277835930066,
+          "stability_initial_cal": 2.8945964881866626,
+          "stability_burnout_cal": 3.497101126405587,
+          "peak_thrust_weight": 9.156635381842621,
+          "structure": {
+            "status": "missing",
+            "pressure_pa": null,
+            "hoop_stress_pa": null,
+            "axial_stress_pa": null,
+            "bolt_stress_pa": null,
+            "shell_mass_kg": 0.016794954326091054
+          },
+          "notes": [
+            "压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。",
+            "干质量表不含发动机；发动机干质量与推进剂各计入一次。",
+            "壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。",
+            "结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。"
+          ]
+        },
+        "motor": {
+          "total_impulse_ns": 23.700000000000003,
+          "isp_s": 96.66909699030761,
+          "propellant_mass_kg": 0.025,
+          "duration_s": 1.5,
+          "burnout_time_s": 1.5,
+          "effective_burn_time_s": 1.4837500000000001
+        }
+      }
+    }
+  ]
+}

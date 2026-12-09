@@ -2,6 +2,7 @@ import copy
 import json
 import math
 from pathlib import Path
+from .aerodynamics import AERO_DEFAULTS
 
 
 class ProjectError(ValueError):
@@ -27,6 +28,7 @@ def default_project():
             'nozzle_efficiency': .9, 'ambient_pressure_pa': 101325.,
         },
         'body': {'diameter_m': .05, 'length_m': .85, 'nose_length_m': .18,
+                 **AERO_DEFAULTS,
                  'drag_coefficient': .5, 'fin_count': 3, 'fin_root_m': .15,
                  'fin_tip_m': .07, 'fin_span_m': .07, 'fin_sweep_m': .06,
                  'fin_position_m': .65,
@@ -51,6 +53,7 @@ def default_project():
 def validate_project(p):
     if not isinstance(p, dict) or p.get('schema_version') != 1:
         raise ProjectError('项目版本不支持（需要 schema_version=1）')
+    p = without_source_fields(p)
 
     def walk(value, template, path=''):
         if isinstance(template, dict):
@@ -101,6 +104,22 @@ def validate_project(p):
         raise ProjectError('motor：压力有效区间上下限颠倒')
     positive('body', 'diameter_m', 'length_m', 'nose_length_m', 'fin_root_m', 'fin_tip_m', 'fin_span_m')
     positive('body', 'drag_coefficient', 'fin_sweep_m', zero=True)
+    positive('body', 'surface_roughness_m', 'powered_base_diameter_m', zero=True)
+    positive('body', 'fin_thickness_m')
+    positive('body', 'drag_scale')
+    positive('body', 'launch_lug_outer_diameter_m','launch_lug_length_m')
+    positive('body', 'launch_lug_inner_diameter_m','launch_lug_count',zero=True)
+    if b['launch_lug_count'] != int(b['launch_lug_count']) or b['launch_lug_count'] > 8 or b['launch_lug_inner_diameter_m'] >= b['launch_lug_outer_diameter_m']:
+        raise ProjectError('导轨凸起：数量须为0～8的整数，导管内径须小于外径')
+    if b['drag_scale'] > 100:
+        raise ProjectError('body.drag_scale：全局阻力倍率 k 须在 (0,100]')
+    if b['drag_model'] not in ('constant', 'geometry'):
+        raise ProjectError('body.drag_model：请选择 constant 或 geometry')
+    if b['fin_profile'] not in ('square', 'rounded', 'airfoil'):
+        raise ProjectError('body.fin_profile：请选择 square、rounded 或 airfoil')
+    if (b['surface_roughness_m'] > .01 or b['fin_thickness_m'] > min(b['fin_root_m'], b['fin_tip_m'])
+            or b['powered_base_diameter_m'] > b['diameter_m']):
+        raise ProjectError('气动几何：粗糙度须≤10 mm，翼厚不能大于弦长，发动机尾部直径不能大于箭体直径')
     if b['nose_length_m'] >= b['length_m'] or b['fin_position_m'] < b['nose_length_m'] or b['fin_position_m']+b['fin_root_m'] > b['length_m']:
         raise ProjectError('body：头锥或尾翼位置超出箭体范围')
     if b['fin_count'] not in [3, 4]:
@@ -152,7 +171,11 @@ def load_project(path):
 def without_source_fields(project):
     """Accept legacy schema-1 metadata without carrying it into new outputs."""
     updated = dict(project)
+    if isinstance(project.get('body'), dict):
+        updated['body'] = {**AERO_DEFAULTS, **project['body']}
     for group in ('motor', 'structure'):
+        if not isinstance(project.get(group), dict):
+            continue
         updated[group] = dict(project[group])
         updated[group].pop('source', None)
     return updated

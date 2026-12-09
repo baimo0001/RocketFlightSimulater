@@ -78,8 +78,8 @@ class DispersionGuiTests(unittest.TestCase):
         self.assertTrue(predicate(), 'Tk did not reach the expected state')
 
     def test_toolbar_reuses_the_owned_window_and_app_destroys_it(self):
-        toolbar = self.root.winfo_children()[0].winfo_children()[0]
-        entries = [widget for widget in toolbar.winfo_children()
+        shell = self.root.winfo_children()[0]
+        entries = [widget for row in shell.winfo_children() for widget in row.winfo_children()
                    if isinstance(widget, ttk.Button) and widget.cget('text') == '落点散布']
         self.assertEqual(len(entries), 1)
         entries[0].invoke()
@@ -228,7 +228,9 @@ class DispersionGuiTests(unittest.TestCase):
             from rocket import ui_style
             self.assertEqual(canvas.figure.axes[0].title.get_color(), ui_style.TEXT)
             home = canvas.toolbar._buttons['Home']
-            self.assertEqual(str(home.cget('image')), str(home._ntimage_alt))
+            from rocket import ui_style as ui
+            expected=home._ntimage_alt if ui.IS_DARK else home._ntimage
+            self.assertEqual(str(home.cget('image')), str(expected))
             self.assertIn('绘图快照', window.snapshot_label.cget('text'))
             self.assertIn('215', window.snapshot_label.cget('text'))
             self.assertNotIn('999', window.snapshot_label.cget('text'))

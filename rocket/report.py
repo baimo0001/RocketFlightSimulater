@@ -7,7 +7,7 @@ from .project import save_project
 
 EVENT_LABELS = {'ignition':'点火', 'liftoff':'起飞', 'rail_exit':'离轨', 'burnout':'燃尽',
                 'apogee':'最高点', 'deployment':'开伞', 'landing':'落地', 'model_limit':'模型高度上限'}
-STATUS_LABELS = {'landed':'已落地', 'truncated':'仿真截断', 'no_liftoff':'未起飞',
+STATUS_LABELS = {'landed':'已落地', 'apogee':'已到达最高点', 'truncated':'仿真截断', 'no_liftoff':'未起飞',
                  'no_rail_exit':'未离轨', 'model_limit':'达到模型上限'}
 STRUCTURE_LABELS = {'missing':'缺少压力输入，未计算', 'pass':'给定载荷下通过简化校核',
                     'fail':'简化校核不通过', 'not_applicable':'不满足薄壁假设，未计算'}
@@ -18,8 +18,14 @@ def _figure_class():
     from matplotlib import rcParams
     from matplotlib.figure import Figure
 
-    rcParams['font.sans-serif'] = ['Microsoft YaHei', 'SimHei', 'PingFang SC', 'Heiti SC',
-                                 'Songti SC', 'Arial Unicode MS', 'Noto Sans CJK SC', 'DejaVu Sans']
+    rcParams['font.sans-serif'] = ['PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI',
+                                 'Microsoft YaHei', 'SimHei', 'Heiti SC', 'Noto Sans CJK SC',
+                                 'Arial Unicode MS', 'DejaVu Sans', 'Songti SC']
+    rcParams['font.family'] = ['sans-serif','DejaVu Sans']
+    rcParams['font.size'] = 11
+    rcParams['axes.labelsize'] = 11
+    rcParams['xtick.labelsize'] = rcParams['ytick.labelsize'] = 10
+    rcParams['legend.fontsize'] = 10
     rcParams['axes.unicode_minus'] = False
     return Figure
 
@@ -34,13 +40,63 @@ def make_figure(result, kind='flight'):
     flight = result['flight']
     samples = flight['samples']
     t = [x['time_s'] for x in samples]
-    if kind == 'flight_combined':
+    if kind == 'calibration':
+        calibration=result.get('calibration')
+        if not calibration:
+            ax=fig.subplots();ax.axis('off');ax.text(.5,.5,'导入高度计记录并完成实飞标定后显示对比',ha='center',va='center')
+            return fig
+        import numpy as np
+        measured=calibration['record']['samples']
+        mt=[s['time_s'] for s in measured]
+        mh=[s['altitude_m'] for s in measured]
+        predicted=np.interp(mt,t,[s['altitude_m'] for s in samples],left=np.nan,right=np.nan)
+        ax,residual=fig.subplots(2,1,sharex=True,gridspec_kw={'height_ratios':[3,1]})
+        raw=np.array([s.get('raw_altitude_m',s['altitude_m']) for s in measured])
+        ax.plot(mt,raw,color='#899aa8',alpha=.5,label='高度计原始记录',linewidth=.8)
+        ax.plot(mt,mh,color='#d08b26',label='高度计中值滤波',linewidth=1.4,linestyle='--')
+        ax.plot(t,[s['altitude_m'] for s in samples],color=color,label='仿真',linewidth=1.6)
+        ax.set(ylabel='相对发射点高度 / m');ax.legend(fontsize=10);ax.grid(alpha=.2)
+        # A rejected pressure spike must not flatten the useful comparison.
+        visible=np.r_[mh,predicted]
+        visible=visible[np.isfinite(visible)]
+        if len(visible):
+            lower,upper=float(visible.min()),float(visible.max())
+            margin=max(1.,.06*(upper-lower))
+            ax.set_ylim(lower-margin,upper+margin)
+            clipped=np.count_nonzero((raw<lower-margin)|(raw>upper+margin))
+            if clipped:
+                ax.text(.02,.97,f'{clipped} 个原始尖峰超出纵轴范围，CSV保留完整记录',
+                        va='top',transform=ax.transAxes,fontsize=10,color='#677684')
+        residual.plot(mt,predicted-np.array(mh),color=color,linewidth=1)
+        residual.axhline(0,color='#899aa8',linewidth=.8)
+        residual.axvline(result['motor']['burnout_time_s'],color='#d08b26',linestyle='--',label='燃尽')
+        residual.set(xlabel='相对点火时间 / s',ylabel='仿真-实测 / m');residual.grid(alpha=.2)
+        ax.set_xlim(min(0,min(mt)),max(mt))
+        fig.suptitle(f"k = {calibration['fitted_k']:.5g}，仅拟合阻力倍率；最高点吻合不等于独立验证",fontsize=11)
+    elif kind == 'aerodynamics':
+        from .aerodynamics import aerodynamic_curve
+        rows=aerodynamic_curve(result['project'])
+        powered=aerodynamic_curve(result['project'],powered=True)
+        mach=[row['mach'] for row in rows]
+        ax,stack=fig.subplots(2,1,sharex=True)
+        ax.plot(mach,[r['cd_model'] for r in rows],label='模型 Cd，滑行',color='#899aa8')
+        ax.plot(mach,[r['cd_effective'] for r in rows],label='有效 Cd = k × 模型',color=color)
+        ax.plot(mach,[r['cd_effective'] for r in powered],label='有效 Cd，发动机工作',linestyle='--',color='#d08b26')
+        ax.set(ylabel='Cd（箭体迎风面积）');ax.grid(alpha=.2);ax.legend(fontsize=10)
+        components=[('constant','常数 Cd'),('body_friction','箭身摩擦'),('fin_friction','尾翼摩擦'),
+                    ('nose_pressure','头锥低速压差'),('nose_wave','头锥跨声速/波阻'),
+                    ('fin_leading','尾翼前缘'),('fin_trailing','尾翼后缘'),('base','底阻'),('launch_lug','导轨凸起')]
+        active=[(key,label) for key,label in components if any(row[key] for row in rows)]
+        stack.stackplot(mach,*[[row[key] for row in rows] for key,_ in active],labels=[label for _,label in active],alpha=.8)
+        stack.set(xlabel='马赫数（发射点大气，零迎角）',ylabel='有效 Cd 分量');stack.legend(fontsize=10,ncol=3,loc='upper left');stack.grid(alpha=.15)
+        fig.suptitle('干涉项按 Niskanen 零迎角近似忽略；图线不代表姿态与跨声速稳定性验证',fontsize=10)
+    elif kind == 'flight_combined':
         ax=fig.subplots();right=ax.twinx()
         line1=ax.plot(t,[x['altitude_m'] for x in samples],color='#2479b5',label='高度 / m',linewidth=1.8)
         line2=right.plot(t,[x['velocity_m_s'] for x in samples],color='#74a222',label='竖直速度 / m/s',linewidth=1.5)
         ax.set(xlabel='时间 / s',ylabel='高度 / m');right.set_ylabel('竖直速度 / m/s')
         ax.grid(alpha=.25,linestyle='--');lines=line1+line2
-        ax.legend(lines,[x.get_label() for x in lines],loc='upper right',fontsize=9)
+        ax.legend(lines,[x.get_label() for x in lines],loc='upper right',fontsize=10)
         for event in flight['events']:
             if event['event'] in ['burnout','apogee','deployment','landing']:
                 ax.plot(event['time_s'],event['altitude_m'],'o',markersize=4,color='#b8802c')
@@ -87,6 +143,7 @@ def summary_text(result, include_overview=True):
     s = f['summary']
     fmt = lambda v: '—' if v is None else f'{v:.4g}'
     lines = [f"状态：{STATUS_LABELS[f['status']]}",
+             f"阻力模型：{'几何估算' if result['project']['body'].get('drag_model')=='geometry' else '常数 Cd'}；k={result['project']['body'].get('drag_scale',1.):.5g}",
              f"亚声速模型范围：{'范围内' if f['valid_subsonic'] else '超出范围'}",
              f"最高高度：{s['apogee_m']:.2f} m", f"最大速度：{s['max_speed_m_s']:.2f} m/s",
              f"最大马赫数：{s['max_mach']:.3f}", f"仿真时长：{s['flight_time_s']:.2f} s",
@@ -106,6 +163,15 @@ def summary_text(result, include_overview=True):
         lines.extend([f"环向 / 轴向应力：{st['hoop_stress_pa']/1e6:.3g} / {st['axial_stress_pa']/1e6:.3g} MPa",
                       f"连接件应力：{st['bolt_stress_pa']/1e6:.3g} MPa"])
     lines.extend(['', '模型提示：']+a['notes']+result['warnings'])
+    if 'calibration' in result:
+        calibration=result['calibration'];metrics=calibration['metrics']
+        lines.extend(['','实飞标定（拟合结果）：',f"k：{calibration['fitted_k']:.6g}",
+                      f"高度计最高点：{metrics['measured_apogee_m']:.3f} m",
+                      f"最高点残差：{metrics['apogee_difference_m']:.4g} m",
+                      f"最高点时间差：{metrics['apogee_time_difference_s']:.4g} s",
+                      f"上升段均方根误差：{fmt(metrics['ascent_rmse_m'])} m",
+                      f"记录：{calibration['record']['source_name']}，中值窗口 {calibration['record']['filter_window']}",
+                      calibration['notice']])
     if not include_overview:
         overview_labels = ('状态：', '最高高度：', '最大速度：', '仿真时长：', '落地速度：')
         lines = [line for line in lines if not line.startswith(overview_labels)]
@@ -130,7 +196,24 @@ def export_report(result, directory):
         for i, t in enumerate(m['time_s']):
             writer.writerow([t, m['thrust_n'][i], m['remaining_propellant_kg'][i],
                              m['pressure_pa'][i] if m['pressure_pa'] else ''])
-    for kind in ['flight', 'motor', 'stability']:
+    from .aerodynamics import aerodynamic_curve
+    aero_rows=aerodynamic_curve(result['project'])
+    with open(d/'aerodynamics.csv','w',encoding='utf-8-sig',newline='') as stream:
+        writer=csv.DictWriter(stream,fieldnames=list(aero_rows[0]));writer.writeheader();writer.writerows(aero_rows)
+    extra_html='<h2>阻力模型与分量</h2><img src="aerodynamics.png" alt="Cd随马赫数及分量堆叠图">'
+    if 'calibration' in result:
+        import numpy as np
+        measured=result['calibration']['record']['samples']
+        samples=result['flight']['samples']
+        time=[s['time_s'] for s in samples];height=[s['altitude_m'] for s in samples]
+        with open(d/'comparison.csv','w',encoding='utf-8-sig',newline='') as stream:
+            writer=csv.writer(stream);writer.writerow(['time_s','raw_altitude_m','filtered_altitude_m','simulation_altitude_m','simulation_minus_filtered_m'])
+            for row in measured:
+                value=float(np.interp(row['time_s'],time,height)) if time[0] <= row['time_s'] <= time[-1] else None
+                writer.writerow([row['time_s'],row.get('raw_altitude_m',row['altitude_m']),row['altitude_m'],
+                                 '' if value is None else value,'' if value is None else value-row['altitude_m']])
+        extra_html+='<h2>实飞与仿真</h2><img src="calibration.png" alt="高度计与仿真曲线及残差"><p>原始及滤波记录、对齐设置、k 和拟合条件保存在 result.json 与 project.json；comparison.csv 含逐点对比。</p>'
+    for kind in ['flight', 'motor', 'stability', 'aerodynamics']+(['calibration'] if 'calibration' in result else []):
         fig = make_figure(result, kind)
         FigureCanvasAgg(fig)
         fig.savefig(d/f'{kind}.png', dpi=150)
@@ -139,7 +222,7 @@ def export_report(result, directory):
     rows = ''.join(f"<tr><td>{esc(EVENT_LABELS[e['event']])}</td><td>{e['time_s']:.4f}</td>"
                    f"<td>{e['altitude_m']:.3f}</td><td>{e['velocity_m_s']:.3f}</td></tr>" for e in result['flight']['events'])
     text = f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>{esc(result['project']['name'])}</title>
-<style>body{{font:16px/1.65 "Microsoft YaHei",sans-serif;color:#193348;max-width:1100px;margin:40px auto;padding:0 24px}}
+<style>body{{font:17px/1.75 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#193348;max-width:1100px;margin:40px auto;padding:0 24px}}
 h1{{font-size:30px}}h2{{margin-top:32px}}pre{{white-space:pre-wrap;background:#f3f7f8;padding:20px;border-radius:8px}}
 table{{border-collapse:collapse;width:100%}}td,th{{text-align:left;border-bottom:1px solid #ccd8df;padding:8px}}
 img{{width:100%;height:auto}}small{{color:#526779}}@media print{{body{{margin:0}}h2{{break-after:avoid}}img{{break-inside:avoid}}}}</style>
@@ -150,6 +233,7 @@ img{{width:100%;height:auto}}small{{color:#526779}}@media print{{body{{margin:0}
 <h2>飞行曲线</h2><img src="flight.png" alt="高度速度加速度动压曲线">
 <h2>发动机</h2><img src="motor.png" alt="发动机曲线">
 <h2>静稳定</h2><img src="stability.png" alt="重心压心与静稳定裕度">
+{extra_html}
 <h2>本次输入快照</h2><p>同目录 project.json 可重新加载，flight.csv / motor.csv / events.csv 为原始输出。</p>
 <pre>{esc(json.dumps(result['project'], ensure_ascii=False, indent=2))}</pre></html>'''
     target = d/'report.html'

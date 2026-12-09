@@ -222,7 +222,7 @@ class DispersionWindow:
             tabs.add(frame, text=title)
             form = self._scrollable_form(frame)
             self._form_fields(form, fields)
-            self._note(form, note).grid(row=len(fields), column=0, columnspan=2, sticky='ew', pady=(8, 0))
+            self._note(form, note).grid(row=2*len(fields), column=0, columnspan=2, sticky='ew', pady=(8, 0))
         location = ttk.Frame(tabs, padding=10)
         tabs.add(location, text='坐标与风险区')
         coordinates = ttk.Frame(location)
@@ -234,13 +234,12 @@ class DispersionWindow:
         self.risk_text = self._text_panel(location, height=5)
 
     def _form_fields(self, parent, fields):
-        for row, (key, label, _) in enumerate(fields):
-            ttk.Label(parent, text=label).grid(row=row, column=0, sticky='w', padx=(0, 12), pady=3)
+        for key, label, _ in fields:
+            caption=ttk.Label(parent, text=label)
             entry = ttk.Entry(parent, textvariable=self.variables[key], width=16)
-            entry.grid(row=row, column=1, sticky='w', pady=3)
+            ui.form_row(parent,caption,entry)
             if parent.master in self.form_scrollers:
                 entry.bind('<FocusIn>', self._reveal_field)
-        parent.columnconfigure(1, weight=1)
 
     def _note(self, parent, text):
         label = ttk.Label(parent, text=text, style='Subtitle.TLabel', wraplength=380)

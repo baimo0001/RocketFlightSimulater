@@ -122,18 +122,21 @@ def sample_inputs(config):
 
 
 _worker_project = _worker_motor = _worker_stable = _worker_cancel = None
+_worker_models_factory = None
 
 
-def _initialize_worker(project, motor, stable, cancel):
-    global _worker_project, _worker_motor, _worker_stable, _worker_cancel
+def _initialize_worker(project, motor, stable, cancel, models_factory=None):
+    global _worker_project, _worker_motor, _worker_stable, _worker_cancel, _worker_models_factory
     _worker_project, _worker_motor, _worker_stable, _worker_cancel = project, motor, stable, cancel
+    _worker_models_factory = models_factory
 
 
 def _run_trial(index, environment):
     from .spatial import simulate_spatial
 
     try:
-        flight = simulate_spatial(_worker_project, _worker_motor, environment, _worker_cancel)
+        models = _worker_models_factory(_worker_project,environment) if _worker_models_factory else None
+        flight = simulate_spatial(_worker_project, _worker_motor, environment, _worker_cancel,models=models)
         return dict(index=index, inputs=environment, valid=bool(flight['status'] == 'landed'
                     and flight['valid_subsonic'] and _worker_stable), error=None,
                     **{key: flight[key] for key in ('status', 'east_m', 'north_m', 'apogee_m',
@@ -146,7 +149,7 @@ def _run_trial(index, environment):
                     flight_time_s=None, max_mach=None, error=str(error), warnings=[])
 
 
-def run_dispersion(project, config=None, cancel=None, progress=None):
+def run_dispersion(project, config=None, cancel=None, progress=None, models_factory=None):
     """Run on a coordinator thread or from CLI; the callback never runs in Tk.
 
     Completed rows and source settings are snapshots. Each worker receives a
@@ -187,7 +190,7 @@ def run_dispersion(project, config=None, cancel=None, progress=None):
         try:
             if motor is not None and not cancelled():
                 pool = ProcessPoolExecutor(max_workers=workers, mp_context=context,
-                                           initializer=_initialize_worker, initargs=(p, motor, stable, stop))
+                                           initializer=_initialize_worker, initargs=(p, motor, stable, stop, models_factory))
                 while next_index < c['trials'] or pending:
                     if cancelled():
                         break

@@ -239,6 +239,11 @@ class ChineseToolbar(NavigationToolbar2Tk):
             # apply our dark-background version after its widgets exist.
             self._set_image_for_button(button)
             button.configure(state='disabled')
+        self._label_font.configure(size=11)
+
+    def set_message(self, message):
+        message=str(message).replace('pan/zoom','平移视图').replace('zoom rect','框选缩放')
+        super().set_message(message)
 
     def enable_tools(self):
         for button in self._buttons.values():
@@ -268,14 +273,19 @@ class ChineseToolbar(NavigationToolbar2Tk):
 
     def save_figure(self, *args):
         formats = self.canvas.get_supported_filetypes_grouped()
-        selected = tk.StringVar(self, self.canvas.get_supported_filetypes()['png'])
+        labels={'png':'PNG 图像','pdf':'PDF 文档','svg':'SVG 矢量图','jpeg':'JPEG 图像',
+                'jpg':'JPEG 图像','tif':'TIFF 图像','tiff':'TIFF 图像','eps':'EPS 矢量图',
+                'ps':'PostScript 文档','raw':'原始位图','rgba':'原始位图（透明通道）',
+                'svgz':'压缩 SVG 矢量图','webp':'WebP 图像'}
+        choices={labels.get(exts[0],name):exts for name,exts in sorted(formats.items())}
+        selected = tk.StringVar(self, labels['png'])
         filename = filedialog.asksaveasfilename(
             parent=self, title='保存图表', initialfile='仿真曲线',
-            filetypes=[(name, tuple(f'*.{ext}' for ext in exts)) for name, exts in sorted(formats.items())],
+            filetypes=[(name,tuple(f'*.{ext}' for ext in exts)) for name,exts in choices.items()],
             typevariable=selected)
         if filename:
             path = Path(filename)
-            file_format = path.suffix.removeprefix('.') or formats.get(selected.get(), ['png'])[0]
+            file_format = path.suffix.removeprefix('.') or choices.get(selected.get(), ['png'])[0]
             if not path.suffix:
                 path = path.with_suffix('.' + file_format)
             self.canvas.save_plot(path, file_format)

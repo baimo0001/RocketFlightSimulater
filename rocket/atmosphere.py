@@ -1,8 +1,28 @@
 import math
+from dataclasses import dataclass
 from .project import ProjectError
 
 G0 = 9.80665
 R = 287.05287
+
+
+@dataclass(frozen=True)
+class AirState:
+    density: float
+    pressure: float
+    temperature: float
+    sound_speed: float
+
+
+@dataclass(frozen=True)
+class StandardAtmosphere:
+    temperature_k: float = 288.15
+    sea_level_pressure_pa: float = 101325.
+    density_factor: float = 1.
+
+    def at(self, altitude_m):
+        rho, pressure, temperature, sound = atmosphere(altitude_m, self.temperature_k, self.sea_level_pressure_pa)
+        return AirState(rho*self.density_factor, pressure, temperature, sound)
 
 
 def atmosphere(altitude_m, temperature_k=288.15, pressure_pa=101325.):

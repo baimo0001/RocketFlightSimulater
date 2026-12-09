@@ -10,6 +10,24 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--run', action='store_true', help='无界面竖直飞行计算')
     mode.add_argument('--monte-carlo', type=int, metavar='N', help='无界面落点散布仿真次数')
+    mode.add_argument('--calibrate',type=Path,metavar='CSV',help='导入高度计记录，标定全局阻力倍率 k')
+    mode.add_argument('--leave-one-out',type=Path,metavar='JSON',help='按清单执行多次实飞的留一验证')
+    parser.add_argument('--drag-model',choices=['constant','geometry'],help='选择阻力模型，保持项目原有 k')
+    parser.add_argument('--thrust-csv',type=Path,help='标准推力 CSV 或 HX711 实测记录')
+    parser.add_argument('--thrust-segment',help='HX711 采集段编号')
+    parser.add_argument('--thrust-zero',type=float,default=0.,help='HX711 去皮推力 / N')
+    parser.add_argument('--thrust-threshold',type=float,default=.1,help='HX711 区间识别阈值 / N')
+    parser.add_argument('--time-column',help='高度计时间列名')
+    parser.add_argument('--altitude-column',help='高度计高度列名')
+    parser.add_argument('--time-unit',choices=['auto','s','ms'],default='auto')
+    parser.add_argument('--altitude-unit',choices=['auto','m','ft','cm'],default='auto')
+    parser.add_argument('--launch-time',type=float,help='记录时钟上的点火时间 / s，留空自动识别')
+    parser.add_argument('--altitude-offset',type=float,help='发射点高度基准 / m，留空用地面中值')
+    parser.add_argument('--median-window',type=int,default=5,help='中值滤波奇数窗口，1表示不滤波')
+    parser.add_argument('--fit-method',choices=['apogee','curve'],default='apogee')
+    parser.add_argument('--k-min',type=float,default=.05)
+    parser.add_argument('--k-max',type=float,default=5.)
+    parser.add_argument('--validation-flight',type=Path,action='append',default=[],help='用拟合后的 k 预测另一条记录，允许重复')
     parser.add_argument('--seed', type=int, help='蒙特卡洛随机种子')
     parser.add_argument('--workers', type=int, help='并行进程数，0为自动')
     parser.add_argument('--mc-config', type=Path, help='落点散布设置 JSON 或先前的 result.json')
@@ -22,6 +40,61 @@ def main():
     from rocket.project import default_project, load_project, ProjectError
     try:
         p = load_project(args.project) if args.project else default_project()
+        if args.drag_model:
+            p['body']['drag_model']=args.drag_model
+        if args.thrust_csv:
+            from rocket.measurements import inspect_csv
+            from rocket.motor import read_curve
+            data=inspect_csv(args.thrust_csv)
+            p['motor']['mode']='curve';p['motor'].pop('measurement',None)
+            if {'elapsed_ms','force_N'}.issubset(data['columns']):
+                from rocket.thrust_import import read_hx711_curve
+                imported=read_hx711_curve(args.thrust_csv,segment=args.thrust_segment,zero_force_n=args.thrust_zero,threshold_n=args.thrust_threshold)
+                p['motor']['curve']=imported['curve'];p['motor']['measurement']=imported['measurement']
+            else:
+                p['motor']['curve']=read_curve(args.thrust_csv)
+        if args.leave_one_out:
+            from rocket.measurements import read_altimeter
+            from rocket.calibration import leave_one_out
+            manifest=json.loads(args.leave_one_out.read_text(encoding='utf-8-sig'))
+            if not isinstance(manifest,list):
+                raise ProjectError('留一清单需要飞行对象列表')
+            flights=[]
+            for item in manifest:
+                if not isinstance(item,dict) or not isinstance(item.get('csv'),str):
+                    raise ProjectError('每条留一记录需要 csv 路径和可选 project 路径')
+                base=args.leave_one_out.parent
+                project=load_project(base/item['project']) if item.get('project') else p
+                columns={key:item[key] for key in ('time_column','altitude_column','time_unit','altitude_unit') if key in item}
+                flight={'project':project,'record':read_altimeter(base/item['csv'],**columns)}
+                flight.update({key:item[key] for key in ('launch_time_s','altitude_offset_m') if key in item})
+                flights.append(flight)
+            rows=leave_one_out(flights,k_bounds=(args.k_min,args.k_max),filter_window=args.median_window)
+            output=json.dumps(rows,ensure_ascii=False,indent=2,allow_nan=False)
+            if args.export:
+                args.export.mkdir(parents=True,exist_ok=True)
+                (args.export/'leave_one_out.json').write_text(output,encoding='utf-8')
+            if sys.stdout:
+                print(output)
+            return 0
+        if args.calibrate:
+            from rocket.measurements import read_altimeter
+            from rocket.calibration import fit_drag_scale,validate_transfer
+            options=dict(time_column=args.time_column,altitude_column=args.altitude_column,
+                         time_unit=args.time_unit,altitude_unit=args.altitude_unit)
+            record=read_altimeter(args.calibrate,**options)
+            result=fit_drag_scale(p,record,k_bounds=(args.k_min,args.k_max),method=args.fit_method,
+                                 launch_time_s=args.launch_time,altitude_offset_m=args.altitude_offset,
+                                 filter_window=args.median_window)
+            result['validation_flights']=[validate_transfer(result['project'],read_altimeter(path,**options),
+                                          filter_window=args.median_window) for path in args.validation_flight]
+            if args.export:
+                from rocket.report import export_report
+                export_report(result,args.export)
+            if sys.stdout:
+                print(json.dumps({'k':result['calibration']['fitted_k'],**result['calibration']['metrics'],
+                                  'validation_flights':result['validation_flights']},ensure_ascii=False,indent=2,allow_nan=False))
+            return 0
         if args.monte_carlo is not None:
             import signal
             import threading
@@ -84,7 +157,7 @@ def main():
         root.mainloop()
         return 0
     except Exception as e:
-        if args.run or args.monte_carlo is not None:
+        if args.run or args.monte_carlo is not None or args.calibrate or args.leave_one_out:
             if sys.stderr:
                 print(f'计算失败：{e}', file=sys.stderr)
             return 1
