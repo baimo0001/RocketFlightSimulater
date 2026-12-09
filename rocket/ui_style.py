@@ -61,6 +61,10 @@ def form_row(parent, label, control):
     if not hasattr(parent, 'nebula_form_rows'):
         parent.nebula_form_rows = []
         parent.bind('<Configure>', lambda event: _arrange_form(parent), add='+')
+        # Child widgets keep their master alive. Drop the extra reverse edges
+        # on the UI thread instead of leaving a destroyed Tcl graph to cyclic GC.
+        parent.bind('<Destroy>',lambda event: parent.nebula_form_rows.clear()
+                    if event.widget is parent else None,add='+')
     parent.nebula_form_rows.append((label, control))
     _arrange_form(parent)
 

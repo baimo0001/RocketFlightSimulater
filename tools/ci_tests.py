@@ -1,4 +1,4 @@
-"""Run each GUI test with its own Cocoa Tk interpreter on macOS."""
+"""Run each GUI test in its own process; Tk interpreters have global state."""
 
 import subprocess
 import sys
@@ -15,9 +15,6 @@ def cases(suite):
 
 def main():
     found = unittest.defaultTestLoader.discover('tests')
-    if sys.platform != 'darwin':
-        return not unittest.TextTestRunner(verbosity=2).run(found).wasSuccessful()
-
     core = unittest.TestSuite()
     gui = []
     for test in cases(found):

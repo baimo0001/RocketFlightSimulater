@@ -169,11 +169,31 @@ class DispersionWindow:
         self.cancel_event = self.poll_job = self.export_future = None
         self.messages = queue.SimpleQueue()
         self.variables = {key: tk.StringVar(self.window) for key, _, _ in CONFIG_FIELDS}
+        self.loading_config=False
+        self.config_dirty=False
         self.form_scrollers = {}
         self.plots = {}
         self._layout()
         from .dispersion import project_config
         self._set_config(project_config(app.project))
+        for variable in [*self.variables.values(),self.auto_stop]:
+            variable.trace_add('write',self._config_changed)
+        for widget in (self.risk_text,self.parameters_text):
+            widget.edit_modified(False)
+            widget.bind('<<Modified>>',self._text_config_changed)
+
+    def _config_changed(self,*args):
+        if self.loading_config or self.closed:return
+        self.config_dirty=True;self.app.dirty=True
+        try:self.app.project['montecarlo']=deepcopy(self.get_config(persist=False))
+        except ProjectError:pass
+        self.app._update_title()
+
+    def _text_config_changed(self,event):
+        if self.closed:return
+        if event.widget.edit_modified():
+            event.widget.edit_modified(False)
+            self._config_changed()
 
     def lift(self):
         self.window.deiconify()
@@ -257,7 +277,8 @@ class DispersionWindow:
 
     def _load_parameter_preset(self,name):
         from .dispersion import parameter_preset
-        self._write_parameter_table(parameter_preset(self.app.get_project(),name))
+        self._write_parameter_table(parameter_preset(self.app.get_project(include_montecarlo=False),name))
+        self._config_changed()
 
     def _write_parameter_table(self,parameters):
         stream=io.StringIO();writer=csv.writer(stream,lineterminator='\n')
@@ -379,10 +400,10 @@ class DispersionWindow:
                     mean=float(mean),sigma=float(sigma),lower=float(lower) if lower else None,upper=float(upper) if upper else None))
         except (ValueError,csv.Error) as error:raise ProjectError('完整参数表需要六列，均值、标准差和边界使用数值') from error
         result=validate_config(config)
-        if persist:self.app.project['montecarlo']=deepcopy(result);self.app.dirty=True
         return result
 
     def _set_config(self, config):
+        self.loading_config=True
         for key, variable in self.variables.items():
             value = config[key]
             variable.set('' if value is None else str(value))
@@ -393,6 +414,8 @@ class DispersionWindow:
         self.risk_text.delete('1.0', 'end')
         self.risk_text.insert('1.0', text.getvalue())
         self._write_parameter_table(config['parameters']);self.auto_stop.set(config['auto_stop'])
+        self.risk_text.edit_modified(False);self.parameters_text.edit_modified(False)
+        self.loading_config=False;self.config_dirty=False
 
     def load_config(self):
         from .dispersion import validate_config
@@ -406,6 +429,7 @@ class DispersionWindow:
             if not isinstance(data, dict):
                 raise ProjectError('散布配置必须为 JSON 对象')
             self._set_config(validate_config(data))
+            self._config_changed()
         except (ValueError, OSError) as error:
             messagebox.showerror('配置载入失败', str(error), parent=self.window)
 
@@ -562,5 +586,6 @@ class DispersionWindow:
         self.status = self.window = self.app = None
         self.run_button = self.cancel_button = self.export_button = self.progress = None
         self.summary_text = self.risk_text = self.snapshot_label = self.settings_page = self.results_page = None
+        self.parameters_text=self.auto_stop=None
         self.tabs = self.result_tabs = None
         self.export_future = self.result = None

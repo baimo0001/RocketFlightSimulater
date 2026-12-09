@@ -756,6 +756,9 @@ class App:
         self.loading = True
         self.clear_results()
         self.project = copy.deepcopy(p)
+        if getattr(self,'dispersion_window',None) is not None and not self.dispersion_window.closed:
+            from .dispersion import project_config
+            self.dispersion_window._set_config(project_config(p))
         for path, variable in self.variables.items():
             factor, choices, boolean, optional, label, widget = self.fields[path]
             value = get_value(p, path)
@@ -819,7 +822,7 @@ class App:
         for value in self.result_metrics.values():
             value.set('—')
 
-    def get_project(self):
+    def get_project(self,include_montecarlo=True):
         p = copy.deepcopy(self.project)
         defaults = default_project()
         for path, variable in self.variables.items():
@@ -859,7 +862,7 @@ class App:
             except ValueError as e:
                 raise ProjectError('质量分项：每行需要名称、质量(g)、位置(mm)，可追加长度(mm)、半径(mm)') from e
         p['body']['parts'] = parts
-        if self.dispersion_window is not None and not self.dispersion_window.closed:
+        if include_montecarlo and self.dispersion_window is not None and not self.dispersion_window.closed:
             p['montecarlo']=self.dispersion_window.get_config(persist=False)
         try:p['wind']['table']=[[float(v.strip()) for v in line.split(',')] for line in self.wind_table_text.get('1.0','end').splitlines() if line.strip()]
         except ValueError as error:raise ProjectError('高空风表需要每行高度、东风速、北风速') from error

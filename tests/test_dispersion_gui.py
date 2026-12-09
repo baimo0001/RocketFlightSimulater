@@ -44,6 +44,15 @@ def _result(project, config, *, cancelled=False):
 
 
 class DispersionGuiTests(unittest.TestCase):
+    def test_reading_default_configuration_is_pure_and_edits_mark_project(self):
+        window=self.app.open_dispersion();self.root.update()
+        self.assertFalse(self.app.dirty)
+        window.get_config();self.app.get_project()
+        self.assertFalse(self.app.dirty)
+        window.variables['seed'].set('987')
+        self.assertTrue(self.app.dirty)
+        self.assertEqual(self.app.project['montecarlo']['seed'],987)
+
     def test_full_chinese_parameter_table_is_saved_with_project(self):
         window=self.app.open_dispersion();window._load_parameter_preset('zero')
         config=window.get_config();p=self.app.get_project()
