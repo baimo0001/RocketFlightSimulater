@@ -323,6 +323,8 @@ class GuiTests(unittest.TestCase):
             output = Path(directory)
             self.assertFalse((output / 'error.txt').exists())
             self.assertIn('高度 / m', (output / 'curve.svg').read_text(encoding='utf-8'))
+            self.assertTrue((output/'report'/'aerodynamics.png').is_file())
+            self.assertIn('cd_effective',(output/'report'/'aerodynamics.csv').read_text(encoding='utf-8-sig'))
 
     def test_hidden_results_build_no_curves_until_visible(self):
         self.root.deiconify()

@@ -1,6 +1,7 @@
 """Start the extracted desktop bundle and verify the sample reports."""
 
 import argparse
+import csv
 import json
 from pathlib import Path
 import subprocess
@@ -32,6 +33,8 @@ def smoke(archive):
             output = Path(scratch) / name
             arguments = ('--project', str(examples / f'{name}.json'),
                          '--smoke-test', str(output), '--smoke-no-screenshots')
+            if index == 0:
+                arguments += ('--drag-model','geometry')
             command = [str(executable), *arguments]
             if sys.platform == 'darwin' and index == 0:
                 command = ['open', '-W', '-n', str(app), '--args', *arguments]
@@ -40,13 +43,30 @@ def smoke(archive):
             if error.is_file():
                 raise AssertionError(error.read_text(encoding='utf-8'))
             status = json.loads((output / 'smoke.json').read_text(encoding='utf-8'))
-            assert status['ok'] and status['plots'] == ['flight', 'motor', 'stability'], status
+            assert status['ok'] and status['plots'] == ['flight', 'motor', 'stability', 'aerodynamics'], status
             assert status['status'] == 'landed' and status['summary']['apogee_m'] > 0, status
             assert (output / 'report' / 'report.html').stat().st_size > 0
-            assert len(list((output / 'report').glob('*.png'))) == 3
+            expected={'flight.png','motor.png','stability.png','aerodynamics.png'}
+            assert expected <= {path.name for path in (output/'report').glob('*.png')}
+            with (output/'report'/'aerodynamics.csv').open(encoding='utf-8-sig',newline='') as stream:
+                aero=list(csv.DictReader(stream))
+            assert len(aero)>10 and {'mach','reynolds','cd_model','cd_effective'} <= set(aero[0])
             saved_curve = (output / 'curve.svg').read_text(encoding='utf-8')
             assert '<svg' in saved_curve[:1024] and '高度 / m' in saved_curve
-            print(f'{archive.name} / {name}: GUI, three charts and report passed', flush=True)
+            print(f'{archive.name} / {name}: GUI, four charts and aerodynamic report passed', flush=True)
+
+        # A synthetic trace from the packaged geometry run exercises the new
+        # CSV/filter/root-finding imports, project persistence and report path.
+        calibration=Path(scratch)/'标定报告'
+        subprocess.run([str(executable),'--project',str(examples/'教学演示.json'),
+                        '--drag-model','geometry','--calibrate',str(Path(scratch)/'教学演示'/'report'/'flight.csv'),
+                        '--launch-time','0','--altitude-offset','0','--median-window','1',
+                        '--export',str(calibration)],cwd=scratch,check=True,timeout=120)
+        calibrated=json.loads((calibration/'result.json').read_text(encoding='utf-8'))
+        assert abs(calibrated['calibration']['fitted_k']-1.)<.01
+        assert (calibration/'comparison.csv').is_file() and (calibration/'calibration.png').is_file()
+        assert calibrated['project']['flight_calibration']['raw_record']['source_sha256']
+        print(f'{archive.name}: packaged geometry-to-altimeter calibration and overlay passed',flush=True)
 
         # The windowed frozen executable must route spawn child arguments via
         # freeze_support, without recursively starting a GUI or parsing them.

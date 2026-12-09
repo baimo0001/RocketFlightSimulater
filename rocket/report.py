@@ -21,6 +21,7 @@ def _figure_class():
     rcParams['font.sans-serif'] = ['PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI',
                                  'Microsoft YaHei', 'SimHei', 'Heiti SC', 'Noto Sans CJK SC',
                                  'Arial Unicode MS', 'DejaVu Sans', 'Songti SC']
+    rcParams['font.family'] = ['sans-serif','DejaVu Sans']
     rcParams['font.size'] = 11
     rcParams['axes.labelsize'] = 11
     rcParams['xtick.labelsize'] = rcParams['ytick.labelsize'] = 10

@@ -1320,7 +1320,7 @@ class App:
         ImageGrab.grab(bbox=box, include_layered_windows=True).save(path)
 
     def _finish_smoke(self):
-        kinds = ('flight', 'motor', 'stability')
+        kinds = ('flight', 'motor', 'stability', 'aerodynamics')
         self.smoke_plots = []
         deadline = monotonic() + 25
 
