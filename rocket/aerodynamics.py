@@ -7,11 +7,13 @@ All coefficients use the body's frontal area. No flight-data tuning is used.
 """
 import math
 from typing import NamedTuple
+from .atmosphere import dynamic_viscosity
 
 
 AERO_DEFAULTS = {
     'drag_model': 'constant',  # Missing fields in a schema-1 file retain its old physics.
     'drag_scale': 1.,
+    'drag_scale_std': None,
     'surface_roughness_m': 60e-6,
     'fin_thickness_m': .001,
     'fin_profile': 'square',
@@ -41,9 +43,27 @@ class DragEstimate(NamedTuple):
     launch_lug: float = 0.
 
 
-def dynamic_viscosity(temperature_k):
-    """Sutherland's dry-air viscosity, Pa s (273.15 K reference, S=110.4 K)."""
-    return 1.716e-5 * (temperature_k / 273.15)**1.5 * (273.15 + 110.4) / (temperature_k + 110.4)
+class AeroCoefficients(NamedTuple):
+    axial: float
+    normal_gradient: float
+    cp_m: float
+    drag: DragEstimate | None = None
+
+
+def stability_components(body):
+    """Same small-angle Barrowman cone/fin result used by the design analysis."""
+    d = body['diameter_m']
+    cr, ct, span, sweep = (body[k] for k in ('fin_root_m','fin_tip_m','fin_span_m','fin_sweep_m'))
+    midchord = math.hypot(span, sweep+(ct-cr)/2)
+    fins = (1+(d/2)/(span+d/2))*(4*body['fin_count']*(span/d)**2)/(1+math.sqrt(1+(2*midchord/(cr+ct))**2))
+    x_fins = body['fin_position_m']+sweep/3*(cr+2*ct)/(cr+ct)+(cr+ct-cr*ct/(cr+ct))/6
+    return ((2.,2*body['nose_length_m']/3),(fins,x_fins))
+
+
+def stability_coefficients(body):
+    components=stability_components(body)
+    total=sum(cna for cna,x in components)
+    return total,sum(cna*x for cna,x in components)/total
 
 
 def _hermite(x, x0, x1, y0, y1, d0, d1):
@@ -101,6 +121,15 @@ class ConstantDrag:
         self.constant = project['body']['drag_coefficient']
         self.length = project['body']['length_m']
         self.area = math.pi*project['body']['diameter_m']**2/4
+        self.normal_gradient, self.cp_m = stability_coefficients(project['body'])
+        self.components=stability_components(project['body'])
+
+    def normal_components(self,mach,reynolds,alpha):
+        return self.components
+
+    def coeffs(self, mach, reynolds, alpha, powered=False):
+        drag = self.coefficients(mach, reynolds, powered)
+        return AeroCoefficients(drag.total, self.normal_gradient, self.cp_m, drag)
 
     def coefficients(self, mach, reynolds, powered=False):
         return DragEstimate(self.constant, 0., 0., 0., 0., reynolds)
@@ -110,9 +139,10 @@ class ConstantDrag:
         return self.coefficients(abs(speed)/math.sqrt(1.4*287.05287*temperature), re, powered)
 
 
-class GeometryDrag:
+class GeometryDrag(ConstantDrag):
     """Precompute geometry once; reuse the same model in 1D and 3D solvers."""
     def __init__(self, project):
+        super().__init__(project)
         body = {**AERO_DEFAULTS, **project['body']}
         self.mode = 'geometry'
         self.constant = body['drag_coefficient']

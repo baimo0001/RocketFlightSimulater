@@ -1,0 +1,184 @@
+{
+  "vacuum_invariants": {
+    "max_position_error_m": 5.329070518200751e-12,
+    "max_momentum_error_kg_m_s": 0.0,
+    "max_angular_momentum_error_kg_m2_s": 1.582067810090848e-17,
+    "max_energy_drift_j": 0.0,
+    "max_rodrigues_axis_error": 1.3877787807814457e-15
+  },
+  "constant_torque": {
+    "angular_acceleration_rad_s2": -0.5,
+    "max_pitch_angle_error_rad": 1.3877787807814457e-16
+  },
+  "parachute_transient": {
+    "terminal_speed_m_s": 6.738038097800235,
+    "max_height_error_m": 1.1937117960769683e-12,
+    "max_velocity_error_m_s": 5.329070518200751e-15,
+    "max_wind_drift_error_m": 7.105427357601002e-15
+  },
+  "independent_planar_rk4": {
+    "reference": "Independent signed-angle planar equations and fixed-step RK4",
+    "channels": [
+      "east_m",
+      "altitude_m",
+      "velocity_east_m_s",
+      "velocity_up_m_s",
+      "pitch_rad",
+      "pitch_rate_rad_s"
+    ],
+    "scale_floors": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.01,
+      0.01
+    ],
+    "convergence": [
+      {
+        "step_s": 0.01,
+        "max_normalized_error": 0.0006674217239571757,
+        "absolute_errors": [
+          5.893082553887208e-06,
+          1.795960741901581e-05,
+          0.00019906974225047946,
+          2.0872493266210768e-05,
+          4.1791744824496574e-05,
+          0.0014008009247024888
+        ],
+        "regular_grid_error": 0.0006674217239571757
+      },
+      {
+        "step_s": 0.005,
+        "max_normalized_error": 4.160085998406138e-05,
+        "absolute_errors": [
+          3.654920828211061e-07,
+          3.2995910714817e-07,
+          1.2358273213441962e-05,
+          8.387565486600579e-07,
+          2.581716179169552e-06,
+          8.731289534386066e-05
+        ],
+        "observed_order": 4.003913388104462,
+        "regular_grid_error": 4.160085998406138e-05,
+        "regular_grid_observed_order": 4.003913388104462
+      },
+      {
+        "step_s": 0.0025,
+        "max_normalized_error": 2.5745984264593984e-06,
+        "absolute_errors": [
+          2.27719947898386e-08,
+          6.676788188997307e-08,
+          7.703469531161744e-07,
+          5.603492070349603e-08,
+          1.5908080477911035e-07,
+          5.403629709771485e-06
+        ],
+        "observed_order": 4.014194022162874,
+        "regular_grid_error": 2.5745984264593984e-06,
+        "regular_grid_observed_order": 4.014194022162874
+      },
+      {
+        "step_s": 0.00125,
+        "max_normalized_error": 1.6010466424466294e-07,
+        "absolute_errors": [
+          1.41811751230847e-09,
+          5.6189151109720115e-09,
+          4.798186292731543e-08,
+          4.374221873604256e-09,
+          9.913872653366518e-09,
+          3.3603155796813056e-07
+        ],
+        "observed_order": 4.007260182323344,
+        "regular_grid_error": 1.6010466424466294e-07,
+        "regular_grid_observed_order": 4.007260182323344
+      }
+    ],
+    "max_air_relative_mechanical_energy_increase_j": -1.7118553241712107,
+    "wind": "3 m/s east",
+    "dissipation_checked": true
+  },
+  "independent_time_height_wind_rk4": {
+    "reference": "Independent signed-angle planar equations and fixed-step RK4",
+    "channels": [
+      "east_m",
+      "altitude_m",
+      "velocity_east_m_s",
+      "velocity_up_m_s",
+      "pitch_rad",
+      "pitch_rate_rad_s"
+    ],
+    "scale_floors": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.01,
+      0.01
+    ],
+    "convergence": [
+      {
+        "step_s": 0.01,
+        "max_normalized_error": 0.0006621307078094882,
+        "absolute_errors": [
+          5.896640963121147e-06,
+          1.788775279010224e-05,
+          0.00019914151389310852,
+          2.176277570242746e-05,
+          4.175920008767098e-05,
+          0.0013992565598413553
+        ],
+        "regular_grid_error": 0.0006621307078094882
+      },
+      {
+        "step_s": 0.005,
+        "max_normalized_error": 4.131309156625378e-05,
+        "absolute_errors": [
+          3.652754147487336e-07,
+          3.3315851055704115e-07,
+          1.2347614001040341e-05,
+          8.914602318554898e-07,
+          2.582231094949705e-06,
+          8.730544241430938e-05
+        ],
+        "observed_order": 4.002445110162332,
+        "regular_grid_error": 4.131309156625378e-05,
+        "regular_grid_observed_order": 4.002445110162332
+      },
+      {
+        "step_s": 0.0025,
+        "max_normalized_error": 2.5580809861766944e-06,
+        "absolute_errors": [
+          2.2775348773595994e-08,
+          6.692641818517586e-08,
+          7.701115656288948e-07,
+          6.057568668893509e-08,
+          1.5919081551574177e-07,
+          5.405898802601783e-06
+        ],
+        "observed_order": 4.013465180585659,
+        "regular_grid_error": 2.5580809861766944e-06,
+        "regular_grid_observed_order": 4.013465180585659
+      },
+      {
+        "step_s": 0.00125,
+        "max_normalized_error": 1.5903376072448332e-07,
+        "absolute_errors": [
+          1.4188582531104998e-09,
+          5.627725840895437e-09,
+          4.79806216979739e-08,
+          4.6585384438913024e-09,
+          9.900794052664086e-09,
+          3.360802184604328e-07
+        ],
+        "observed_order": 4.007656971311023,
+        "regular_grid_error": 1.5903376072448332e-07,
+        "regular_grid_observed_order": 4.007656971311023
+      }
+    ],
+    "max_air_relative_mechanical_energy_increase_j": null,
+    "wind": "3 + .01*(z-100) + .3*sin(2*t) m/s east",
+    "dissipation_checked": false
+  },
+  "scope": "Equation implementation and numerical verification; empirical aerodynamics and real flight accuracy require separate measured data."
+}

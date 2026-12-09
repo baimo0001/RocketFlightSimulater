@@ -16,6 +16,10 @@ _PARAMETERS = {
     "density_factor": "空气密度系数",
     "tilt_east_deg": "东向导轨倾角",
     "tilt_north_deg": "北向导轨倾角",
+    'wind_shear_exponent':'风切指数','gust_sigma_m_s':'阵风标准差',
+    'temperature_offset_k':'温度偏差','cg_shift_m':'重心偏差','cd_factor':'轴向阻力倍率',
+    'deployment_delay_offset_s':'开伞延时偏差','parachute_factor':'降落伞 CdA 倍率',
+    'thrust_tilt_east_deg':'东向推力偏角','thrust_tilt_north_deg':'北向推力偏角',
 }
 
 
@@ -97,6 +101,7 @@ def _sensitivity(rows, points, distances):
     outputs = [_normalized_ranks(values) for values in (points[:, 0], points[:, 1], distances)]
     associations = []
     for parameter, label in _PARAMETERS.items():
+        if not all(parameter in row['inputs'] for row in rows):continue
         ranks = _normalized_ranks([row["inputs"][parameter] for row in rows])
         correlations = [
             None if ranks is None or outcome is None else float(np.clip(ranks @ outcome, -1, 1))
@@ -109,6 +114,13 @@ def _sensitivity(rows, points, distances):
             "score": max((abs(value) for value in correlations if value is not None), default=0.0),
         })
     return sorted(associations, key=lambda item: item["score"], reverse=True)
+
+
+def ellipse_area(rows):
+    landed=valid_landings(rows)
+    if len(landed)<3:return None,len(landed)
+    ellipse=_ellipse(np.array([(r['east_m'],r['north_m']) for r in landed]))
+    return float(np.pi*ellipse['semi_major_m']*ellipse['semi_minor_m']),len(landed)
 
 
 def summarize_trials(rows, config):

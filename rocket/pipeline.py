@@ -15,7 +15,7 @@ def run_project(project, cancel=None, models=None):
     flight = simulate(p, motor, cancel,models=models)
     warnings = motor.warnings+flight['warnings']
     if min(analysis['stability_initial_cal'], analysis['stability_burnout_cal']) <= 0:
-        warnings.append('点火或燃尽静稳定裕度非正；一维模型不模拟因此产生的姿态偏离。')
+        warnings.append('点火或燃尽静稳定裕度非正；A 档准静态近似失效，B 档可用于检查姿态偏离。')
     result = {'project': p, 'version': __version__, 'created_at': datetime.now().astimezone().isoformat(),
             'analysis': analysis, 'flight': flight, 'warnings': warnings,
             'motor': {'time_s': motor.time.tolist(), 'thrust_n': motor.thrust.tolist(),

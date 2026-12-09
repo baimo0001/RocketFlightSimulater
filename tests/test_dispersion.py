@@ -19,7 +19,7 @@ class DispersionTests(unittest.TestCase):
     def test_defaults_are_independent_and_configuration_is_validated(self):
         d = self.api()
         config = d.default_config()
-        self.assertEqual(config['trials'], 500)
+        self.assertEqual(config['trials'], 2000)
         self.assertEqual(config['thrust_error_pct'], 3)
         config['risk_zones'].append({'name': 'water', 'east_m': 30, 'north_m': 0, 'radius_m': 10})
         self.assertEqual(d.default_config()['risk_zones'], [])

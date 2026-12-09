@@ -1,4 +1,4 @@
-"""Ordinary vertical-flight adapter for the common translation kernel."""
+"""Single-flight adapter; wind, rail and attitude settings use the shared kernel."""
 from .kernel import integrate_flight
 from .motor import G0
 

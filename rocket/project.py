@@ -4,6 +4,16 @@ import math
 from pathlib import Path
 from .aerodynamics import AERO_DEFAULTS
 
+WIND_DEFAULTS = dict(mode='power', speed_m_s=0., direction_deg=0., reference_height_m=10.,
+                     shear_exponent=.14, table=[], gust_enabled=False, gust_fraction=.15,
+                     gust_tau_s=2., gust_step_s=.1, seed=12345)
+ATTITUDE_DEFAULTS = dict(mode='A', freeze_speed_m_s=.5, max_step_s=.01,
+    pitch_damping_factor=1., jet_damping_factor=1.,
+    thrust_tilt_east_deg=0., thrust_tilt_north_deg=0.,
+    thrust_offset_east_m=0., thrust_offset_north_m=0.)
+MAIN_DEFAULTS = dict(enabled=False, mode='altitude', delay_s=0., deploy_altitude_m=80.,
+                     area_m2=.12, drag_coefficient=1.2, inflation_time_s=.5, opening_coefficient=1.5)
+
 
 class ProjectError(ValueError):
     """可向用户直接显示的参数或文件错误。"""
@@ -11,12 +21,13 @@ class ProjectError(ValueError):
 
 def default_project():
     return {
-        'schema_version': 1, 'name': '演示demo单级模型火箭',
+        'schema_version': 2, 'name': '演示demo单级模型火箭',
         'notes': '只供演示用。',
         'motor': {
             'mode': 'curve',
             'dry_mass_kg': .04, 'position_m': .75, 'propellant_position_m': .75,
             'propellant_mass_kg': .025,
+            'length_m': .1, 'diameter_m': .024, 'nozzle_position_m':None, 'ejection_delay_s': None, 'ejection_delays_s': [],
             'curve': [[0, 0], [.05, 22], [.15, 18], [1.3, 16], [1.5, 0]],
             'grain': {'outer_diameter_m': .03, 'inner_diameter_m': .012,
                       'length_m': .05, 'count': 1, 'density_kg_m3': 1500.,
@@ -32,27 +43,33 @@ def default_project():
                  'drag_coefficient': .5, 'fin_count': 3, 'fin_root_m': .15,
                  'fin_tip_m': .07, 'fin_span_m': .07, 'fin_sweep_m': .06,
                  'fin_position_m': .65,
-                 'parts': [{'name': '头锥', 'mass_kg': .025, 'position_m': .11},
-                           {'name': '箭身', 'mass_kg': .08, 'position_m': .50},
-                           {'name': '尾翼', 'mass_kg': .015, 'position_m': .74},
-                           {'name': '载荷与回收', 'mass_kg': .06, 'position_m': .27}]},
+                 'parts': [{'name': '头锥', 'mass_kg': .025, 'position_m': .11, 'length_m':.18, 'radius_m':.025},
+                           {'name': '箭身', 'mass_kg': .08, 'position_m': .50, 'length_m':.67, 'radius_m':.025},
+                           {'name': '尾翼', 'mass_kg': .015, 'position_m': .74, 'length_m':.15, 'radius_m':.025},
+                           {'name': '载荷与回收', 'mass_kg': .06, 'position_m': .27, 'length_m':.10, 'radius_m':.025}]},
         'structure': {'pressure_pa': None,
                       'diameter_m': .032, 'thickness_m': .001, 'length_m': .06,
                       'density_kg_m3': 2700., 'allowable_stress_pa': 50e6,
                       'safety_factor': 2., 'bolt_count': 4,
                       'bolt_effective_area_m2': 8e-6, 'bolt_allowable_pa': 60e6},
         'launch': {'altitude_m': 0., 'rail_length_m': 1., 'temperature_k': 288.15,
-                   'sea_level_pressure_pa': 101325.},
+                   'sea_level_pressure_pa': 101325., 'ground_pressure_pa':None,
+                   'temperature_offset_k':0., 'variable_gravity':True,
+                   'rail_tilt_deg':0., 'rail_azimuth_deg':0.},
+        'wind':copy.deepcopy(WIND_DEFAULTS), 'attitude':dict(ATTITUDE_DEFAULTS),
+        'montecarlo':{},
         'recovery': {'mode': 'apogee', 'delay_s': .5, 'deploy_altitude_m': 80.,
-                     'area_m2': .12, 'drag_coefficient': 1.2},
+                     'area_m2': .12, 'drag_coefficient': 1.2, 'inflation_time_s':.5,
+                     'opening_coefficient':1.5, 'main_replace_drogue':True,
+                     'main':dict(MAIN_DEFAULTS)},
         'solver': {'output_step_s': .05, 'max_step_s': .04, 'rtol': 1e-7,
-                   'max_time_s': 180.}
+                   'atol':1e-9, 'method':'LSODA', 'max_time_s': 180.}
     }
 
 
 def validate_project(p):
-    if not isinstance(p, dict) or p.get('schema_version') != 1:
-        raise ProjectError('项目版本不支持（需要 schema_version=1）')
+    if not isinstance(p, dict) or isinstance(p.get('schema_version'),bool) or p.get('schema_version') not in (1,2):
+        raise ProjectError('项目版本不支持（需要 schema_version=1 或 2）')
     p = without_source_fields(p)
 
     def walk(value, template, path=''):
@@ -113,6 +130,9 @@ def validate_project(p):
         raise ProjectError('导轨凸起：数量须为0～8的整数，导管内径须小于外径')
     if b['drag_scale'] > 100:
         raise ProjectError('body.drag_scale：全局阻力倍率 k 须在 (0,100]')
+    kstd=b['drag_scale_std']
+    if kstd is not None and (isinstance(kstd,bool) or not isinstance(kstd,(int,float)) or not math.isfinite(kstd) or kstd<0):
+        raise ProjectError('k 标准差须为有限非负数或留空')
     if b['drag_model'] not in ('constant', 'geometry'):
         raise ProjectError('body.drag_model：请选择 constant 或 geometry')
     if b['fin_profile'] not in ('square', 'rounded', 'airfoil'):
@@ -129,7 +149,9 @@ def validate_project(p):
     for i, part in enumerate(b['parts']):
         if not isinstance(part, dict) or not isinstance(part.get('name'), str):
             raise ProjectError(f'body.parts[{i}]：部件格式错误')
-        for k in ['mass_kg', 'position_m']:
+        for k in ['mass_kg', 'position_m', 'length_m', 'radius_m']:
+            if k not in part and k in ('length_m','radius_m'):
+                continue
             v = part.get(k)
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0:
                 raise ProjectError(f'body.parts[{i}].{k}：需要有限非负数')
@@ -144,19 +166,79 @@ def validate_project(p):
         raise ProjectError('structure：连接件数量须为整数，安全系数须≥1')
     if s['pressure_pa'] is not None and (isinstance(s['pressure_pa'], bool) or not isinstance(s['pressure_pa'], (int, float)) or not math.isfinite(s['pressure_pa']) or s['pressure_pa'] <= 0):
         raise ProjectError('structure.pressure_pa：须为正压力或空值')
-    if r['mode'] not in ['none', 'apogee', 'altitude']:
+    if r['mode'] not in ['none', 'apogee', 'altitude', 'motor_delay']:
         raise ProjectError('recovery.mode：不支持的开伞模式')
     positive('recovery', 'area_m2', 'drag_coefficient')
     positive('recovery', 'delay_s', 'deploy_altitude_m', zero=True)
+    positive('recovery', 'inflation_time_s', zero=True)
+    positive('recovery', 'opening_coefficient')
+    main = r['main']
+    if main['enabled'] and r['mode']=='none':
+        raise ProjectError('双伞回收需要先启用首伞；单伞使用首伞设置')
+    if main['mode'] not in ('apogee','altitude','motor_delay'):
+        raise ProjectError('主伞触发方式无效')
+    for key in ('area_m2','drag_coefficient','opening_coefficient'):
+        if main[key] <= 0: raise ProjectError('主伞 '+key+' 必须为正数')
+    for key in ('delay_s','deploy_altitude_m','inflation_time_s'):
+        if main[key] < 0: raise ProjectError('主伞 '+key+' 不能为负数')
+    delay = m['ejection_delay_s']
+    if delay is not None and (isinstance(delay,bool) or not isinstance(delay,(int,float)) or not math.isfinite(delay) or delay < 0):
+        raise ProjectError('发动机延时须为有限非负秒数或留空')
+    if (r['mode']=='motor_delay' or main['enabled'] and main['mode']=='motor_delay') and delay is None:
+        raise ProjectError('发动机延时触发需要先选择 .eng 延时或手动填写延时秒数')
+    positive('motor','length_m','diameter_m')
+    nozzle=m['nozzle_position_m']
+    if nozzle is not None and (isinstance(nozzle,bool) or not isinstance(nozzle,(int,float)) or not math.isfinite(nozzle) or not 0<=nozzle<=b['length_m']+m['length_m']):
+        raise ProjectError('喷口位置须为头尖起的有效非负坐标，留空假定在箭尾')
     if not -500 <= l['altitude_m'] <= 19000 or not 250 <= l['temperature_k'] <= 320:
         raise ProjectError('launch：海拔范围 -500~19000 m，海平面温度范围 250~320 K')
     positive('launch', 'rail_length_m', 'sea_level_pressure_pa')
+    if not -60 <= l['temperature_offset_k'] <= 60 or not 200 <= l['temperature_k']+l['temperature_offset_k'] <= 360:
+        raise ProjectError('温度偏差超出模型范围')
+    if l['ground_pressure_pa'] is not None and (isinstance(l['ground_pressure_pa'],bool) or not isinstance(l['ground_pressure_pa'],(int,float)) or not math.isfinite(l['ground_pressure_pa']) or not 1000 <= l['ground_pressure_pa'] <= 120000):
+        raise ProjectError('地面气压范围 1～120 kPa，留空沿用海平面基准压力')
+    if not 0 <= l['rail_tilt_deg'] <= 20 or not 0 <= l['rail_azimuth_deg'] <= 360:
+        raise ProjectError('导轨倾角范围 0～20°，方位角范围 0～360°')
+    wind = p['wind']
+    if wind['mode'] not in ('constant','power','table') or not 0 <= wind['speed_m_s'] <= 100 or not 0 <= wind['direction_deg'] <= 360:
+        raise ProjectError('风场模式、风速或来向无效')
+    if not .1 <= wind['reference_height_m'] <= 1000 or not 0 <= wind['shear_exponent'] <= 1:
+        raise ProjectError('测风高度须为 0.1～1000 m，风切指数须为 0～1')
+    if not 0 <= wind['gust_fraction'] <= 2 or not .1 <= wind['gust_tau_s'] <= 60 or not .01 <= wind['gust_step_s'] <= 1:
+        raise ProjectError('阵风强度、相关时间或采样步长无效')
+    if int(wind['seed']) != wind['seed'] or not 0 <= wind['seed'] < 2**32:
+        raise ProjectError('风场种子须为 32 位非负整数')
+    last = -1.
+    for row in wind['table']:
+        if not isinstance(row,(tuple,list)) or len(row)!=3 or any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) for v in row):
+            raise ProjectError('高空风表每行须为高度、东风速、北风速')
+        if not last < row[0] <= 20000 or max(abs(row[1]),abs(row[2])) > 100:
+            raise ProjectError('高空风表高度须非负且严格递增，风速绝对值须≤100 m/s')
+        last=row[0]
+    if wind['mode']=='table' and not wind['table']:
+        raise ProjectError('高空风表不能为空')
+    attitude=p['attitude']
+    if attitude['mode'] not in ('A','B','fixed'):
+        raise ProjectError('姿态模式须为 A 或 B，fixed 仅用于旧项目兼容')
+    if not 0 < attitude['freeze_speed_m_s'] <= 10 or not .0001 <= attitude['max_step_s'] <= .1:
+        raise ProjectError('姿态冻结速度或最大步长无效')
+    for key in ('pitch_damping_factor','jet_damping_factor'):
+        if not 0 <= attitude[key] <= 20: raise ProjectError('姿态阻尼参数范围 0～20')
+    for key in ('thrust_tilt_east_deg','thrust_tilt_north_deg'):
+        if abs(attitude[key])>10: raise ProjectError('推力偏角绝对值须≤10°')
+    for key in ('thrust_offset_east_m','thrust_offset_north_m'):
+        if abs(attitude[key])>b['diameter_m']/2: raise ProjectError('推力偏心不能超出箭体半径')
     positive('solver', 'output_step_s', 'max_step_s', 'rtol', 'max_time_s')
     q = p['solver']
+    if q['method'] not in ('RK45','DOP853','LSODA','Radau') or not 1e-12 <= q['atol'] <= 1e-3:
+        raise ProjectError('积分方法或绝对容差无效')
     if q['max_time_s']/q['output_step_s'] > 300000 or q['max_time_s']/q['max_step_s'] > 1000000:
         raise ProjectError('solver：采样/步长过密，请减少仿真时间或增大步长')
     if not 1e-10 <= q['rtol'] <= .001:
         raise ProjectError('solver.rtol：范围 1e-10~1e-3')
+    if p['montecarlo']:
+        from .dispersion import validate_config
+        validate_config(p['montecarlo'])
 
 
 def load_project(path):
@@ -169,8 +251,10 @@ def load_project(path):
 
 
 def without_source_fields(project):
-    """Accept legacy schema-1 metadata without carrying it into new outputs."""
+    """Migrate only newly introduced fields; missing original inputs stay errors."""
     updated = dict(project)
+    legacy = project.get('schema_version',1)==1
+    updated['schema_version']=2
     if isinstance(project.get('body'), dict):
         updated['body'] = {**AERO_DEFAULTS, **project['body']}
     for group in ('motor', 'structure'):
@@ -178,6 +262,24 @@ def without_source_fields(project):
             continue
         updated[group] = dict(project[group])
         updated[group].pop('source', None)
+    if isinstance(updated.get('motor'),dict):
+        updated['motor']={'length_m':.1,'diameter_m':.024,'nozzle_position_m':None,'ejection_delay_s':None,
+                          'ejection_delays_s':[],**updated['motor']}
+    if isinstance(updated.get('launch'),dict):
+        updated['launch']={'ground_pressure_pa':None,'temperature_offset_k':0.,
+             'variable_gravity':not legacy,'rail_tilt_deg':0.,'rail_azimuth_deg':0.,**updated['launch']}
+    for key,defaults in [('wind',{**copy.deepcopy(WIND_DEFAULTS),**({'mode':'constant'} if legacy else {})}),
+                         ('attitude',{**ATTITUDE_DEFAULTS,**({'mode':'fixed'} if legacy else {})})]:
+        value=project.get(key,{})
+        updated[key]={**defaults,**value} if isinstance(value,dict) else value
+    updated.setdefault('montecarlo',{})
+    if isinstance(updated.get('recovery'),dict):
+        updated['recovery']={'inflation_time_s':0. if legacy else .5,'opening_coefficient':1.5,
+                             'main_replace_drogue':True,**updated['recovery']}
+        main=updated['recovery'].get('main',{})
+        updated['recovery']['main']={**MAIN_DEFAULTS,**main} if isinstance(main,dict) else main
+    if isinstance(updated.get('solver'),dict):
+        updated['solver']={'method':'RK45' if legacy else 'LSODA','atol':1e-9,**updated['solver']}
     return updated
 
 

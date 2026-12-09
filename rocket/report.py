@@ -6,7 +6,7 @@ from pathlib import Path
 from .project import save_project
 
 EVENT_LABELS = {'ignition':'点火', 'liftoff':'起飞', 'rail_exit':'离轨', 'burnout':'燃尽',
-                'apogee':'最高点', 'deployment':'开伞', 'landing':'落地', 'model_limit':'模型高度上限'}
+                'apogee':'最高点', 'deployment':'首伞开伞', 'main_deployment':'主伞开伞', 'landing':'落地', 'model_limit':'模型高度上限'}
 STATUS_LABELS = {'landed':'已落地', 'apogee':'已到达最高点', 'truncated':'仿真截断', 'no_liftoff':'未起飞',
                  'no_rail_exit':'未离轨', 'model_limit':'达到模型上限'}
 STRUCTURE_LABELS = {'missing':'缺少压力输入，未计算', 'pass':'给定载荷下通过简化校核',
@@ -149,6 +149,8 @@ def summary_text(result, include_overview=True):
              f"最大马赫数：{s['max_mach']:.3f}", f"仿真时长：{s['flight_time_s']:.2f} s",
              f"离轨速度：{fmt(s['rail_exit_speed_m_s'])} m/s", f"落地速度：{fmt(s['landing_speed_m_s'])} m/s",
              f"开伞高度：{fmt(s['deployment_altitude_m'])} m", '',
+             f"姿态模式：{f.get('attitude_mode','fixed')}；落点（东，北）：{fmt(f.get('east_m'))}，{fmt(f.get('north_m'))} m",
+             f"着陆动能：{fmt(s.get('landing_energy_j'))} J；经验开伞载荷：{fmt(s.get('opening_load_estimate_n'))} N",
              f"起飞质量：{a['initial_mass_kg']*1000:.2f} g", f"燃尽质量：{a['dry_mass_kg']*1000:.2f} g",
              f"总冲：{m['total_impulse_ns']:.3f} N·s", f"比冲：{m['isp_s']:.3f} s",
              f"有效排气速度：{m['isp_s']*9.80665:.2f} N·s/kg", f"曲线时长：{m['duration_s']:.3f} s",
@@ -227,7 +229,7 @@ h1{{font-size:30px}}h2{{margin-top:32px}}pre{{white-space:pre-wrap;background:#f
 table{{border-collapse:collapse;width:100%}}td,th{{text-align:left;border-bottom:1px solid #ccd8df;padding:8px}}
 img{{width:100%;height:auto}}small{{color:#526779}}@media print{{body{{margin:0}}h2{{break-after:avoid}}img{{break-inside:avoid}}}}</style>
 <h1>{esc(result['project']['name'])}</h1><small>模型火箭设计与仿真 APP {esc(result['version'])} · {esc(result['created_at'])}</small>
-<p>单级、一维竖直、亚声速初步设计模型。静稳定分析不包含姿态动力学。</p>
+<p>单级、东北天三维平动与箭轴姿态模型；开伞后使用点质量。不含地形、滚转、科氏力和多级，法向气动采用小迎角亚声速近似。</p>
 <p>{esc(result['project']['notes'])}</p><h2>计算结果</h2><pre>{esc(summary_text(result))}</pre>
 <h2>飞行事件</h2><table><tr><th>事件</th><th>时间 / s</th><th>高度 / m</th><th>速度 / m/s</th></tr>{rows}</table>
 <h2>飞行曲线</h2><img src="flight.png" alt="高度速度加速度动压曲线">

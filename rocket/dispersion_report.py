@@ -21,8 +21,8 @@ PLOT_TITLES = {
     "dispersion_sensitivity": "输入参数与落点的秩相关",
 }
 MODEL_NOTE = (
-    "采用亚声速、平坦地面、恒定水平风与预设飞行姿态的平动模型。"
-    "模型未考虑风标效应、翻滚、地形或阵风历程。"
+    "采用共享的 ENU 三维平动与箭轴姿态内核，包含风廓线、OU 阵风与渐进双伞回收。"
+    "不含地形、滚转、科氏力或多级。"
 )
 STATISTICS_NOTE = (
     "统计仅包含亚声速且符合静稳定要求的已落地样本。"
@@ -45,10 +45,15 @@ pre{overflow:auto;background:#f3f7f8;padding:16px}a{color:#087f8c}
 _INPUT_COLUMNS = (
     "wind_speed_m_s", "wind_direction_deg", "wind_east_m_s", "wind_north_m_s",
     "thrust_factor", "mass_factor", "density_factor", "tilt_east_deg", "tilt_north_deg",
+    'wind_shear_exponent','gust_sigma_m_s','gust_seed','temperature_offset_k','cg_shift_m',
+    'cd_factor','deployment_delay_offset_s','parachute_factor','thrust_tilt_east_deg','thrust_tilt_north_deg',
 )
 _TRIAL_COLUMNS = (
     "index", "valid", "status", "east_m", "north_m", "apogee_m",
     "deployment_altitude_m", "flight_time_s", "max_mach", "error",
+    'rail_exit_speed_m_s','landing_speed_m_s','landing_energy_j','opening_load_estimate_n',
+    'main_deployment_altitude_m','max_alpha_deg','max_rotation_step_period_fraction',
+    'model_flags',
 )
 _COLOR = "#087f8c"
 _ACCENT = "#b27626"
@@ -172,7 +177,7 @@ def _summary_html(result):
     summary = result["summary"]
     counts = summary["counts"]
     incomplete = result["requested"] - result["completed"]
-    completed_title = "已取消" if result["cancelled"] else "计算结束"
+    completed_title = "已取消" if result["cancelled"] else "椭圆面积已收敛，提前结束" if result.get('converged') else "计算结束"
     count_table = _table(
         ("请求", "已完成", "未完成", "有效落点", "数值失败", "未落地", "落地但超出模型适用条件"),
         [(result["requested"], result["completed"], incomplete, counts["valid_landings"],

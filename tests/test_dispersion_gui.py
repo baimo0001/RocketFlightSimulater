@@ -44,6 +44,17 @@ def _result(project, config, *, cancelled=False):
 
 
 class DispersionGuiTests(unittest.TestCase):
+    def test_full_chinese_parameter_table_is_saved_with_project(self):
+        window=self.app.open_dispersion();window._load_parameter_preset('zero')
+        config=window.get_config();p=self.app.get_project()
+        self.assertEqual(len(config['parameters']),15)
+        self.assertTrue(all(row['sigma']==0 for row in config['parameters']))
+        self.assertEqual(p['montecarlo'],config)
+        self.assertEqual(config['attitude_mode'],'B')
+        self.assertTrue(config['auto_stop'])
+        window._set_config(config)
+        self.assertEqual(window.get_config(),config)
+
     def setUp(self):
         self.root = tk.Tk()
         self.root.withdraw()

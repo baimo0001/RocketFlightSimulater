@@ -1,5 +1,6 @@
 import csv
 import math
+import bisect
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -48,18 +49,23 @@ class Motor:
         return float(duration)
 
     def at(self, t):
+        # Scalar interpolation keeps the flight RHS free of tiny NumPy arrays.
         if t > self.duration:
             return 0., 0., 0. if self.pressure is not None else None
-        thrust = float(np.interp(t, self.time, self.thrust, left=0, right=0))
+        if t < self.time[0]:
+            return 0., float(self.remaining[0]), float(self.pressure[0]) if self.pressure is not None else None
+        i = min(max(bisect.bisect_right(self.time, t)-1, 0), len(self.time)-2)
+        width = float(self.time[i+1]-self.time[i])
+        u = (t-float(self.time[i]))/width
+        thrust = float(self.thrust[i])+u*float(self.thrust[i+1]-self.thrust[i])
         # With proportional mass flow, integrate the linear thrust exactly.
         if self.mode == 'curve_proportional':
-            i = min(max(int(np.searchsorted(self.time, t, side='right'))-1, 0), len(self.time)-2)
-            dt = max(0., t-self.time[i])
-            used = self.propellant_mass_kg/self.total_impulse_ns*(self.thrust[i]+thrust)*dt/2
+            dt = max(0., float(t)-float(self.time[i]))
+            used = self.propellant_mass_kg/self.total_impulse_ns*(float(self.thrust[i])+thrust)*dt/2
             remaining = max(0., float(self.remaining[i])-used)
         else:
-            remaining = float(np.interp(t, self.time, self.remaining))
-        pressure = float(np.interp(t, self.time, self.pressure)) if self.pressure is not None else None
+            remaining = float(self.remaining[i])+u*float(self.remaining[i+1]-self.remaining[i])
+        pressure = float(self.pressure[i])+u*float(self.pressure[i+1]-self.pressure[i]) if self.pressure is not None else None
         return thrust, remaining, pressure
 
 
@@ -104,8 +110,17 @@ def read_eng(path):
                 continue
             fields = line.split()
             if len(fields) >= 7:
+                delays = []
+                for value in fields[3].split('-'):
+                    if value.upper() not in ('P','PLUGGED',''):
+                        delay=float(value)
+                        if delay < 0 or not math.isfinite(delay):
+                            raise ProjectError('ENG 延时必须为有限非负秒数或 P')
+                        delays.append(delay)
                 record = {'name': fields[0], 'propellant_mass_kg': float(fields[4]),
-                          'dry_mass_kg': float(fields[5])-float(fields[4]), 'curve': []}
+                          'dry_mass_kg': float(fields[5])-float(fields[4]),
+                          'diameter_m':float(fields[1])/1000, 'length_m':float(fields[2])/1000,
+                          'ejection_delays_s':delays,'ejection_delay_s':delays[0] if delays else None,'curve': []}
                 records.append(record)
             elif len(fields) == 2 and records:
                 records[-1]['curve'].append([float(v) for v in fields])

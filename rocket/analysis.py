@@ -1,27 +1,18 @@
 import math
 from .motor import G0
+from .aerodynamics import stability_coefficients
+from .mass import MassModel
 
 
 def mass_properties(p, motor, time):
-    parts = p['body']['parts']
-    m = p['motor']
-    remaining = motor.at(time)[1]
-    mass = sum(x['mass_kg'] for x in parts)+m['dry_mass_kg']+remaining
-    moment = sum(x['mass_kg']*x['position_m'] for x in parts)
-    moment += m['dry_mass_kg']*m['position_m']+remaining*m['propellant_position_m']
-    return mass, moment/mass
+    state = MassModel(p, motor).at(time)
+    return state.mass_kg, state.cg_m
 
 
 def analyze(p, motor):
     b, s = p['body'], p['structure']
     d = b['diameter_m']
-    cr, ct, span, sweep = b['fin_root_m'], b['fin_tip_m'], b['fin_span_m'], b['fin_sweep_m']
-    # Original subsonic Barrowman equations, cone + constant-diameter tube + trapezoid fins.
-    midchord = math.hypot(span, sweep+(ct-cr)/2)
-    cna_fins = (1+(d/2)/(span+d/2))*(4*b['fin_count']*(span/d)**2)/(1+math.sqrt(1+(2*midchord/(cr+ct))**2))
-    x_fins = b['fin_position_m']+sweep/3*(cr+2*ct)/(cr+ct)+(cr+ct-cr*ct/(cr+ct))/6
-    x_cone = 2*b['nose_length_m']/3
-    cp = (2*x_cone+cna_fins*x_fins)/(2+cna_fins)
+    cna, cp = stability_coefficients(b)
     m0, cg0 = mass_properties(p, motor, 0)
     mf, cgf = mass_properties(p, motor, motor.duration+1)
     pressure = s['pressure_pa']
@@ -44,7 +35,10 @@ def analyze(p, motor):
             structural.update(status='pass' if utilization <= 1 else 'fail', hoop_stress_pa=hoop,
                               axial_stress_pa=axial, bolt_stress_pa=bolt, utilization=utilization)
     return {'initial_mass_kg': m0, 'dry_mass_kg': mf, 'cg_initial_m': cg0, 'cg_burnout_m': cgf,
-            'cp_m': cp, 'stability_initial_cal': (cp-cg0)/d, 'stability_burnout_cal': (cp-cgf)/d,
+            'cp_m': cp, 'normal_force_gradient_rad': cna,
+            'inertia_initial_kg_m2': MassModel(p,motor).at(0).inertia_kg_m2,
+            'inertia_burnout_kg_m2': MassModel(p,motor).at(motor.duration+1).inertia_kg_m2,
+            'stability_initial_cal': (cp-cg0)/d, 'stability_burnout_cal': (cp-cgf)/d,
             'peak_thrust_weight': float(max(motor.thrust))/(m0*G0),
             'structure': structural,
             'notes': ['压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。',

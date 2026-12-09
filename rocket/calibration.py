@@ -15,7 +15,8 @@ from .aerodynamics import MODEL_VERSIONS
 def project_signature(project):
     def stable(value):
         if isinstance(value, dict):
-            return {key: stable(item) for key, item in value.items() if key != 'flight_calibration'}
+            return {key: stable(item) for key, item in value.items()
+                    if key not in ('flight_calibration','montecarlo','drag_scale_std')}
         if isinstance(value, list):
             return [stable(item) for item in value]
         if isinstance(value, (float, int)) and not isinstance(value, bool):
@@ -121,8 +122,18 @@ def fit_drag_scale(project, record, k_bounds=(.05, 5.), launch_time_s=None,
         if not optimum.success or min(optimum.x-lower,upper-optimum.x) < (upper-lower)*1e-5:
             raise ProjectError('曲线拟合未收敛或落在 k 边界，请核对对齐、推力与质量')
         fitted=float(optimum.x)
+    delta=min(max(fitted*1e-3,1e-5),(upper-lower)*.01)
+    left=max(lower,fitted-delta);right=min(upper,fitted+delta)
+    sensitivity=(evaluate(right)-evaluate(left))/(right-left)
+    residual=np.array([row.get('raw_altitude_m',row['altitude_m'])-row['altitude_m']
+                       for row in aligned['samples'] if 0<=row['time_s']<=aligned['measured_apogee_time_s']])
+    height_noise=1.4826*float(np.median(abs(residual-np.median(residual)))) if len(residual) else 0.
+    k_std=height_noise/abs(sensitivity) if abs(sensitivity)>1e-12 else None
     p['body']['drag_scale'] = float(f'{fitted:.10g}')
+    p['body']['drag_scale_std']=k_std
     saved = {'method': method, 'fitted_k': p['body']['drag_scale'], 'apogee_brent_k': float(apex_k),
+             'k_std_noise_only':k_std,'height_noise_mad_m':height_noise,
+             'uncertainty_notice':'一阶传播高度计噪声的标准差估计；不包含质量、推力、风、对齐和模型系统误差，可在项目中手动覆盖。',
              'k_bounds': [lower, upper], 'evaluations': evaluations, 'record': aligned,
              'raw_record': copy.deepcopy(record), 'powered_weight': powered_weight,'coast_weight': coast_weight,
              'drag_model': p['body']['drag_model'], 'drag_model_version': MODEL_VERSIONS[p['body']['drag_model']],
