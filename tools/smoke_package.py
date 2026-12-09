@@ -4,6 +4,8 @@ import argparse
 import csv
 import json
 from pathlib import Path
+import plistlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -11,6 +13,9 @@ import zipfile
 
 
 def smoke(archive):
+    version_match = re.search(r'-v(\d+\.\d+\.\d+)\.zip$', archive.name)
+    assert version_match, f'Missing package version: {archive.name}'
+    expected_version = version_match.group(1)
     with tempfile.TemporaryDirectory(prefix='NebulaRocket-') as scratch:
         extracted = Path(scratch) / '便携包 测试'
         extracted.mkdir()
@@ -19,6 +24,10 @@ def smoke(archive):
             app = extracted / 'NebulaRocket.app'
             executable = app / 'Contents' / 'MacOS' / 'NebulaRocket'
             examples = app / 'Contents' / 'Resources' / 'examples'
+            with (app / 'Contents' / 'Info.plist').open('rb') as stream:
+                info = plistlib.load(stream)
+            assert info['CFBundleShortVersionString'] == expected_version, info
+            assert info['CFBundleVersion'] == expected_version, info
             subprocess.run(['codesign', '--verify', '--deep', '--strict', str(app)], check=True)
         elif sys.platform == 'win32':
             with zipfile.ZipFile(archive) as bundle:
@@ -79,6 +88,7 @@ def smoke(archive):
                             '--mc-config', str(config), '--export', str(output)],
                            cwd=scratch, check=True, timeout=120)
             result = json.loads((output/'result.json').read_text(encoding='utf-8'))
+            assert result['version'] == expected_version, result.get('version')
             assert result['completed'] == 6 and result['summary']['counts']['valid_landings'] == 6, result
             assert (output/'map.html').is_file() and (output/'landing.geojson').is_file()
             assert len(list(output.glob('dispersion_*.png'))) == 3
@@ -90,7 +100,9 @@ def smoke(archive):
         assert not (gui/'error.txt').exists(), (gui/'error.txt').read_text(encoding='utf-8')
         state = json.loads((gui/'smoke.json').read_text(encoding='utf-8'))
         assert state['ok'] and state['workers'] == 2 and state['completed'] == 6, state
+        assert state['version'] == expected_version, state.get('version')
         assert state['plots'] == ['dispersion_scatter', 'dispersion_deployment', 'dispersion_sensitivity'], state
+        print(f'{archive.name}: runtime version {expected_version} passed', flush=True)
         print(f'{archive.name}: frozen Monte Carlo, seed replay, GUI three plots and geographic report passed', flush=True)
 
 

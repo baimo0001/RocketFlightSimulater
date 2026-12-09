@@ -18,8 +18,23 @@ export MPLBACKEND=TkAgg
     --add-data 'rocket/assets:rocket/assets' app.py
 
 app='dist/NebulaRocket.app'
-[[ "$(lipo -archs "$app/Contents/MacOS/NebulaRocket")" == "$arch" ]]
-codesign --verify --deep --strict "$app"
 version="$("$python" -c 'from rocket import __version__; print(__version__)')"
+"$python" - "$app/Contents/Info.plist" "$version" <<'PY'
+import pathlib
+import plistlib
+import sys
+
+path = pathlib.Path(sys.argv[1])
+with path.open('rb') as stream:
+    info = plistlib.load(stream)
+info['CFBundleShortVersionString'] = sys.argv[2]
+info['CFBundleVersion'] = sys.argv[2]
+with path.open('wb') as stream:
+    plistlib.dump(info, stream)
+PY
+[[ "$(lipo -archs "$app/Contents/MacOS/NebulaRocket")" == "$arch" ]]
+xattr -cr "$app"
+codesign --force --sign - "$app"
+codesign --verify --deep --strict "$app"
 mkdir -p release
 ditto -c -k --sequesterRsrc --keepParent "$app" "release/NebulaRocket-macOS-$arch-v$version.zip"
