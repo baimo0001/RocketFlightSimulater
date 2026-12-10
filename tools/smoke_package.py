@@ -37,8 +37,19 @@ def smoke(archive):
         else:
             raise SystemExit('This smoke test requires the packaged application’s operating system.')
         assert executable.is_file(), f'Missing application executable: {executable}'
+        source_root = Path(__file__).resolve().parents[1]
+        resources = examples.parent
+        documents = ['README.md','LICENSE','CHANGELOG.md','THIRD_PARTY_NOTICES.md']
+        documents += [str(path.relative_to(source_root)) for path in (source_root/'docs').rglob('*.md')]
+        for relative in documents:
+            expected = (source_root/relative).read_text(encoding='utf-8-sig')
+            assert (resources/relative).read_text(encoding='utf-8-sig') == expected, f'Stale bundled document: {relative}'
+            if sys.platform == 'win32':
+                external = executable.parent/('使用说明.md' if relative=='README.md' else relative)
+                assert external.read_text(encoding='utf-8-sig') == expected, f'Stale portable document: {relative}'
+        print(f'{archive.name}: canonical documents, changelog and license passed',flush=True)
 
-        for index, name in enumerate(('教学演示', '内弹道演示')):
+        for index, name in enumerate(('教学演示', '内弹道演示', '半椭圆双伞', '抛物线收缩段')):
             output = Path(scratch) / name
             arguments = ('--project', str(examples / f'{name}.json'),
                          '--smoke-test', str(output), '--smoke-no-screenshots')
@@ -76,6 +87,25 @@ def smoke(archive):
         assert (calibration/'comparison.csv').is_file() and (calibration/'calibration.png').is_file()
         assert calibrated['project']['flight_calibration']['raw_record']['source_sha256']
         print(f'{archive.name}: packaged geometry-to-altimeter calibration and overlay passed',flush=True)
+
+        public_data = examples/'end_to_end'
+        public_output = Path(scratch)/'公开合成示例'
+        subprocess.run([str(executable),'--project',str(public_data/'project_A.json'),
+            '--thrust-csv',str(public_data/'hx711_synthetic.csv'),'--thrust-segment','1','--thrust-zero','.25',
+            '--thrust-threshold','.1','--calibrate',str(public_data/'altimeter_A.csv'),
+            '--time-column','time_s','--altitude-column','altitude_m','--time-unit','s','--altitude-unit','m',
+            '--launch-time','2','--altitude-offset','100','--median-window','5','--export',str(public_output)],
+            cwd=scratch,check=True,timeout=120)
+        public_result=json.loads((public_output/'result.json').read_text(encoding='utf-8'))
+        assert abs(public_result['calibration']['fitted_k']-1.3)<.01
+        assert len(public_result['project']['motor']['measurement']['raw_samples'])>300
+        public_mc=Path(scratch)/'公开合成散布'
+        subprocess.run([str(executable),'--project',str(public_output/'project.json'),'--monte-carlo','4','--workers','2',
+            '--mc-config',str(public_data/'dispersion.json'),'--export',str(public_mc)],cwd=scratch,check=True,timeout=120)
+        public_dispersion=json.loads((public_mc/'result.json').read_text(encoding='utf-8'))
+        assert public_dispersion['summary']['counts']['valid_landings']==4
+        assert public_dispersion['project']['body']['drag_scale']==public_result['project']['body']['drag_scale']
+        print(f'{archive.name}: public HX711 import, synthetic calibration and calibrated dispersion passed',flush=True)
 
         # The windowed frozen executable must route spawn child arguments via
         # freeze_support, without recursively starting a GUI or parsing them.

@@ -426,6 +426,19 @@ class GuiTests(unittest.TestCase):
         self.assertTrue(threads)
         self.assertNotIn(threading.get_ident(), threads)
 
+    def test_profile_and_contraction_fields_round_trip_and_render(self):
+        p=default_project()
+        p['body'].update(nose_shape='ellipsoid',transition_length_m=.04,aft_diameter_m=.04)
+        self.app.load_into_form(p)
+        self.root.deiconify()
+        self.wait_for(lambda: bool(self.app.schematic.find_withtag('transition')))
+        saved=self.app.get_project()
+        self.assertEqual(saved['body']['nose_shape'],'ellipsoid')
+        self.assertEqual(saved['body']['transition_length_m'],.04)
+        self.assertEqual(saved['body']['aft_diameter_m'],.04)
+        self.assertIsNone(saved['body']['transition_position_m'])
+        self.assertGreater(len(self.app.schematic.coords(self.app.schematic.find_withtag('nose')[0])),6)
+
     def test_plot_canvas_defers_repeated_resize_events(self):
         self.root.deiconify()
         self.app.show_page('结果')

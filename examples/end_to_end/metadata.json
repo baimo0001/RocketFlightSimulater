@@ -1,0 +1,30 @@
+{
+  "data_kind": "synthetic",
+  "license": "MIT",
+  "expected_k": 1.3,
+  "altimeter_noise_std_m": 0.08,
+  "single_sample_pressure_spike_m": 600.0,
+  "sensor_ignition_time_s": 2.0,
+  "altitude_offset_m": 100.0,
+  "thrust_import": {
+    "segment": "1",
+    "zero_force_n": 0.25,
+    "threshold_n": 0.1
+  },
+  "flights": {
+    "A": {
+      "seed": 4610,
+      "initial_mass_kg": 0.245,
+      "apogee_m": 202.6854074017951,
+      "pressure_spike_time_s": 8.9
+    },
+    "B": {
+      "seed": 4611,
+      "initial_mass_kg": 0.255,
+      "apogee_m": 196.93901310229163,
+      "pressure_spike_time_s": 8.9
+    }
+  },
+  "generator": "python -m tools.generate_example_data",
+  "scope": "Generated with the production solver plus fixed random noise. This is a workflow/self-consistency example, not independent real-flight validation."
+}

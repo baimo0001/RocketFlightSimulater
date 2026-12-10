@@ -1,0 +1,15 @@
+{
+  "trials": 48,
+  "workers": 2,
+  "seed": 7701,
+  "auto_stop": false,
+  "attitude_mode": "B",
+  "wind_speed_mean_m_s": 3.0,
+  "wind_speed_std_m_s": 0.3,
+  "wind_direction_mean_deg": 0.0,
+  "wind_direction_std_deg": 5.0,
+  "thrust_error_pct": 1.0,
+  "mass_error_pct": 0.5,
+  "density_error_pct": 1.0,
+  "rail_error_deg": 0.2
+}

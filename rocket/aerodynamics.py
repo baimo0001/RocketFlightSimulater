@@ -1,4 +1,4 @@
-"""Zero-angle drag estimates for a cone, cylindrical body and trapezoidal fins.
+"""Zero-angle drag for axisymmetric noses, tubing, a contraction and fins.
 
 Equations: Niskanen, OpenRocket technical documentation (2013), §3.4 and
 Appendix B, https://openrocket.sourceforge.net/techdoc.pdf. Implemented here
@@ -6,8 +6,10 @@ from the published equations, independently of the OpenRocket Java engine.
 All coefficients use the body's frontal area. No flight-data tuning is used.
 """
 import math
+import bisect
 from typing import NamedTuple
 from .atmosphere import dynamic_viscosity
+from .geometry import body_radius, contraction, nose_cp, body_wetted_area
 
 
 AERO_DEFAULTS = {
@@ -24,7 +26,7 @@ AERO_DEFAULTS = {
     'launch_lug_length_m': .02,
 }
 
-MODEL_VERSIONS = {'constant': 'constant-1', 'geometry': 'niskanen2013-1'}
+MODEL_VERSIONS = {'constant': 'constant-1', 'geometry': 'niskanen2013-2'}
 
 
 class DragEstimate(NamedTuple):
@@ -41,6 +43,7 @@ class DragEstimate(NamedTuple):
     fin_trailing: float = 0.
     fin_interference: float = 0.
     launch_lug: float = 0.
+    transition_pressure: float = 0.
 
 
 class AeroCoefficients(NamedTuple):
@@ -51,13 +54,21 @@ class AeroCoefficients(NamedTuple):
 
 
 def stability_components(body):
-    """Same small-angle Barrowman cone/fin result used by the design analysis."""
+    """Signed Barrowman contributions, including the contracting body section."""
     d = body['diameter_m']
     cr, ct, span, sweep = (body[k] for k in ('fin_root_m','fin_tip_m','fin_span_m','fin_sweep_m'))
     midchord = math.hypot(span, sweep+(ct-cr)/2)
-    fins = (1+(d/2)/(span+d/2))*(4*body['fin_count']*(span/d)**2)/(1+math.sqrt(1+(2*midchord/(cr+ct))**2))
+    mount_radius = body_radius(body, body['fin_position_m']+cr/2)
+    fins = (1+mount_radius/(span+mount_radius))*(4*body['fin_count']*(span/d)**2)/(1+math.sqrt(1+(2*midchord/(cr+ct))**2))
     x_fins = body['fin_position_m']+sweep/3*(cr+2*ct)/(cr+ct)+(cr+ct-cr*ct/(cr+ct))/6
-    return ((2.,2*body['nose_length_m']/3),(fins,x_fins))
+    components = [(2., nose_cp(body)), (fins, x_fins)]
+    transition = contraction(body)
+    if transition:
+        r1, r2 = transition.fore_radius_m, transition.aft_radius_m
+        cna = 2*((2*r2/d)**2-(2*r1/d)**2)
+        cp = transition.position_m+transition.length_m*(r1+2*r2)/(3*(r1+r2))
+        components.append((cna, cp))
+    return tuple(components)
 
 
 def stability_coefficients(body):
@@ -114,6 +125,40 @@ def _rounded_leading_edge(mach):
     return 1.214-.502/mach**2+.1095/mach**4
 
 
+# Factual curve samples at fineness 3: Stoney, NASA TR-R-100 (1961),
+# NTRS 19630004995, p.16. Digitized samples are also documented in the
+# OpenRocket 23.09 reference data. Equations are implemented from Niskanen
+# Appendix B, independently of the Java engine; no flight fitting is used.
+NOSE_REFERENCE_3 = {
+    'ellipsoid': ((1.2,.110),(1.25,.128),(1.3,.140),(1.4,.148),
+                  (1.6,.152),(2.,.159),(2.4,.162)),
+    'parabolic': ((.95,0.),(.975,.016),(1.,.041),(1.05,.092),
+                  (1.1,.109),(1.2,.119),(1.4,.113),(1.7,.108)),
+}
+
+
+def nose_pressure_curve(shape, fineness):
+    """B.9 fineness scaling, then 3.87 subsonic value/slope matching."""
+    exponent = math.log(fineness+1)/math.log(4)
+    points = tuple((m, _stagnation_drag(m)*(cd/_stagnation_drag(m))**exponent)
+                   for m, cd in NOSE_REFERENCE_3[shape])
+    first_m, first_cd = points[0]
+    slope = (points[1][1]-first_cd)/(points[1][0]-first_m)
+    power = first_m*slope/first_cd if first_cd > 0 else None
+    return points, power
+
+
+def tabulated_nose_pressure(mach, curve):
+    points, power = curve
+    if mach < points[0][0]:
+        return points[0][1]*(mach/points[0][0])**power if power is not None else 0.
+    index = bisect.bisect_right(points, (mach, math.inf))-1
+    if index >= len(points)-1:
+        return points[-1][1]
+    x0, y0 = points[index]; x1, y1 = points[index+1]
+    return y0+(y1-y0)*(mach-x0)/(x1-x0)
+
+
 class ConstantDrag:
     mode = 'constant'
 
@@ -150,10 +195,13 @@ class GeometryDrag(ConstantDrag):
         diameter, nose = body['diameter_m'], body['nose_length_m']
         self.area = math.pi*diameter**2/4
         self.sine = diameter/2/math.hypot(nose, diameter/2)
+        self.nose_shape = body.get('nose_shape', 'conical')
+        self.nose_curve = (None if self.nose_shape == 'conical' else
+                           nose_pressure_curve(self.nose_shape, nose/diameter))
         root, tip, span = (body[key] for key in ('fin_root_m', 'fin_tip_m', 'fin_span_m'))
         thickness, count = body['fin_thickness_m'], body['fin_count']
         mac = 2/3 * (root*root+root*tip+tip*tip)/(root+tip)
-        body_wet = math.pi*diameter*(self.length-nose) + math.pi*diameter/2*math.hypot(nose, diameter/2)
+        body_wet = body_wetted_area(body)
         fin_wet = count*(root+tip)*span
         self.body_friction_ratio = (1+diameter/(2*self.length))*body_wet/self.area
         self.fin_friction_ratio = (1+2*thickness/mac)*fin_wet/self.area
@@ -161,7 +209,14 @@ class GeometryDrag(ConstantDrag):
         self.sweep_cos2 = span*span/(span*span+body['fin_sweep_m']**2)
         self.profile = body['fin_profile']
         self.roughness_ratio = body['surface_roughness_m']/self.length
-        self.powered_base_ratio = max(0., 1-(body['powered_base_diameter_m']/diameter)**2)
+        transition = contraction(body)
+        self.base_ratio = (2*body_radius(body,self.length)/diameter)**2
+        self.powered_base_ratio = max(0., self.base_ratio-(body['powered_base_diameter_m']/diameter)**2)
+        self.contraction_ratio = 0.
+        if transition:
+            fineness = transition.length_m/(2*(transition.fore_radius_m-transition.aft_radius_m))
+            factor = 1. if fineness <= 1 else max(0., (3-fineness)/2)
+            self.contraction_ratio = factor*(1-self.base_ratio)
         lug_length = body['launch_lug_length_m']
         lug_diameter = body['launch_lug_outer_diameter_m']
         lug_inner = body['launch_lug_inner_diameter_m']
@@ -190,19 +245,21 @@ class GeometryDrag(ConstantDrag):
             cf = (1-u)*sub+u*sup
         body_friction, fin_friction = cf*self.body_friction_ratio, cf*self.fin_friction_ratio
         friction = body_friction+fin_friction
-        nose = .8*self.sine**2
-        wave = max(0., cone_pressure(mach, self.sine)-nose)
+        nose = .8*self.sine**2 if self.nose_curve is None else 0.
+        pressure = cone_pressure(mach,self.sine) if self.nose_curve is None else tabulated_nose_pressure(mach,self.nose_curve)
+        wave = max(0., pressure-nose)
         base_coefficient = _base_drag(mach)
         leading = _stagnation_drag(mach) if self.profile == 'square' else _rounded_leading_edge(mach)
         trailing = {'square': 1., 'rounded': .5, 'airfoil': 0.}[self.profile]*base_coefficient
         fin_leading, fin_trailing = leading*self.sweep_cos2*self.fin_area_ratio, trailing*self.fin_area_ratio
         fins = fin_leading+fin_trailing
-        base = base_coefficient*(self.powered_base_ratio if powered else 1.)
+        base = base_coefficient*(self.powered_base_ratio if powered else self.base_ratio)
+        transition_pressure = base_coefficient*self.contraction_ratio
         lug = self.lug_ratio*_stagnation_drag(mach)
         # Niskanen §3.4 explicitly neglects fin/body interference and tip-vortex
         # drag at zero AoA. Keep that component visible as zero, not a tuned term.
-        return DragEstimate(friction+nose+wave+fins+base+lug, friction, nose, fins, base, reynolds,
-                            body_friction, fin_friction, wave, fin_leading, fin_trailing, 0., lug)
+        return DragEstimate(friction+nose+wave+fins+base+lug+transition_pressure, friction, nose, fins, base, reynolds,
+                            body_friction, fin_friction, wave, fin_leading, fin_trailing, 0., lug, transition_pressure)
 
 
 def Aerodynamics(project):

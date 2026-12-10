@@ -113,7 +113,7 @@ class ComponentTests(unittest.TestCase):
             f=Path(directory)/'old.json';f.write_text(json.dumps(p))
             new=load_project(f);validate_project(new);save_project(new,f)
             self.assertEqual(load_project(f),new)
-        self.assertEqual(new['schema_version'],2)
+        self.assertEqual(new['schema_version'],3)
         self.assertEqual(new['attitude']['mode'],'fixed')
         self.assertFalse(new['launch']['variable_gravity'])
         self.assertEqual(new['recovery']['inflation_time_s'],0.)

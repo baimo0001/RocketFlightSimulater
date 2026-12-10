@@ -1,0 +1,22 @@
+[
+  {
+    "project": "project_A.json",
+    "csv": "altimeter_A.csv",
+    "time_column": "time_s",
+    "altitude_column": "altitude_m",
+    "time_unit": "s",
+    "altitude_unit": "m",
+    "launch_time_s": 2.0,
+    "altitude_offset_m": 100.0
+  },
+  {
+    "project": "project_B.json",
+    "csv": "altimeter_B.csv",
+    "time_column": "time_s",
+    "altitude_column": "altitude_m",
+    "time_unit": "s",
+    "altitude_unit": "m",
+    "launch_time_s": 2.0,
+    "altitude_offset_m": 100.0
+  }
+]

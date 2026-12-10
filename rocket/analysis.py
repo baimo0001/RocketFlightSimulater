@@ -41,7 +41,8 @@ def analyze(p, motor):
             'stability_initial_cal': (cp-cg0)/d, 'stability_burnout_cal': (cp-cgf)/d,
             'peak_thrust_weight': float(max(motor.thrust))/(m0*G0),
             'structure': structural,
-            'notes': ['压心采用圆锥头锥、等直径箭身、3/4片梯形尾翼的 Barrowman 小迎角近似。',
+            'notes': ['压心采用轴对称头锥、圆台收缩段及3/4片梯形尾翼的 Barrowman 小迎角近似；收缩段保留负法向力梯度。',
+                      '几何形状不自动改写质量、重心或惯量，请按实际部件填写质量表及等效尺寸。',
                       '干质量表不含发动机；发动机干质量与推进剂各计入一次。',
                       '壳体计算质量仅作参考，不自动加入整箭质量；需自行在质量表中填写。',
                       '结构为内压薄壁近似及端盖轴向载荷的连接件校核，未包含热效应和应力集中。']}

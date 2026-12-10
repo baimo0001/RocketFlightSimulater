@@ -16,7 +16,7 @@ from rocket.pipeline import run_project
 ROOT=Path(__file__).parent.resolve()
 
 
-def make_properties(p,matched):
+def make_properties(p,matched,mass_step_s=.002):
     b,m=p['body'],p['motor'];motor=build_motor(p)
     parts=b['parts'];dry=sum(x['mass_kg'] for x in parts)
     values={'name':p['name'],'matched':str(matched).lower(),'diameter':b['diameter_m'],'length':b['length_m'],
@@ -28,7 +28,12 @@ def make_properties(p,matched):
             'fin_thickness':b.get('fin_thickness_m', .001),
             'fin_profile':b.get('fin_profile', 'square'),
             'rail':p['launch']['rail_length_m'],'altitude':p['launch']['altitude_m'],'cd':b['drag_coefficient']}
-    times=np.unique(np.r_[motor.time,np.arange(0,motor.duration,.002)])
+    values.update(nose_shape=b.get('nose_shape','conical'),transition_length=b.get('transition_length_m',0.),
+                  transition_position=b.get('transition_position_m') if b.get('transition_position_m') is not None else b['length_m']-b.get('transition_length_m',0.),
+                  aft_diameter=b.get('aft_diameter_m') or b['diameter_m'],
+                  lug_count=b.get('launch_lug_count',0),lug_outer=b.get('launch_lug_outer_diameter_m',.005),
+                  lug_inner=b.get('launch_lug_inner_diameter_m',.003),lug_length=b.get('launch_lug_length_m',.02))
+    times=np.unique(np.r_[motor.time,np.arange(0,motor.duration,mass_step_s)])
     rows=[motor.at(float(t)) for t in times]
     values['times']=','.join(f'{t:.12g}' for t in times)
     values['forces']=','.join(f'{row[0]:.12g}' for row in rows)

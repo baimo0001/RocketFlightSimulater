@@ -1,0 +1,54 @@
+{
+  "data_kind": "synthetic",
+  "fitted_k": 1.299254839,
+  "expected_k": 1.3,
+  "k_absolute_difference": 0.0007451609999999942,
+  "calibrated_project": "calibration/project.json",
+  "overlay": "calibration/calibration.png",
+  "dispersion_report": "dispersion/report.html",
+  "trials_completed": 48,
+  "valid_landings": 48,
+  "raw_thrust_points": 351,
+  "holdout": "holdout/leave_one_out.json",
+  "scope": "Production-model synthetic workflow example; not real-flight validation.",
+  "holdout_results": [
+    {
+      "held_out": "altimeter_A.csv",
+      "held_out_sha256": "e2bff4383e7d3930f3b7523d211582007a4c1a8b87e73797c93edb4191e32807",
+      "training_sha256": [
+        "8f4711a8460de0e846782cd8163315035e4377185b0fd023ab09295d3f41d84a"
+      ],
+      "fitted": false,
+      "k": 1.299815862,
+      "source_name": "altimeter_A.csv",
+      "source_sha256": "e2bff4383e7d3930f3b7523d211582007a4c1a8b87e73797c93edb4191e32807",
+      "metrics": {
+        "measured_apogee_m": 202.737051,
+        "simulated_apogee_m": 202.6981658702406,
+        "apogee_difference_m": -0.03888512975942149,
+        "apogee_time_difference_s": 0.10555124605078348,
+        "ascent_rmse_m": 0.07854866676585101,
+        "ascent_comparison_points": 125
+      }
+    },
+    {
+      "held_out": "altimeter_B.csv",
+      "held_out_sha256": "8f4711a8460de0e846782cd8163315035e4377185b0fd023ab09295d3f41d84a",
+      "training_sha256": [
+        "e2bff4383e7d3930f3b7523d211582007a4c1a8b87e73797c93edb4191e32807"
+      ],
+      "fitted": false,
+      "k": 1.299254839,
+      "source_name": "altimeter_B.csv",
+      "source_sha256": "8f4711a8460de0e846782cd8163315035e4377185b0fd023ab09295d3f41d84a",
+      "metrics": {
+        "measured_apogee_m": 196.95090800000003,
+        "simulated_apogee_m": 196.98715894544958,
+        "apogee_difference_m": 0.03625094544955232,
+        "apogee_time_difference_s": 0.03227307336226026,
+        "ascent_rmse_m": 0.08660293849343033,
+        "ascent_comparison_points": 126
+      }
+    }
+  ]
+}

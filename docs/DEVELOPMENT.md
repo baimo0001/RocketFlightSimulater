@@ -2,7 +2,7 @@
 
 Python 入口是 `app.py`。Windows 和 macOS 图形界面使用 Tkinter/ttk，绘图使用 Matplotlib，数值计算使用 NumPy 和 SciPy。图形界面和命令行共用计算入口。
 
-蒙特卡洛模块分别为 `spatial.py`（平移飞行）、`dispersion.py`（抽样和spawn进程池）、`dispersion_stats.py`（统计）、`dispersion_report.py`（导出）和 `dispersion_ui.py`（Tk控制器）。入口在参数解析前调用 `multiprocessing.freeze_support()`；不能将线程中的GUI对象传入工作进程。GUI回归文件在macOS逐测试独立进程执行，`tools/smoke_package.py` 还会检查冻结程序的1/2进程复现和真实落点窗口。
+普通仿真和落点散布都调用 `kernel.py`，`spatial.py` 仅适配散布输入输出。`dispersion.py` 负责抽样和spawn进程池，`dispersion_stats.py` 负责统计，`dispersion_report.py` 负责导出，`dispersion_ui.py` 负责Tk交互。入口在参数解析前调用 `multiprocessing.freeze_support()`；不能将线程中的GUI对象传入工作进程。GUI回归在所有平台逐测试独立进程执行，`tools/smoke_package.py` 还会检查冻结程序的1/2进程复现和真实落点窗口。
 
 可用 `python -m tools.benchmark_dispersion --trials 1000 --workers 4 --output validation/mc-benchmark` 测量完整GUI运行。记录包含计算耗时、连同绘图导出的总耗时及10ms心跳实际间隔；窗口需先映射所有者再创建Toplevel，避免截图或测量时被主窗遮挡。保留异常轮次，不只发布最好的一次。
 
@@ -12,14 +12,17 @@ Python 入口是 `app.py`。Windows 和 macOS 图形界面使用 Tkinter/ttk，�
 | `rocket/plot_view.py` | 后台绘制曲线，向 Tk 提交完整图像，保留图表导航 |
 | `rocket/project.py` | 项目格式、参数校验、文件加载与保存 |
 | `rocket/pipeline.py` | 运行一次仿真并返回输入快照、分析及飞行结果 |
-| `rocket/flight.py`、`rocket/analysis.py` | 飞行事件积分、质量与静稳定、结构校核 |
+| `rocket/flight.py`、`rocket/spatial.py` | 普通仿真与散布的兼容入口 |
+| `rocket/kernel.py`、`rocket/dynamics.py` | 共用事件积分、平动及箭轴姿态方程 |
+| `rocket/environment.py`、`rocket/wind.py`、`rocket/mass.py`、`rocket/recovery.py` | 环境、风场、质量惯量与回收接口 |
+| `rocket/geometry.py`、`rocket/aerodynamics.py`、`rocket/analysis.py` | 共用外形、气动关联式、静稳定与结构校核 |
 | `rocket/report.py` | PNG、CSV、JSON 和 HTML 报告 |
 | `tests/`、`tools/` | 回归测试与外部对照适配器 |
 
 ## 验证改动
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m tools.ci_tests
 .\.venv\Scripts\python.exe validate_matrix.py
 ```
 
@@ -61,7 +64,7 @@ bash build_macos.sh
 .venv/bin/python tools/smoke_package.py release/NebulaRocket-macOS-*.zip
 ```
 
-构建生成 `dist/NebulaRocket.app` 及对应架构的 ZIP。发布流程分别在 Windows、macOS Apple 芯片和 macOS Intel 运行器上打包。每份 ZIP 都会在解压后启动应用，打开两个示例，验证三个曲线页及报告导出。
+构建生成 `dist/NebulaRocket.app` 及对应架构的 ZIP。发布流程分别在 Windows、macOS Apple 芯片和 macOS Intel 运行器上打包。每份 ZIP 都会在解压后启动应用，打开四个示例，验证四个曲线页及报告导出；同时核对文档副本、许可证和公开合成数据的导入、标定及散布流程。
 
 提交内容以源码、公开示例、文档和测试为主。`.gitignore` 已忽略构建产物、虚拟环境、运行日志和本地验证输出。
 

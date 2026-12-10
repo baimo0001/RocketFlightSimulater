@@ -3,6 +3,7 @@ import json
 import math
 from pathlib import Path
 from .aerodynamics import AERO_DEFAULTS
+from .geometry import GEOMETRY_DEFAULTS, NOSE_SHAPES, contraction
 
 WIND_DEFAULTS = dict(mode='power', speed_m_s=0., direction_deg=0., reference_height_m=10.,
                      shear_exponent=.14, table=[], gust_enabled=False, gust_fraction=.15,
@@ -21,7 +22,7 @@ class ProjectError(ValueError):
 
 def default_project():
     return {
-        'schema_version': 2, 'name': '演示demo单级模型火箭',
+        'schema_version': 3, 'name': '演示demo单级模型火箭',
         'notes': '只供演示用。',
         'motor': {
             'mode': 'curve',
@@ -39,7 +40,7 @@ def default_project():
             'nozzle_efficiency': .9, 'ambient_pressure_pa': 101325.,
         },
         'body': {'diameter_m': .05, 'length_m': .85, 'nose_length_m': .18,
-                 **AERO_DEFAULTS,
+                 **AERO_DEFAULTS, **GEOMETRY_DEFAULTS,
                  'drag_coefficient': .5, 'fin_count': 3, 'fin_root_m': .15,
                  'fin_tip_m': .07, 'fin_span_m': .07, 'fin_sweep_m': .06,
                  'fin_position_m': .65,
@@ -68,8 +69,8 @@ def default_project():
 
 
 def validate_project(p):
-    if not isinstance(p, dict) or isinstance(p.get('schema_version'),bool) or p.get('schema_version') not in (1,2):
-        raise ProjectError('项目版本不支持（需要 schema_version=1 或 2）')
+    if not isinstance(p, dict) or isinstance(p.get('schema_version'),bool) or p.get('schema_version') not in (1,2,3):
+        raise ProjectError('项目版本不支持（需要 schema_version=1、2 或 3）')
     p = without_source_fields(p)
 
     def walk(value, template, path=''):
@@ -121,6 +122,22 @@ def validate_project(p):
         raise ProjectError('motor：压力有效区间上下限颠倒')
     positive('body', 'diameter_m', 'length_m', 'nose_length_m', 'fin_root_m', 'fin_tip_m', 'fin_span_m')
     positive('body', 'drag_coefficient', 'fin_sweep_m', zero=True)
+    positive('body', 'transition_length_m', zero=True)
+    if b['nose_shape'] not in NOSE_SHAPES:
+        raise ProjectError('头锥形状须为圆锥、抛物线或半椭圆')
+    for key in ('transition_position_m', 'aft_diameter_m'):
+        value = b[key]
+        if value is not None and (isinstance(value,bool) or not isinstance(value,(float,int)) or not math.isfinite(value) or value<0 or key=='aft_diameter_m' and value==0):
+            raise ProjectError('收缩段位置须非负、后段直径须为正数，或留空')
+    transition = contraction(b)
+    aft_diameter = 2*transition.aft_radius_m if transition else b['diameter_m']
+    if transition:
+        if not b['nose_length_m'] <= transition.position_m or transition.end_m>b['length_m']+1e-12:
+            raise ProjectError('收缩段须位于头锥之后，且末端不能超出整箭总长')
+        if not 0 < aft_diameter < b['diameter_m']:
+            raise ProjectError('启用收缩段时，后段直径须小于前段直径')
+        if b['fin_position_m'] < transition.end_m-1e-12 and b['fin_position_m']+b['fin_root_m'] > transition.position_m+1e-12:
+            raise ProjectError('尾翼根弦不能跨越收缩段；请放在前段或后段等径箭身上')
     positive('body', 'surface_roughness_m', 'powered_base_diameter_m', zero=True)
     positive('body', 'fin_thickness_m')
     positive('body', 'drag_scale')
@@ -138,12 +155,12 @@ def validate_project(p):
     if b['fin_profile'] not in ('square', 'rounded', 'airfoil'):
         raise ProjectError('body.fin_profile：请选择 square、rounded 或 airfoil')
     if (b['surface_roughness_m'] > .01 or b['fin_thickness_m'] > min(b['fin_root_m'], b['fin_tip_m'])
-            or b['powered_base_diameter_m'] > b['diameter_m']):
+            or b['powered_base_diameter_m'] > aft_diameter):
         raise ProjectError('气动几何：粗糙度须≤10 mm，翼厚不能大于弦长，发动机尾部直径不能大于箭体直径')
     if b['nose_length_m'] >= b['length_m'] or b['fin_position_m'] < b['nose_length_m'] or b['fin_position_m']+b['fin_root_m'] > b['length_m']:
         raise ProjectError('body：头锥或尾翼位置超出箭体范围')
     if b['fin_count'] not in [3, 4]:
-        raise ProjectError('body.fin_count：首版支持 3 或 4 片尾翼')
+        raise ProjectError('body.fin_count：支持 3 或 4 片尾翼')
     if not b['parts']:
         raise ProjectError('body.parts：至少需要一个干质量部件（不含发动机）')
     for i, part in enumerate(b['parts']):
@@ -192,7 +209,8 @@ def validate_project(p):
         raise ProjectError('喷口位置须为头尖起的有效非负坐标，留空假定在箭尾')
     if not -500 <= l['altitude_m'] <= 19000 or not 250 <= l['temperature_k'] <= 320:
         raise ProjectError('launch：海拔范围 -500~19000 m，海平面温度范围 250~320 K')
-    positive('launch', 'rail_length_m', 'sea_level_pressure_pa')
+    positive('launch', 'rail_length_m', zero=True)
+    positive('launch', 'sea_level_pressure_pa')
     if not -60 <= l['temperature_offset_k'] <= 60 or not 200 <= l['temperature_k']+l['temperature_offset_k'] <= 360:
         raise ProjectError('温度偏差超出模型范围')
     if l['ground_pressure_pa'] is not None and (isinstance(l['ground_pressure_pa'],bool) or not isinstance(l['ground_pressure_pa'],(int,float)) or not math.isfinite(l['ground_pressure_pa']) or not 1000 <= l['ground_pressure_pa'] <= 120000):
@@ -254,9 +272,9 @@ def without_source_fields(project):
     """Migrate only newly introduced fields; missing original inputs stay errors."""
     updated = dict(project)
     legacy = project.get('schema_version',1)==1
-    updated['schema_version']=2
+    updated['schema_version']=3
     if isinstance(project.get('body'), dict):
-        updated['body'] = {**AERO_DEFAULTS, **project['body']}
+        updated['body'] = {**AERO_DEFAULTS, **GEOMETRY_DEFAULTS, **project['body']}
     for group in ('motor', 'structure'):
         if not isinstance(project.get(group), dict):
             continue
