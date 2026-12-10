@@ -1,0 +1,2 @@
+# ORK fixtures may be XML or ZIP; preserve native export bytes for SHA-256 checks.
+tests/fixtures/ork/*.ork -text

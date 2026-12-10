@@ -77,3 +77,11 @@ class LaunchRulesTests(unittest.TestCase):
         self.assertEqual(report['mandatory_mach_false_positive_floor'],.18)
         self.assertFalse(report['acceptance']['false_positive_below_10_percent'])
 
+    def test_zero_speed_apogee_opening_has_no_defined_flight_path_angle(self):
+        from rocket.kernel import integrate_flight
+        from rocket.motor import build_motor
+        p=default_project();p['attitude']['mode']='B';p['recovery']['delay_s']=0.
+        summary=integrate_flight(p,build_motor(p),retain_samples=False)['summary']
+        self.assertLess(summary['deployment_speed_m_s'],1e-9)
+        self.assertIsNone(summary['deployment_flight_path_angle_deg'])
+

@@ -72,6 +72,8 @@ class DispersionTests(unittest.TestCase):
         self.assertEqual(first['summary']['counts']['invalid_model'],sum(not r['assessment']['model_valid'] for r in first['trials']))
         self.assertEqual(first['summary']['validity']['assessed'],5)
         self.assertTrue(all('rules' in r['assessment'] for r in first['trials']))
+        from rocket.launch_rules import METRICS
+        self.assertTrue(all(set(METRICS)<=set(r) for r in first['trials']))
         self.assertEqual(project, original)
         self.assertEqual([r['index'] for r in first['trials']], list(range(1, 6)))
         json.dumps(second, allow_nan=False)

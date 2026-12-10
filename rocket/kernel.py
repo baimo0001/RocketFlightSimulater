@@ -50,7 +50,8 @@ def integrate_flight(project,motor,environment=None,cancel=None,models=None,
             horizontal=math.hypot(float(value[3]),float(value[4]))
             deployment_diagnostics.update({prefix+'_speed_m_s':events[-1]['speed_m_s'],
                 prefix+'_airspeed_m_s':detail['speed'],
-                prefix+'_flight_path_angle_deg':math.degrees(math.atan2(float(value[5]),horizontal)),
+                prefix+'_flight_path_angle_deg':(math.degrees(math.atan2(float(value[5]),horizontal))
+                    if events[-1]['speed_m_s']>1e-9 else None),
                 prefix+'_time_s':float(time)})
     event('ignition',0.,state);check_cancel()
     end=q['max_time_s'];knots=sorted(set(map(float,motor.time))|{motor.burnout_time})
