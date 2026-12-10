@@ -25,7 +25,13 @@ class DeliveryTests(unittest.TestCase):
             self.assertEqual(saved['completed'], 4)
             self.assertEqual(saved['workers'], 2)
             self.assertEqual(saved['config']['seed'], 88)
-            self.assertEqual(saved['summary']['counts']['valid_landings'], 4)
+            self.assertEqual(sum(r['status']=='landed' for r in saved['trials']),4)
+            self.assertEqual(saved['summary']['validity']['assessed'],4)
+            self.assertEqual(saved['summary']['counts']['valid_landings'],sum(r['assessment']['model_valid'] for r in saved['trials']))
+            self.assertIn('离轨攻角',(out/'report.html').read_text(encoding='utf-8'))
+            with (out/'trials.csv').open(encoding='utf-8-sig') as stream:
+                header=next(csv.reader(stream))
+            self.assertTrue({'rail_exit_alpha_deg','rail_exit_wind_speed_ratio','launch_flags'}<=set(header))
             self.assertTrue((out/'landing.geojson').is_file())
             self.assertTrue((out/'map.html').is_file())
 

@@ -246,16 +246,15 @@ def _run_trial(index, environment):
     try:
         models = _worker_models_factory(_worker_project,environment) if _worker_models_factory else None
         flight = simulate_spatial(_worker_project, _worker_motor, environment, _worker_cancel,models=models)
-        flags=[]
-        if not flight['valid_subsonic']:flags.append('subsonic_range_exceeded')
-        if not flight['statically_stable']:flags.append('nonpositive_static_margin')
-        if flight['max_alpha_deg']>15:flags.append('small_angle_extrapolation')
+        assessment=flight['assessment']
         return dict(index=index, inputs=environment, valid=bool(flight['status'] == 'landed'
-                    and flight['valid_subsonic'] and flight['statically_stable']),error=None,model_flags=flags,
+                    and assessment['model_valid']),error=None,model_flags=assessment['model_flags'],
+                    launch_flags=assessment['launch_flags'],assessment=assessment,
                     **{key: flight[key] for key in ('status', 'east_m', 'north_m', 'apogee_m',
                          'deployment_altitude_m', 'flight_time_s', 'max_mach', 'warnings',
                          'rail_exit_speed_m_s','landing_speed_m_s','landing_energy_j','opening_load_estimate_n',
-                         'main_deployment_altitude_m','max_alpha_deg','max_rotation_step_period_fraction')})
+                         'main_deployment_altitude_m','max_alpha_deg','max_alpha_time_s','max_alpha_dynamic_pressure_pa','max_rotation_step_period_fraction',
+                         'rail_exit_alpha_deg','rail_exit_wind_speed_m_s','rail_exit_wind_speed_ratio','minimum_static_margin_cal')})
     except Exception as error:
         if _worker_cancel.is_set():
             raise ProjectError('计算已取消') from error

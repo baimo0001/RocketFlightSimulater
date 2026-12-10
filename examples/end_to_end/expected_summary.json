@@ -7,7 +7,7 @@
   "overlay": "calibration/calibration.png",
   "dispersion_report": "dispersion/report.html",
   "trials_completed": 48,
-  "valid_landings": 48,
+  "valid_landings": 0,
   "raw_thrust_points": 351,
   "holdout": "holdout/leave_one_out.json",
   "scope": "Production-model synthetic workflow example; not real-flight validation.",
@@ -50,5 +50,8 @@
         "ascent_comparison_points": 126
       }
     }
-  ]
+  ],
+  "diagnostic_landings": 48,
+  "numerical_landings": 48,
+  "screening_version": "1.6.0"
 }

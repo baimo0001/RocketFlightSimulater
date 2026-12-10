@@ -96,3 +96,7 @@ macOS 将解释器替换为 `.venv/bin/python`。便携程序同样支持这些�
 回归验证包括无风竖直情形与原求解器对照、风向旋转对称性、不同开伞模式、质量/推力/密度影响、半步长收敛、取消与种子复现，以及冻结程序的真实多进程和图表导出。Windows 1000 次演示的原始耗时和界面心跳见 [1.3.0 测速记录](releases/v1.3.0-performance.json)；不能把某台电脑的数字当作所有项目和平台的运行保证。
 
 力学背景可参考 [NASA 模型火箭飞行说明](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/flight-of-a-model-rocket/) 和 [NASA 阻力方程](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/flight-equations-with-drag/)。样本覆盖与统计置信概念的区别可参考 [NIST 二元区域说明](https://itl.nist.gov/div898/software/dataplot/refman1/auxillar/bvntolpl.htm)。
+
+## v1.6.0：模型有效性与发射条件
+
+概览与报告新增离轨速度、离轨攻角、开伞前最大攻角、相对空气Mach、离轨风速比和最小静裕度。按全部已完成样本汇总提示，逐次CSV/JSON保留原因；大攻角外推等越界落点只作诊断，不计入有效样本椭圆、风险区比例及收敛判定。低离轨速度、过大风速比和不足静裕度单独提示复核，详见[规则和口径](VALIDITY.md)。

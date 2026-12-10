@@ -177,6 +177,9 @@ def summary_text(result, include_overview=True):
     if not include_overview:
         overview_labels = ('状态：', '最高高度：', '最大速度：', '仿真时长：', '落地速度：')
         lines = [line for line in lines if not line.startswith(overview_labels)]
+    if f.get('assessment'):
+        from .validity import flight_lines
+        lines = flight_lines(s, f['assessment'])+['']+lines
     return '\n'.join(lines)
 
 

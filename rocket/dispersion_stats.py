@@ -139,7 +139,9 @@ def summarize_trials(rows, config):
     distances = np.hypot(points[:, 0], points[:, 1])
     ellipse = _ellipse(points) if landed else None
     deployment = _deployment(landed)
+    from .validity import summarize_diagnostics
     return {
+        'validity': summarize_diagnostics(rows),
         "counts": {
             "requested": config["trials"], "completed": len(rows), "valid_landings": len(landed),
             "failed": failed, "non_landed": non_landed, "invalid_model": invalid_model,

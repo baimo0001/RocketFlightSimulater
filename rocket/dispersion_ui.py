@@ -81,6 +81,7 @@ def _percent(value):
 
 
 def _summary(result):
+    from .validity import dispersion_lines
     config = result['config']
     stats = result['summary']
     counts = stats['counts']
@@ -144,6 +145,8 @@ def _summary(result):
     for zone in config['risk_zones']:
         lines.append(f"{zone['name']}  ·  东 {zone['east_m']} m  ·  北 {zone['north_m']} m  ·  "
                      f"半径 {zone['radius_m']} m")
+    if stats.get('validity'):
+        lines[0:0]=dispersion_lines(stats['validity'])+['']
     return '\n'.join(lines)
 
 

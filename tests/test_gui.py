@@ -14,6 +14,20 @@ from rocket.gui import App
 
 
 class GuiTests(unittest.TestCase):
+    def test_results_and_preflight_expose_angle_and_launch_warnings(self):
+        from tools.validate_3d import wind_project
+        p=wind_project(2.,8.);p['attitude']['mode']='B'
+        self.app.load_into_form(p)
+        self.app.apply_result(run_project(p))
+        self.assertIn('模型越界',self.app.results_banner.get())
+        self.assertIn('超限',self.app.result_metrics['rail_exit_alpha_deg'].get())
+        self.assertIn('偏低',self.app.result_metrics['rail_exit_speed_m_s'].get())
+        self.assertIn('离轨处风速/离轨地速',self.app.result_text.get('1.0','end'))
+        with patch('rocket.gui.messagebox.showwarning') as warning:
+            self.app.check()
+            self.assertTrue(warning.called)
+            self.assertIn('仅检查至离轨',warning.call_args.args[1])
+
     def test_three_dimensional_inputs_survive_form_and_project_roundtrip(self):
         from rocket.project import save_project,load_project
         self.app.variables['attitude.mode'].set('B 档 · 五自由度')

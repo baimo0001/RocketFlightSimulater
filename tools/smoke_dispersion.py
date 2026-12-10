@@ -54,7 +54,9 @@ def start_gui_smoke(app, directory):
             try:
                 export.result()
                 result = panel.result
-                assert result['completed'] == 6 and result['summary']['counts']['valid_landings'] == 6
+                assert result['completed'] == 6 and sum(r['status']=='landed' for r in result['trials']) == 6
+                assert result['summary']['validity']['assessed']==6
+                assert '离轨攻角' in panel.summary_text.get('1.0','end')
                 snapshot = dict(ok=True, version=result['version'], plots=frames,
                                 completed=result['completed'], seed=result['config']['seed'], workers=result['workers'])
                 (directory / 'smoke.json').write_text(json.dumps(snapshot, indent=2), encoding='utf-8')

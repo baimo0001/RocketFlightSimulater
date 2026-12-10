@@ -35,9 +35,11 @@ def run_example(output,trials=48,workers=2,with_holdout=False):
                  calibrated_project='calibration/project.json',overlay='calibration/calibration.png',
                  dispersion_report='dispersion/report.html',
                  trials_completed=trials_result['completed'],valid_landings=trials_result['summary']['counts']['valid_landings'],
+                 diagnostic_landings=trials_result['summary']['counts']['invalid_model'],
+                 numerical_landings=sum(r['status']=='landed' for r in trials_result['trials']),
                  raw_thrust_points=len(fitted['project']['motor']['measurement']['raw_samples']))
-    if trials_result['completed']!=trials or summary['valid_landings']!=trials:
-        raise AssertionError('Synthetic dispersion did not complete with valid landings')
+    if trials_result['completed']!=trials or summary['numerical_landings']!=trials:
+        raise AssertionError('Synthetic dispersion did not complete numerically; inspect trial errors')
     if with_holdout:
         run('leave_one_out',['--project',DATA/'project_A.json','--leave-one-out',DATA/'leave_one_out.json',
                             '--median-window','5','--export',output/'holdout'])

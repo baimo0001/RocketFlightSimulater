@@ -25,7 +25,8 @@ MODEL_NOTE = (
     "不含地形、滚转、科氏力或多级。"
 )
 STATISTICS_NOTE = (
-    "统计仅包含亚声速且符合静稳定要求的已落地样本。"
+    "有效统计仅包含Mach<0.8、离轨及开伞前自由飞行攻角≤10°、静稳定裕度为正的已落地样本。"
+    "发射条件筛查提示另行计数；数值落地不等于模型有效。"
     "95% 椭圆由样本校准，表示本次样本覆盖范围，不能用作均值置信区间或实际安全边界。"
     "风险区为用户指定的圆，命中率以有效落点数为分母，不代表对水域、道路或人群的识别。"
     "Spearman 秩相关量化关联程度，无法据此确定因果关系或方差贡献。"
@@ -52,8 +53,9 @@ _TRIAL_COLUMNS = (
     "index", "valid", "status", "east_m", "north_m", "apogee_m",
     "deployment_altitude_m", "flight_time_s", "max_mach", "error",
     'rail_exit_speed_m_s','landing_speed_m_s','landing_energy_j','opening_load_estimate_n',
-    'main_deployment_altitude_m','max_alpha_deg','max_rotation_step_period_fraction',
-    'model_flags',
+    'main_deployment_altitude_m','max_alpha_deg','max_alpha_time_s','max_alpha_dynamic_pressure_pa','max_rotation_step_period_fraction',
+    'rail_exit_alpha_deg','rail_exit_wind_speed_m_s','rail_exit_wind_speed_ratio','minimum_static_margin_cal',
+    'model_flags','launch_flags',
 )
 _COLOR = "#087f8c"
 _ACCENT = "#b27626"
@@ -76,6 +78,11 @@ def _scatter(ax, result, landed):
                    s=12, alpha=0.6, color=_COLOR, label=f"有效落点（{len(landed)}）")
     else:
         _empty(ax, "没有有效落点")
+    diagnostic=[r for r in result['trials'] if not r['valid'] and r['status']=='landed'
+                and r.get('east_m') is not None and r.get('north_m') is not None]
+    if diagnostic:
+        ax.scatter([r['east_m']/axis_unit for r in diagnostic],[r['north_m']/axis_unit for r in diagnostic],
+                   marker='x',s=22,color='#b53333',label=f'模型越界诊断落点（{len(diagnostic)}，不计入椭圆）')
     ax.scatter(0, 0, marker="^", s=55, zorder=4, color="#243c51", label="发射点")
     ellipse = summary["ellipse"]
     if ellipse:
@@ -184,6 +191,9 @@ def _summary_html(result):
           counts["failed"], counts["non_landed"], counts["invalid_model"])],
     )
     output = f"<h2>试验状态</h2><p>{completed_title} · 随机种子 {result['config']['seed']}</p>{count_table}"
+    if summary.get('validity'):
+        from .validity import dispersion_lines
+        output += '<h2>模型有效性与发射条件</h2><pre>'+html.escape('\n'.join(dispersion_lines(summary['validity'])))+'</pre>'
     ellipse = summary["ellipse"]
     if ellipse:
         output += (

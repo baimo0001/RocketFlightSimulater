@@ -696,10 +696,12 @@ class App:
         strip.pack(fill='x', pady=(0, 8))
         self.result_metrics = {}
         for i, (key, title) in enumerate([('apogee_m','最高高度'), ('max_speed_m_s','最大速度'),
-                                          ('flight_time_s','仿真时长'), ('landing_speed_m_s','落地速度')]):
+                                          ('flight_time_s','仿真时长'), ('landing_speed_m_s','落地速度'),
+                                          ('rail_exit_speed_m_s','离轨速度'),('rail_exit_alpha_deg','离轨攻角'),
+                                          ('max_alpha_deg','最大攻角'),('max_mach','最大马赫数')]):
             card = ttk.Frame(strip, style='Metric.TFrame', padding=(12, 5))
-            card.grid(row=0, column=i, sticky='nsew', padx=(0, 5) if i < 3 else 0)
-            strip.columnconfigure(i, weight=1, uniform='metric')
+            card.grid(row=i//4, column=i%4, sticky='nsew', padx=(0, 5) if i%4 < 3 else 0,pady=(0,4))
+            strip.columnconfigure(i%4, weight=1, uniform='metric')
             ttk.Label(card, text=title, style='MetricCaption.TLabel').pack(anchor='w')
             value = tk.StringVar(value='—')
             self.result_metrics[key] = value
@@ -1073,10 +1075,19 @@ class App:
     def check(self):
         def action():
             from .motor import build_motor
+            from .kernel import integrate_flight
+            from .validity import flight_lines
 
             p = self.get_project(); m = build_motor(p)
             self.project = p; self.draw_schematic()
-            self.status.set(f'参数检查通过 · 总冲 {m.total_impulse_ns:.3f} N·s · 推进剂 {m.propellant_mass_kg*1000:.2f} g')
+            flight=integrate_flight(p,m,retain_samples=False,stop_at_rail_exit=True)
+            diagnostic=flight['assessment']
+            warning=bool(diagnostic['model_flags'] or diagnostic['launch_flags'])
+            self.status.set('发射条件检查完成 · '+('有提示，需复核' if warning else '未触发筛查提示'))
+            text='仅检查至离轨；完整飞行最大攻角和马赫数请运行仿真。\n\n'+'\n'.join(
+                line for line in flight_lines(flight['summary'],diagnostic)
+                if not line.startswith(('自由飞行最大攻角','最大攻角对应动压','最大相对空气马赫数')))
+            (messagebox.showwarning if warning else messagebox.showinfo)('发射条件检查',text,parent=self.root)
         self._guard(action)
 
     def import_motor(self):
@@ -1189,13 +1200,20 @@ class App:
             self._queue_poll()
 
     def apply_result(self, result):
+        from .validity import ALPHA_LIMIT_DEG, MACH_LIMIT, MIN_RAIL_SPEED_M_S
         self.result=result; self.stale=False
         flight = result['flight']
-        self.results_banner.set(STATUS_LABELS[flight['status']] + (' · 超出模型适用范围' if not flight['valid_subsonic'] else ' · 当前仿真结果'))
+        assessment=flight['assessment']
+        self.results_banner.set(STATUS_LABELS[flight['status']] +
+            (' · 模型越界，仅作诊断' if not assessment['model_valid'] else ' · 未触发模型越界项')+
+            (' · 发射条件需复核' if assessment['launch_flags'] else ''))
         for key, variable in self.result_metrics.items():
             value = flight['summary'][key]
-            unit = {'apogee_m': 'm', 'flight_time_s': 's'}.get(key, 'm/s')
-            variable.set(f'{value:.2f} {unit}' if value is not None else '—')
+            unit = {'apogee_m': 'm', 'flight_time_s': 's','rail_exit_alpha_deg':'°','max_alpha_deg':'°','max_mach':''}.get(key, 'm/s')
+            exceeded=(key in ('rail_exit_alpha_deg','max_alpha_deg') and value is not None and value>ALPHA_LIMIT_DEG
+                      or key=='max_mach' and value>=MACH_LIMIT)
+            suffix='\n超限' if exceeded else '\n偏低' if key=='rail_exit_speed_m_s' and value is not None and value<MIN_RAIL_SPEED_M_S else ''
+            variable.set((f'{value:.2f} {unit}'.rstrip()+suffix) if value is not None else '未取得')
         self.popout_button.state(['!disabled'])
         self.result_text.configure(state='normal'); self.result_text.delete('1.0','end')
         self.result_text.insert('1.0', summary_text(result, include_overview=False))

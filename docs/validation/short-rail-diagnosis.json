@@ -1,0 +1,186 @@
+{
+  "case": "1 m effective rail, 8 m/s steady north wind, 2 cal initial margin, constant Cd=0.5",
+  "reference_sha256": {
+    "input.properties": "146349300aa9eaedf6ee9866ebde8b6d1b6d6b9b484549575bec02a9c7e987b4",
+    "summary.csv": "2d6ab5a17de901f77e994dceef7e3842ac4efeb3fd6adf8027e9184522b07f1a",
+    "trajectory.csv": "4f6cc78aa50ab49693d2eae105361239b136916abd72431ac572d973216d297e",
+    "events.csv": "927060330a065920198e868d4079ffad3675e5b6237dee665f00cc0e4387b0e6"
+  },
+  "app": {
+    "summary": {
+      "apogee_m": 221.0361726151467,
+      "max_speed_m_s": 76.37362372533167,
+      "max_mach": 0.23277456325425988,
+      "flight_time_s": 51.87101693773907,
+      "landing_speed_m_s": 9.396716600048402,
+      "landing_vertical_speed_m_s": 4.929328844946875,
+      "landing_energy_j": 9.712811114778772,
+      "rail_exit_speed_m_s": 11.613069437302018,
+      "deployment_altitude_m": 219.863161630729,
+      "main_deployment_altitude_m": null,
+      "opening_load_estimate_n": 39.167278333520194,
+      "max_alpha_deg": 34.562141539249296,
+      "max_alpha_time_s": 0.19096863144739773,
+      "max_alpha_dynamic_pressure_pa": 121.79213004371339,
+      "max_dynamic_pressure_pa": 3816.895183704371,
+      "max_natural_frequency_rad_s": 22.652827737831373,
+      "minimum_static_margin_cal": 1.9999999999999996,
+      "minimum_damping_ratio": 0.06147264049818664,
+      "max_rotation_step_period_fraction": 0.03605309509485144,
+      "rail_exit_alpha_deg": 34.562141539249296,
+      "rail_exit_wind_speed_m_s": 8.0,
+      "rail_exit_wind_speed_ratio": 0.6888790291999307
+    },
+    "assessment": {
+      "model_valid": false,
+      "model_flags": [
+        "rail_angle_exceeded",
+        "small_angle_extrapolation"
+      ],
+      "launch_flags": [
+        "low_rail_speed",
+        "high_wind_ratio"
+      ],
+      "attitude_mode": "B",
+      "thresholds": {
+        "alpha_deg": 10.0,
+        "mach": 0.8,
+        "rail_speed_m_s": 15.0,
+        "wind_speed_ratio": 0.2,
+        "static_margin_cal": 1.0
+      }
+    },
+    "north_m": -260.4569949265863,
+    "deployment_time_s": 7.266403660917224,
+    "deployment_state": [
+      91.06035022538263,
+      219.863161630729,
+      8.744154179515203,
+      -4.691844847561158
+    ]
+  },
+  "openrocket": {
+    "summary": {
+      "apogee_m": 231.596342076,
+      "max_ascent_speed_m_s": 75.1524987578,
+      "initial_mass_kg": 0.244999814346,
+      "initial_cg_m": 0.529627616601,
+      "cp_m": 0.629537927159,
+      "total_impulse_ns": 23.7,
+      "burn_time_s": 1.5,
+      "launch_rod_speed_m_s": 11.6309716328,
+      "flight_time_s": 53.9215936449,
+      "east_m": 0.00111187431767,
+      "north_m": -310.450927521,
+      "distance_m": 310.450927523,
+      "max_mach": 0.231312696644,
+      "effective_rail_m": 1.0,
+      "initial_inertia_kg_m2": 0.0296352040731,
+      "initial_time_s": 0.0004
+    },
+    "deployment_time_s": 7.463999999999454,
+    "deployment_state": [
+      56.899967345942315,
+      230.22059832604634,
+      4.946716732489982,
+      -5.059636726732044
+    ]
+  },
+  "signed_north_difference_m": 49.99393259441371,
+  "decomposition": {
+    "deployment_position_difference_m": 34.16038287944032,
+    "steady_wind_descent_duration_difference_m": 14.823842944629575,
+    "descent_transient_remainder_m": 1.0097067703438114
+  },
+  "independent_descent": {
+    "app": {
+      "time_s": 44.60461327750286,
+      "north_m": -260.45699492873814
+    },
+    "reference": {
+      "time_s": 46.46223789784989,
+      "north_m": -310.18319685158457
+    },
+    "app_north_residual_m": -2.1518644643947482e-09,
+    "reference_north_residual_m": 0.267730669415414,
+    "reference_velocity_window_sensitivity_m": 1.295910578846815e-08
+  },
+  "body_to_chute_cda_ratio": 0.006817692390602851,
+  "ablations": [
+    {
+      "name": "baseline",
+      "apogee_m": 221.0361726151467,
+      "flight_time_s": 51.87101693773907,
+      "north_m": -260.4569949265863,
+      "range_difference": 0.16103650581849172,
+      "north_change_from_baseline_m": 0.0
+    },
+    {
+      "name": "tight_DOP853",
+      "apogee_m": 221.03617261425651,
+      "flight_time_s": 51.87101693827238,
+      "north_m": -260.45699493691455,
+      "range_difference": 0.1610365057852231,
+      "north_change_from_baseline_m": -1.0328278676752234e-08
+    },
+    {
+      "name": "chute_only_drag",
+      "apogee_m": 221.0361726151467,
+      "flight_time_s": 51.72154785533857,
+      "north_m": -259.23288982375493,
+      "range_difference": 0.16497949646309418,
+      "north_change_from_baseline_m": 1.224105102831345
+    },
+    {
+      "name": "half_pitch_damping",
+      "apogee_m": 218.6125937918062,
+      "flight_time_s": 51.32081737433351,
+      "north_m": -252.10199666312752,
+      "range_difference": 0.18794896612299428,
+      "north_change_from_baseline_m": 8.354998263458754
+    },
+    {
+      "name": "double_pitch_damping",
+      "apogee_m": 225.17986948198387,
+      "flight_time_s": 52.814503781759385,
+      "north_m": -275.70170105517735,
+      "range_difference": 0.1119314628726572,
+      "north_change_from_baseline_m": -15.244706128591076
+    },
+    {
+      "name": "no_jet_damping",
+      "apogee_m": 220.75005534905446,
+      "flight_time_s": 51.81014306537969,
+      "north_m": -259.3642044281677,
+      "range_difference": 0.16455651623410772,
+      "north_change_from_baseline_m": 1.0927904984185943
+    }
+  ],
+  "interpretation": "Signed-coordinate decomposition is an identity; damping ablations are sensitivities, not proof of a unique aerodynamic cause. No k fitting.",
+  "reference_cp_observations": [
+    {
+      "time_s": 0.2500500000000014,
+      "cp_m": 0.5725843701837176,
+      "cg_m": 0.525429343444109,
+      "alpha_rad": 0.4379437966844478
+    },
+    {
+      "time_s": 0.5000500000000015,
+      "cp_m": 0.6289022723267641,
+      "cg_m": 0.5210064129067737,
+      "alpha_rad": 0.003098927256317592
+    },
+    {
+      "time_s": 1.0000500000000019,
+      "cp_m": 0.6289638901290892,
+      "cg_m": 0.5119779504264709,
+      "alpha_rad": 0.003394219630214644
+    },
+    {
+      "time_s": 1.5,
+      "cp_m": 0.6294403753324627,
+      "cg_m": 0.5045854862740302,
+      "alpha_rad": 0.0017419064972482895
+    }
+  ]
+}

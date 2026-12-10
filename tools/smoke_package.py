@@ -66,6 +66,9 @@ def smoke(archive):
             assert status['ok'] and status['plots'] == ['flight', 'motor', 'stability', 'aerodynamics'], status
             assert status['status'] == 'landed' and status['summary']['apogee_m'] > 0, status
             assert (output / 'report' / 'report.html').stat().st_size > 0
+            flight_json=json.loads((output/'report'/'result.json').read_text(encoding='utf-8'))['flight']
+            assert 'assessment' in flight_json and 'rail_exit_alpha_deg' in flight_json['summary']
+            assert '模型有效性与发射条件' in (output/'report'/'report.html').read_text(encoding='utf-8')
             expected={'flight.png','motor.png','stability.png','aerodynamics.png'}
             assert expected <= {path.name for path in (output/'report').glob('*.png')}
             with (output/'report'/'aerodynamics.csv').open(encoding='utf-8-sig',newline='') as stream:
@@ -103,7 +106,8 @@ def smoke(archive):
         subprocess.run([str(executable),'--project',str(public_output/'project.json'),'--monte-carlo','4','--workers','2',
             '--mc-config',str(public_data/'dispersion.json'),'--export',str(public_mc)],cwd=scratch,check=True,timeout=120)
         public_dispersion=json.loads((public_mc/'result.json').read_text(encoding='utf-8'))
-        assert public_dispersion['summary']['counts']['valid_landings']==4
+        assert sum(r['status']=='landed' for r in public_dispersion['trials'])==4
+        assert public_dispersion['summary']['validity']['assessed']==4
         assert public_dispersion['project']['body']['drag_scale']==public_result['project']['body']['drag_scale']
         print(f'{archive.name}: public HX711 import, synthetic calibration and calibrated dispersion passed',flush=True)
 
@@ -119,7 +123,10 @@ def smoke(archive):
                            cwd=scratch, check=True, timeout=120)
             result = json.loads((output/'result.json').read_text(encoding='utf-8'))
             assert result['version'] == expected_version, result.get('version')
-            assert result['completed'] == 6 and result['summary']['counts']['valid_landings'] == 6, result
+            assert result['completed'] == 6 and sum(r['status']=='landed' for r in result['trials']) == 6, result
+            assert result['summary']['validity']['assessed']==6
+            assert result['summary']['counts']['valid_landings']==sum(r['assessment']['model_valid'] for r in result['trials'])
+            assert '离轨攻角' in (output/'report.html').read_text(encoding='utf-8')
             assert (output/'map.html').is_file() and (output/'landing.geojson').is_file()
             assert len(list(output.glob('dispersion_*.png'))) == 3
             runs.append(result['trials'])
