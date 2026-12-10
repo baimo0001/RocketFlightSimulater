@@ -84,9 +84,20 @@ def flight_lines(summary, assessment):
     lines = ['模型有效性与发射条件',
              '模型范围：'+('未触发已检查的越界项（不代表实飞验证）' if assessment['model_valid'] else '超出范围，仅作诊断'),
              '发射条件：'+('有提示，需复核' if assessment['launch_flags'] else '未触发筛查提示')]
+    metric_flags = {
+        'rail_exit_speed_m_s': ('low_rail_speed', 'no_rail_exit'),
+        'rail_exit_alpha_deg': ('rail_angle_exceeded',),
+        'max_alpha_deg': ('small_angle_extrapolation',),
+        'max_mach': ('subsonic_range_exceeded',),
+        'rail_exit_wind_speed_ratio': ('high_wind_ratio',),
+        'minimum_static_margin_cal': ('nonpositive_static_margin', 'insufficient_static_margin'),
+    }
     for key, label, unit in METRICS:
         value = summary.get(key)
-        lines.append(f'{label}：'+('未取得' if value is None else f'{value:.4g} {unit}'.rstrip()))
+        flags = metric_flags.get(key, ())
+        marker = ('【超限】' if any(f in assessment['model_flags'] for f in flags) else
+                  '【需复核】' if any(f in assessment['launch_flags'] for f in flags) else '')
+        lines.append(f'{label}：'+('未取得' if value is None else f'{value:.4g} {unit}'.rstrip())+marker)
     lines += messages(assessment)
     if assessment['attitude_mode'] != 'B':
         lines.append('当前姿态为简化模式；A档离轨后攻角被设为零，固定轴模式不解姿态，不能据此验证姿态稳定，请用B档复核。')

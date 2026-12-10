@@ -20,13 +20,32 @@ class GuiTests(unittest.TestCase):
         self.app.load_into_form(p)
         self.app.apply_result(run_project(p))
         self.assertIn('模型越界',self.app.results_banner.get())
-        self.assertIn('超限',self.app.result_metrics['rail_exit_alpha_deg'].get())
-        self.assertIn('偏低',self.app.result_metrics['rail_exit_speed_m_s'].get())
-        self.assertIn('离轨处风速/离轨地速',self.app.result_text.get('1.0','end'))
+        text=self.app.result_text.get('1.0','end')
+        self.assertRegex(text,r'离轨攻角：[^\n]+【超限】')
+        self.assertRegex(text,r'离轨地速：[^\n]+【需复核】')
+        self.assertIn('离轨处风速/离轨地速',text)
+        self.assertTrue(self.app.result_text.tag_ranges('diagnostic_warning'))
         with patch('rocket.gui.messagebox.showwarning') as warning:
             self.app.check()
             self.assertTrue(warning.called)
             self.assertIn('仅检查至离轨',warning.call_args.args[1])
+
+    def test_warning_results_leave_plot_space_at_minimum_window_size(self):
+        from tools.validate_3d import wind_project
+        self.root.geometry('1000x650+20+20')
+        self.root.deiconify()
+        self.app.show_page('结果')
+        p=wind_project(2.,8.);p['attitude']['mode']='B'
+        self.app.apply_result(run_project(p))
+        self.root.update()
+        self.assertIn('模型越界',self.app.results_banner.get())
+        self.assertTrue(self.app.canvases)
+        canvas=self.app.canvases[0]
+        widget=canvas.get_tk_widget()
+        self.assertTrue(widget.winfo_ismapped())
+        self.assertGreater(widget.winfo_width(),100)
+        self.assertGreater(widget.winfo_height(),20)
+        self.wait_for(lambda: canvas.presented is not None)
 
     def test_three_dimensional_inputs_survive_form_and_project_roundtrip(self):
         from rocket.project import save_project,load_project

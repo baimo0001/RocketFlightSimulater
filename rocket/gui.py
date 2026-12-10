@@ -303,9 +303,17 @@ class App:
 
     def _place_workspace_sash(self, designing):
         height = self.workspace.winfo_height()
-        if height > 100 and designing != self.split_workspace:
-            self.split_workspace = designing
-            self.workspace.sashpos(0, int(height * (.53 if designing else .71)))
+        layout = (designing, height)
+        if height > 100 and layout != self.split_workspace:
+            self.split_workspace = layout
+            position = int(height * (.53 if designing else .71))
+            if not designing:
+                tab_chrome = self.main_tabs.winfo_reqheight() - max(
+                    tab.winfo_reqheight() for tab in (self.design_tab, self.motor_tab, self.simulation_tab))
+                # Borrow preview space on small screens before clipping charts.
+                minimum = self.simulation_tab.winfo_reqheight() + max(0, tab_chrome)
+                position = min(height - 60, max(position, minimum))
+            self.workspace.sashpos(0, position)
 
     def _window_resized(self, event):
         size = (event.width, event.height)
@@ -695,13 +703,13 @@ class App:
         strip = ttk.Frame(self.pages['结果'])
         strip.pack(fill='x', pady=(0, 8))
         self.result_metrics = {}
+        # Keep one fixed-height overview row. Model diagnostics belong in the
+        # scrollable summary so small windows still have room for the plot.
         for i, (key, title) in enumerate([('apogee_m','最高高度'), ('max_speed_m_s','最大速度'),
-                                          ('flight_time_s','仿真时长'), ('landing_speed_m_s','落地速度'),
-                                          ('rail_exit_speed_m_s','离轨速度'),('rail_exit_alpha_deg','离轨攻角'),
-                                          ('max_alpha_deg','最大攻角'),('max_mach','最大马赫数')]):
+                                          ('flight_time_s','仿真时长'), ('landing_speed_m_s','落地速度')]):
             card = ttk.Frame(strip, style='Metric.TFrame', padding=(12, 5))
-            card.grid(row=i//4, column=i%4, sticky='nsew', padx=(0, 5) if i%4 < 3 else 0,pady=(0,4))
-            strip.columnconfigure(i%4, weight=1, uniform='metric')
+            card.grid(row=0, column=i, sticky='nsew', padx=(0, 5) if i < 3 else 0)
+            strip.columnconfigure(i, weight=1, uniform='metric')
             ttk.Label(card, text=title, style='MetricCaption.TLabel').pack(anchor='w')
             value = tk.StringVar(value='—')
             self.result_metrics[key] = value
@@ -715,6 +723,7 @@ class App:
         self.result_text = tk.Text(left, width=30, font=ui.BODY_FONT, wrap='word',
                                    bg=ui.INPUT, fg=ui.TEXT, relief='flat', padx=11, pady=9,
                                    selectbackground=ui.SELECTED, state='disabled')
+        self.result_text.tag_configure('diagnostic_warning', foreground=ui.WARNING, font=ui.BOLD_FONT)
         summary_bar=ttk.Scrollbar(left,command=self.result_text.yview)
         summary_bar.pack(side='right',fill='y')
         self.result_text.configure(yscrollcommand=summary_bar.set)
@@ -1200,7 +1209,6 @@ class App:
             self._queue_poll()
 
     def apply_result(self, result):
-        from .validity import ALPHA_LIMIT_DEG, MACH_LIMIT, MIN_RAIL_SPEED_M_S
         self.result=result; self.stale=False
         flight = result['flight']
         assessment=flight['assessment']
@@ -1209,14 +1217,16 @@ class App:
             (' · 发射条件需复核' if assessment['launch_flags'] else ''))
         for key, variable in self.result_metrics.items():
             value = flight['summary'][key]
-            unit = {'apogee_m': 'm', 'flight_time_s': 's','rail_exit_alpha_deg':'°','max_alpha_deg':'°','max_mach':''}.get(key, 'm/s')
-            exceeded=(key in ('rail_exit_alpha_deg','max_alpha_deg') and value is not None and value>ALPHA_LIMIT_DEG
-                      or key=='max_mach' and value>=MACH_LIMIT)
-            suffix='\n超限' if exceeded else '\n偏低' if key=='rail_exit_speed_m_s' and value is not None and value<MIN_RAIL_SPEED_M_S else ''
-            variable.set((f'{value:.2f} {unit}'.rstrip()+suffix) if value is not None else '未取得')
+            unit = {'apogee_m': 'm', 'flight_time_s': 's'}.get(key, 'm/s')
+            variable.set(f'{value:.2f} {unit}' if value is not None else '未取得')
         self.popout_button.state(['!disabled'])
         self.result_text.configure(state='normal'); self.result_text.delete('1.0','end')
-        self.result_text.insert('1.0', summary_text(result, include_overview=False))
+        text = summary_text(result, include_overview=False)
+        self.result_text.insert('1.0', text)
+        for number, line in enumerate(text.splitlines(), 1):
+            if '【超限】' in line or '【需复核】' in line:
+                self.result_text.tag_add('diagnostic_warning', f'{number}.0', f'{number}.end')
+        self.result_text.yview_moveto(0)
         self.result_text.configure(state='disabled')
         self._clear_plots()
         self._queue_visible_plot()

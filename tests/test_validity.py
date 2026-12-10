@@ -58,6 +58,7 @@ class ValidityTests(unittest.TestCase):
         s=dict(rail_exit_speed_m_s=15.,rail_exit_alpha_deg=10.,max_alpha_deg=10.,max_mach=.799999,
                minimum_static_margin_cal=1.,rail_exit_wind_speed_ratio=.2)
         good=assess(s,'landed','B');self.assertTrue(good['model_valid']);self.assertEqual(good['launch_flags'],[])
+        self.assertNotIn('【','\n'.join(flight_lines(s,good)))
         for key,value,flag,kind in [
                 ('max_mach',.8,'subsonic_range_exceeded','model_flags'),
                 ('max_alpha_deg',10.001,'small_angle_extrapolation','model_flags'),
@@ -66,7 +67,11 @@ class ValidityTests(unittest.TestCase):
                 ('rail_exit_speed_m_s',14.9,'low_rail_speed','launch_flags'),
                 ('rail_exit_wind_speed_ratio',.201,'high_wind_ratio','launch_flags'),
                 ('minimum_static_margin_cal',.99,'insufficient_static_margin','launch_flags')]:
-            with self.subTest(key=key):self.assertIn(flag,assess({**s,key:value},'landed','B')[kind])
+            with self.subTest(key=key):
+                values={**s,key:value};assessment=assess(values,'landed','B')
+                self.assertIn(flag,assessment[kind])
+                marker='【超限】' if kind=='model_flags' else '【需复核】'
+                self.assertIn(marker,'\n'.join(flight_lines(values,assessment)))
 
     def test_report_counts_excluded_samples_and_keeps_diagnostic_landings(self):
         from rocket.dispersion import default_config
