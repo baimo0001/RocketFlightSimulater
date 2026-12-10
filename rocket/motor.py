@@ -117,7 +117,7 @@ def read_eng(path):
                         if delay < 0 or not math.isfinite(delay):
                             raise ProjectError('ENG 延时必须为有限非负秒数或 P')
                         delays.append(delay)
-                record = {'name': fields[0], 'propellant_mass_kg': float(fields[4]),
+                record = {'name': fields[0], 'manufacturer': fields[6], 'propellant_mass_kg': float(fields[4]),
                           'dry_mass_kg': float(fields[5])-float(fields[4]),
                           'diameter_m':float(fields[1])/1000, 'length_m':float(fields[2])/1000,
                           'ejection_delays_s':delays,'ejection_delay_s':delays[0] if delays else None,'curve': []}

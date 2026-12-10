@@ -73,8 +73,8 @@ public class OpenRocketReference {
         Coordinate[] cg=new Coordinate[times.length];
         for(int i=0;i<cg.length;i++) cg[i]=new Coordinate(.05,0,0,n("motor_dry")+remaining[i]);
         ThrustCurveMotor motor=new ThrustCurveMotor.Builder()
-            .setManufacturer(Manufacturer.getManufacturer("Nebula validation"))
-            .setDesignation("Teaching curve").setDescription("Synthetic validation data")
+            .setManufacturer(Manufacturer.getManufacturer(p.getProperty("manufacturer","Nebula validation")))
+            .setDesignation(p.getProperty("motor_name","Teaching curve")).setDescription("Synthetic validation data")
             .setMotorType(Motor.Type.SINGLE).setDiameter(.024).setLength(.1)
             .setTimePoints(times).setThrustPoints(forces).setCGPoints(cg)
             .setStandardDelays(new double[]{0}).setDigest("nebula-validation").build();
@@ -86,8 +86,11 @@ public class OpenRocketReference {
         rocket.enableEvents();rocket.update();
         Simulation sim=new Simulation(rocket);sim.setFlightConfigurationId(id);sim.setName(p.getProperty("name"));
         SimulationOptions options=sim.getOptions();
-        options.setLaunchRodLength(n("rail"));options.setLaunchRodAngle(0);options.setLaunchIntoWind(false);
-        options.setWindSpeedAverage(0);options.setWindSpeedDeviation(0);options.setWindTurbulenceIntensity(0);
+        options.setLaunchRodLength(n("rail"));options.setLaunchRodAngle(Math.toRadians(optional("rail_angle_deg",0)));options.setLaunchIntoWind(false);
+        options.setLaunchRodDirection(Math.toRadians(optional("rail_direction_deg",90)));
+        boolean nativeFixture=Boolean.parseBoolean(p.getProperty("native_fixture","false"));
+        options.setWindSpeedAverage(nativeFixture?optional("wind",0):0);options.setWindSpeedDeviation(0);options.setWindTurbulenceIntensity(0);
+        options.setWindDirection(0);
         options.setLaunchAltitude(n("altitude"));options.setISAAtmosphere(true);
         options.setGeodeticComputation(GeodeticComputationStrategy.FLAT);options.setTimeStep(.002);
         options.setRandomSeed(12345);
@@ -126,7 +129,7 @@ public class OpenRocketReference {
                 return f;
             }
         };
-        sim.simulate(listener);
+        if(nativeFixture)sim.simulate();else sim.simulate(listener);
         FlightData data=sim.getSimulatedData();FlightDataBranch branch=data.getBranch(0);
         FlightConditions fc=new FlightConditions(rocket.getSelectedConfiguration());fc.setMach(0);fc.setAOA(0);
         double cp=new BarrowmanCalculator().getCP(rocket.getSelectedConfiguration(),fc,new WarningSet()).x;
@@ -162,7 +165,9 @@ public class OpenRocketReference {
             for(FlightEvent e:branch.getEvents()) out.println(e.getType().name()+","+e.getTime());
         }
         OpenRocketDocument doc=OpenRocketDocumentFactory.createDocumentFromRocket(rocket);
-        StorageOptions storage=new StorageOptions();storage.setSaveSimulationData(false);
+        boolean saveFlight=Boolean.parseBoolean(p.getProperty("save_simulation_data","false"));
+        if(saveFlight)doc.addSimulation(sim);
+        StorageOptions storage=new StorageOptions();storage.setSaveSimulationData(saveFlight);
         try(OutputStream stream=Files.newOutputStream(output.resolve("reference.ork"))) {
             new OpenRocketSaver().save(stream,doc,storage,new WarningSet(),new ErrorSet());
         }

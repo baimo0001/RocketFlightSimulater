@@ -1,0 +1,1029 @@
+{
+  "openrocket_version": "23.09",
+  "rows": [
+    {
+      "case": "baseline",
+      "supported": true,
+      "source_sha256": "f9456d0f0ebff14d4f150a65fa369573ecf81051a442282d425f7fd8cb1116e0",
+      "compatibility": {
+        "items": [
+          {
+            "status": "mapped",
+            "item": "表面处理",
+            "detail": "23.09粗糙度预设，统一取 60 微米"
+          },
+          {
+            "status": "mapped",
+            "item": "外形",
+            "detail": "conical头锥、等径箭身、3片梯形尾翼"
+          },
+          {
+            "status": "approximated",
+            "item": "质量与惯量",
+            "detail": "采用显式覆盖质量及重心，横向惯量按细圆筒近似"
+          },
+          {
+            "status": "mapped",
+            "item": "离线参考",
+            "detail": "保存了3862个时间点"
+          },
+          {
+            "status": "approximated",
+            "item": "姿态与环境",
+            "detail": "采用本程序B档及阻尼、ISA重力实现；未导入OpenRocket仿真扩展"
+          },
+          {
+            "status": "mapped",
+            "item": "发射条件",
+            "detail": "采用第1/1个配置，均匀风，风廓线指数0"
+          },
+          {
+            "status": "approximated",
+            "item": "风向",
+            "detail": "23.09文件未保存风向，采用0°来向，落点比较使用距离"
+          },
+          {
+            "status": "mapped",
+            "item": "首伞",
+            "detail": "按Cd×面积换算CdA，采用源文件瞬时展开事件"
+          },
+          {
+            "status": "approximated",
+            "item": "发动机",
+            "detail": "已载入用户ENG曲线，源digest保留在报告中，质量按总冲比例消耗；源digest=nebula-validation"
+          },
+          {
+            "status": "mapped",
+            "item": "mass_kg",
+            "detail": "首点差异 0.000%"
+          },
+          {
+            "status": "mapped",
+            "item": "cg_m",
+            "detail": "首点差异 0.070%"
+          },
+          {
+            "status": "discarded",
+            "item": "显示与外观",
+            "detail": "颜色、贴图和视图设置"
+          }
+        ],
+        "fidelity_score": 79.16666666666667,
+        "score_definition": "逐项兼容性覆盖率，直接映射1分、近似/丢弃0.5分、拒绝/待提供0分"
+      },
+      "metrics": [
+        {
+          "metric": "apogee_m",
+          "label": "最高点 / m",
+          "app": 224.69184696484754,
+          "openrocket": 225.329,
+          "difference": -0.6371530351524655,
+          "relative_difference": -0.0028276566050196177
+        },
+        {
+          "metric": "apogee_time_s",
+          "label": "到顶时间 / s",
+          "app": 6.743311598360356,
+          "openrocket": 6.768,
+          "difference": -0.024688401639643587,
+          "relative_difference": -0.003647813481034809
+        },
+        {
+          "metric": "max_speed_m_s",
+          "label": "最大速度 / m/s",
+          "app": 76.24895012208358,
+          "openrocket": 76.303,
+          "difference": -0.05404987791641247,
+          "relative_difference": -0.0007083584907069508
+        },
+        {
+          "metric": "rail_exit_speed_m_s",
+          "label": "离轨速度 / m/s",
+          "app": 11.62232262720168,
+          "openrocket": 11.624,
+          "difference": -0.0016773727983210307,
+          "relative_difference": -0.0001443025463111692
+        },
+        {
+          "metric": "flight_time_s",
+          "label": "飞行时间 / s",
+          "app": 52.499029832010066,
+          "openrocket": 52.491,
+          "difference": 0.008029832010066684,
+          "relative_difference": 0.0001529754054993558
+        },
+        {
+          "metric": "distance_m",
+          "label": "落点距离 / m",
+          "app": 58.93817595180583,
+          "openrocket": 58.268,
+          "difference": 0.670175951805831,
+          "relative_difference": 0.01150161240828295
+        }
+      ],
+      "altitude_rmse_m": 0.45416270710672074,
+      "overlap_s": [
+        0.0004,
+        52.491
+      ]
+    },
+    {
+      "case": "short_nose",
+      "supported": true,
+      "source_sha256": "1c58b8796803f111726cb81a9d01650ea0160ab9a30b33138faecda6de5c1325",
+      "compatibility": {
+        "items": [
+          {
+            "status": "mapped",
+            "item": "表面处理",
+            "detail": "23.09粗糙度预设，统一取 60 微米"
+          },
+          {
+            "status": "mapped",
+            "item": "外形",
+            "detail": "conical头锥、等径箭身、3片梯形尾翼"
+          },
+          {
+            "status": "approximated",
+            "item": "质量与惯量",
+            "detail": "采用显式覆盖质量及重心，横向惯量按细圆筒近似"
+          },
+          {
+            "status": "mapped",
+            "item": "离线参考",
+            "detail": "保存了3795个时间点"
+          },
+          {
+            "status": "approximated",
+            "item": "姿态与环境",
+            "detail": "采用本程序B档及阻尼、ISA重力实现；未导入OpenRocket仿真扩展"
+          },
+          {
+            "status": "mapped",
+            "item": "发射条件",
+            "detail": "采用第1/1个配置，均匀风，风廓线指数0"
+          },
+          {
+            "status": "approximated",
+            "item": "风向",
+            "detail": "23.09文件未保存风向，采用0°来向，落点比较使用距离"
+          },
+          {
+            "status": "mapped",
+            "item": "首伞",
+            "detail": "按Cd×面积换算CdA，采用源文件瞬时展开事件"
+          },
+          {
+            "status": "approximated",
+            "item": "发动机",
+            "detail": "已载入用户ENG曲线，源digest保留在报告中，质量按总冲比例消耗；源digest=nebula-validation"
+          },
+          {
+            "status": "mapped",
+            "item": "mass_kg",
+            "detail": "首点差异 0.000%"
+          },
+          {
+            "status": "mapped",
+            "item": "cg_m",
+            "detail": "首点差异 0.048%"
+          },
+          {
+            "status": "discarded",
+            "item": "显示与外观",
+            "detail": "颜色、贴图和视图设置"
+          }
+        ],
+        "fidelity_score": 79.16666666666667,
+        "score_definition": "逐项兼容性覆盖率，直接映射1分、近似/丢弃0.5分、拒绝/待提供0分"
+      },
+      "metrics": [
+        {
+          "metric": "apogee_m",
+          "label": "最高点 / m",
+          "app": 217.977595766546,
+          "openrocket": 218.57,
+          "difference": -0.5924042334540047,
+          "relative_difference": -0.002710363880926041
+        },
+        {
+          "metric": "apogee_time_s",
+          "label": "到顶时间 / s",
+          "app": 6.620896748922664,
+          "openrocket": 6.644,
+          "difference": -0.023103251077335685,
+          "relative_difference": -0.0034773105173593745
+        },
+        {
+          "metric": "max_speed_m_s",
+          "label": "最大速度 / m/s",
+          "app": 75.55431877749322,
+          "openrocket": 75.606,
+          "difference": -0.05168122250677243,
+          "relative_difference": -0.0006835598035443276
+        },
+        {
+          "metric": "rail_exit_speed_m_s",
+          "label": "离轨速度 / m/s",
+          "app": 11.620784815180249,
+          "openrocket": 11.622,
+          "difference": -0.001215184819750803,
+          "relative_difference": -0.00010455901047589081
+        },
+        {
+          "metric": "flight_time_s",
+          "label": "飞行时间 / s",
+          "app": 51.041773147709925,
+          "openrocket": 50.983,
+          "difference": 0.05877314770992825,
+          "relative_difference": 0.0011527989272880814
+        },
+        {
+          "metric": "distance_m",
+          "label": "落点距离 / m",
+          "app": 59.648736135610775,
+          "openrocket": 58.795,
+          "difference": 0.8537361356107738,
+          "relative_difference": 0.014520556775419233
+        }
+      ],
+      "altitude_rmse_m": 0.318432241398315,
+      "overlap_s": [
+        0.0004,
+        50.983
+      ]
+    },
+    {
+      "case": "long_nose",
+      "supported": true,
+      "source_sha256": "ab92bb07b8a06b19809d4ff6adaaec05f0e154cee6e292c548796639d0995247",
+      "compatibility": {
+        "items": [
+          {
+            "status": "mapped",
+            "item": "表面处理",
+            "detail": "23.09粗糙度预设，统一取 60 微米"
+          },
+          {
+            "status": "mapped",
+            "item": "外形",
+            "detail": "conical头锥、等径箭身、3片梯形尾翼"
+          },
+          {
+            "status": "approximated",
+            "item": "质量与惯量",
+            "detail": "采用显式覆盖质量及重心，横向惯量按细圆筒近似"
+          },
+          {
+            "status": "mapped",
+            "item": "离线参考",
+            "detail": "保存了3909个时间点"
+          },
+          {
+            "status": "approximated",
+            "item": "姿态与环境",
+            "detail": "采用本程序B档及阻尼、ISA重力实现；未导入OpenRocket仿真扩展"
+          },
+          {
+            "status": "mapped",
+            "item": "发射条件",
+            "detail": "采用第1/1个配置，均匀风，风廓线指数0"
+          },
+          {
+            "status": "approximated",
+            "item": "风向",
+            "detail": "23.09文件未保存风向，采用0°来向，落点比较使用距离"
+          },
+          {
+            "status": "mapped",
+            "item": "首伞",
+            "detail": "按Cd×面积换算CdA，采用源文件瞬时展开事件"
+          },
+          {
+            "status": "approximated",
+            "item": "发动机",
+            "detail": "已载入用户ENG曲线，源digest保留在报告中，质量按总冲比例消耗；源digest=nebula-validation"
+          },
+          {
+            "status": "mapped",
+            "item": "mass_kg",
+            "detail": "首点差异 0.000%"
+          },
+          {
+            "status": "mapped",
+            "item": "cg_m",
+            "detail": "首点差异 0.010%"
+          },
+          {
+            "status": "discarded",
+            "item": "显示与外观",
+            "detail": "颜色、贴图和视图设置"
+          }
+        ],
+        "fidelity_score": 79.16666666666667,
+        "score_definition": "逐项兼容性覆盖率，直接映射1分、近似/丢弃0.5分、拒绝/待提供0分"
+      },
+      "metrics": [
+        {
+          "metric": "apogee_m",
+          "label": "最高点 / m",
+          "app": 229.47167294409078,
+          "openrocket": 230.167,
+          "difference": -0.6953270559092175,
+          "relative_difference": -0.0030209676274583997
+        },
+        {
+          "metric": "apogee_time_s",
+          "label": "到顶时间 / s",
+          "app": 6.8278032101269615,
+          "openrocket": 6.854,
+          "difference": -0.02619678987303864,
+          "relative_difference": -0.0038221169934401283
+        },
+        {
+          "metric": "max_speed_m_s",
+          "label": "最大速度 / m/s",
+          "app": 76.7386547720063,
+          "openrocket": 76.794,
+          "difference": -0.05534522799369768,
+          "relative_difference": -0.0007206972939773638
+        },
+        {
+          "metric": "rail_exit_speed_m_s",
+          "label": "离轨速度 / m/s",
+          "app": 11.623410139663022,
+          "openrocket": 11.626,
+          "difference": -0.0025898603369771678,
+          "relative_difference": -0.00022276452236170375
+        },
+        {
+          "metric": "flight_time_s",
+          "label": "飞行时间 / s",
+          "app": 53.527344712479675,
+          "openrocket": 53.564,
+          "difference": -0.03665528752032543,
+          "relative_difference": -0.0006843269270466252
+        },
+        {
+          "metric": "distance_m",
+          "label": "落点距离 / m",
+          "app": 56.44558328125244,
+          "openrocket": 56.204,
+          "difference": 0.24158328125243855,
+          "relative_difference": 0.004298328966842903
+        }
+      ],
+      "altitude_rmse_m": 0.6131884691874595,
+      "overlap_s": [
+        0.0004,
+        53.527344712479675
+      ]
+    },
+    {
+      "case": "four_fins",
+      "supported": true,
+      "source_sha256": "b65e87281ec7f88923cba70471cb6d98a584d9d12d35caa7977d0a6e82307dbc",
+      "compatibility": {
+        "items": [
+          {
+            "status": "mapped",
+            "item": "表面处理",
+            "detail": "23.09粗糙度预设，统一取 60 微米"
+          },
+          {
+            "status": "mapped",
+            "item": "外形",
+            "detail": "conical头锥、等径箭身、4片梯形尾翼"
+          },
+          {
+            "status": "approximated",
+            "item": "质量与惯量",
+            "detail": "采用显式覆盖质量及重心，横向惯量按细圆筒近似"
+          },
+          {
+            "status": "mapped",
+            "item": "离线参考",
+            "detail": "保存了3782个时间点"
+          },
+          {
+            "status": "approximated",
+            "item": "姿态与环境",
+            "detail": "采用本程序B档及阻尼、ISA重力实现；未导入OpenRocket仿真扩展"
+          },
+          {
+            "status": "mapped",
+            "item": "发射条件",
+            "detail": "采用第1/1个配置，均匀风，风廓线指数0"
+          },
+          {
+            "status": "approximated",
+            "item": "风向",
+            "detail": "23.09文件未保存风向，采用0°来向，落点比较使用距离"
+          },
+          {
+            "status": "mapped",
+            "item": "首伞",
+            "detail": "按Cd×面积换算CdA，采用源文件瞬时展开事件"
+          },
+          {
+            "status": "approximated",
+            "item": "发动机",
+            "detail": "已载入用户ENG曲线，源digest保留在报告中，质量按总冲比例消耗；源digest=nebula-validation"
+          },
+          {
+            "status": "mapped",
+            "item": "mass_kg",
+            "detail": "首点差异 0.000%"
+          },
+          {
+            "status": "mapped",
+            "item": "cg_m",
+            "detail": "首点差异 0.072%"
+          },
+          {
+            "status": "discarded",
+            "item": "显示与外观",
+            "detail": "颜色、贴图和视图设置"
+          }
+        ],
+        "fidelity_score": 79.16666666666667,
+        "score_definition": "逐项兼容性覆盖率，直接映射1分、近似/丢弃0.5分、拒绝/待提供0分"
+      },
+      "metrics": [
+        {
+          "metric": "apogee_m",
+          "label": "最高点 / m",
+          "app": 215.93298133018016,
+          "openrocket": 216.548,
+          "difference": -0.6150186698198468,
+          "relative_difference": -0.0028401032095417495
+        },
+        {
+          "metric": "apogee_time_s",
+          "label": "到顶时间 / s",
+          "app": 6.591521596148389,
+          "openrocket": 6.616,
+          "difference": -0.02447840385161104,
+          "relative_difference": -0.0036998796631818385
+        },
+        {
+          "metric": "max_speed_m_s",
+          "label": "最大速度 / m/s",
+          "app": 75.37193449267022,
+          "openrocket": 75.428,
+          "difference": -0.056065507329776665,
+          "relative_difference": -0.0007432983418594775
+        },
+        {
+          "metric": "rail_exit_speed_m_s",
+          "label": "离轨速度 / m/s",
+          "app": 11.620377261286551,
+          "openrocket": 11.621,
+          "difference": -0.0006227387134494222,
+          "relative_difference": -5.3587360248638e-05
+        },
+        {
+          "metric": "flight_time_s",
+          "label": "飞行时间 / s",
+          "app": 50.608711077066914,
+          "openrocket": 50.601,
+          "difference": 0.007711077066915095,
+          "relative_difference": 0.00015238981575295144
+        },
+        {
+          "metric": "distance_m",
+          "label": "落点距离 / m",
+          "app": 55.06514992468352,
+          "openrocket": 54.813,
+          "difference": 0.2521499246835148,
+          "relative_difference": 0.004600184713179626
+        }
+      ],
+      "altitude_rmse_m": 0.48926368477309995,
+      "overlap_s": [
+        0.0004,
+        50.601
+      ]
+    },
+    {
+      "case": "long_rail",
+      "supported": true,
+      "source_sha256": "ece6642da846858c7dbd632ff77f971d2718d948cbfc98cf4113af4613117d55",
+      "compatibility": {
+        "items": [
+          {
+            "status": "mapped",
+            "item": "表面处理",
+            "detail": "23.09粗糙度预设，统一取 60 微米"
+          },
+          {
+            "status": "mapped",
+            "item": "外形",
+            "detail": "conical头锥、等径箭身、3片梯形尾翼"
+          },
+          {
+            "status": "approximated",
+            "item": "质量与惯量",
+            "detail": "采用显式覆盖质量及重心，横向惯量按细圆筒近似"
+          },
+          {
+            "status": "mapped",
+            "item": "离线参考",
+            "detail": "保存了3922个时间点"
+          },
+          {
+            "status": "approximated",
+            "item": "姿态与环境",
+            "detail": "采用本程序B档及阻尼、ISA重力实现；未导入OpenRocket仿真扩展"
+          },
+          {
+            "status": "mapped",
+            "item": "发射条件",
+            "detail": "采用第1/1个配置，均匀风，风廓线指数0"
+          },
+          {
+            "status": "approximated",
+            "item": "风向",
+            "detail": "23.09文件未保存风向，采用0°来向，落点比较使用距离"
+          },
+          {
+            "status": "mapped",
+            "item": "首伞",
+            "detail": "按Cd×面积换算CdA，采用源文件瞬时展开事件"
+          },
+          {
+            "status": "approximated",
+            "item": "发动机",
+            "detail": "已载入用户ENG曲线，源digest保留在报告中，质量按总冲比例消耗；源digest=nebula-validation"
+          },
+          {
+            "status": "mapped",
+            "item": "mass_kg",
+            "detail": "首点差异 0.000%"
+          },
+          {
+            "status": "mapped",
+            "item": "cg_m",
+            "detail": "首点差异 0.070%"
+          },
+          {
+            "status": "discarded",
+            "item": "显示与外观",
+            "detail": "颜色、贴图和视图设置"
+          }
+        ],
+        "fidelity_score": 79.16666666666667,
+        "score_definition": "逐项兼容性覆盖率，直接映射1分、近似/丢弃0.5分、拒绝/待提供0分"
+      },
+      "metrics": [
+        {
+          "metric": "apogee_m",
+          "label": "最高点 / m",
+          "app": 225.6140062636771,
+          "openrocket": 226.213,
+          "difference": -0.5989937363228819,
+          "relative_difference": -0.0026479191572671857
+        },
+        {
+          "metric": "apogee_time_s",
+          "label": "到顶时间 / s",
+          "app": 6.746463205469942,
+          "openrocket": 6.768,
+          "difference": -0.021536794530057968,
+          "relative_difference": -0.0031821504920298417
+        },
+        {
+          "metric": "max_speed_m_s",
+          "label": "最大速度 / m/s",
+          "app": 76.26958415890344,
+          "openrocket": 76.315,
+          "difference": -0.045415841096556164,
+          "relative_difference": -0.0005951102810267466
+        },
+        {
+          "metric": "rail_exit_speed_m_s",
+          "label": "离轨速度 / m/s",
+          "app": 19.726021521084327,
+          "openrocket": 19.724,
+          "difference": 0.0020215210843268494,
+          "relative_difference": 0.00010249042204050139
+        },
+        {
+          "metric": "flight_time_s",
+          "label": "飞行时间 / s",
+          "app": 52.67139123787212,
+          "openrocket": 52.601,
+          "difference": 0.07039123787212276,
+          "relative_difference": 0.001338211020173053
+        },
+        {
+          "metric": "distance_m",
+          "label": "落点距离 / m",
+          "app": 70.20244119801906,
+          "openrocket": 68.848,
+          "difference": 1.3544411980190603,
+          "relative_difference": 0.019672920027002386
+        }
+      ],
+      "altitude_rmse_m": 0.27635348014498806,
+      "overlap_s": [
+        0.0004,
+        52.601
+      ]
+    },
+    {
+      "case": "ellipsoid",
+      "supported": true,
+      "source_sha256": "9645debe70c23ebf8ac00cabee8eab671f251e4d27eace275442e5a7ea7c91a3",
+      "compatibility": {
+        "items": [
+          {
+            "status": "mapped",
+            "item": "表面处理",
+            "detail": "23.09粗糙度预设，统一取 60 微米"
+          },
+          {
+            "status": "mapped",
+            "item": "外形",
+            "detail": "ellipsoid头锥、等径箭身、3片梯形尾翼"
+          },
+          {
+            "status": "approximated",
+            "item": "质量与惯量",
+            "detail": "采用显式覆盖质量及重心，横向惯量按细圆筒近似"
+          },
+          {
+            "status": "mapped",
+            "item": "离线参考",
+            "detail": "保存了3855个时间点"
+          },
+          {
+            "status": "approximated",
+            "item": "姿态与环境",
+            "detail": "采用本程序B档及阻尼、ISA重力实现；未导入OpenRocket仿真扩展"
+          },
+          {
+            "status": "mapped",
+            "item": "发射条件",
+            "detail": "采用第1/1个配置，均匀风，风廓线指数0"
+          },
+          {
+            "status": "approximated",
+            "item": "风向",
+            "detail": "23.09文件未保存风向，采用0°来向，落点比较使用距离"
+          },
+          {
+            "status": "mapped",
+            "item": "首伞",
+            "detail": "按Cd×面积换算CdA，采用源文件瞬时展开事件"
+          },
+          {
+            "status": "approximated",
+            "item": "发动机",
+            "detail": "已载入用户ENG曲线，源digest保留在报告中，质量按总冲比例消耗；源digest=nebula-validation"
+          },
+          {
+            "status": "mapped",
+            "item": "mass_kg",
+            "detail": "首点差异 0.000%"
+          },
+          {
+            "status": "mapped",
+            "item": "cg_m",
+            "detail": "首点差异 0.021%"
+          },
+          {
+            "status": "discarded",
+            "item": "显示与外观",
+            "detail": "颜色、贴图和视图设置"
+          }
+        ],
+        "fidelity_score": 79.16666666666667,
+        "score_definition": "逐项兼容性覆盖率，直接映射1分、近似/丢弃0.5分、拒绝/待提供0分"
+      },
+      "metrics": [
+        {
+          "metric": "apogee_m",
+          "label": "最高点 / m",
+          "app": 224.04716866729765,
+          "openrocket": 224.705,
+          "difference": -0.6578313327023579,
+          "relative_difference": -0.0029275331332296027
+        },
+        {
+          "metric": "apogee_time_s",
+          "label": "到顶时间 / s",
+          "app": 6.731655848187995,
+          "openrocket": 6.756,
+          "difference": -0.02434415181200489,
+          "relative_difference": -0.0036033380420374315
+        },
+        {
+          "metric": "max_speed_m_s",
+          "label": "最大速度 / m/s",
+          "app": 76.17850223890548,
+          "openrocket": 76.235,
+          "difference": -0.056497761094519205,
+          "relative_difference": -0.0007411000340331764
+        },
+        {
+          "metric": "rail_exit_speed_m_s",
+          "label": "离轨速度 / m/s",
+          "app": 11.62213077688411,
+          "openrocket": 11.624,
+          "difference": -0.0018692231158912165,
+          "relative_difference": -0.00016080721919229323
+        },
+        {
+          "metric": "flight_time_s",
+          "label": "飞行时间 / s",
+          "app": 52.36065733409466,
+          "openrocket": 52.341,
+          "difference": 0.019657334094659973,
+          "relative_difference": 0.00037556283018398527
+        },
+        {
+          "metric": "distance_m",
+          "label": "落点距离 / m",
+          "app": 59.75912814869896,
+          "openrocket": 59.006,
+          "difference": 0.7531281486989627,
+          "relative_difference": 0.012763585884468744
+        }
+      ],
+      "altitude_rmse_m": 0.4236059277310078,
+      "overlap_s": [
+        0.0004,
+        52.341
+      ]
+    },
+    {
+      "case": "parabolic",
+      "supported": true,
+      "source_sha256": "58d2c98dd2ea5473e406ba44be90b8e915a7d51cf27a4e5f0a15d4fd4054cfe7",
+      "compatibility": {
+        "items": [
+          {
+            "status": "mapped",
+            "item": "表面处理",
+            "detail": "23.09粗糙度预设，统一取 60 微米"
+          },
+          {
+            "status": "mapped",
+            "item": "外形",
+            "detail": "parabolic头锥、等径箭身、3片梯形尾翼"
+          },
+          {
+            "status": "approximated",
+            "item": "质量与惯量",
+            "detail": "采用显式覆盖质量及重心，横向惯量按细圆筒近似"
+          },
+          {
+            "status": "mapped",
+            "item": "离线参考",
+            "detail": "保存了3867个时间点"
+          },
+          {
+            "status": "approximated",
+            "item": "姿态与环境",
+            "detail": "采用本程序B档及阻尼、ISA重力实现；未导入OpenRocket仿真扩展"
+          },
+          {
+            "status": "mapped",
+            "item": "发射条件",
+            "detail": "采用第1/1个配置，均匀风，风廓线指数0"
+          },
+          {
+            "status": "approximated",
+            "item": "风向",
+            "detail": "23.09文件未保存风向，采用0°来向，落点比较使用距离"
+          },
+          {
+            "status": "mapped",
+            "item": "首伞",
+            "detail": "按Cd×面积换算CdA，采用源文件瞬时展开事件"
+          },
+          {
+            "status": "approximated",
+            "item": "发动机",
+            "detail": "已载入用户ENG曲线，源digest保留在报告中，质量按总冲比例消耗；源digest=nebula-validation"
+          },
+          {
+            "status": "mapped",
+            "item": "mass_kg",
+            "detail": "首点差异 0.000%"
+          },
+          {
+            "status": "mapped",
+            "item": "cg_m",
+            "detail": "首点差异 0.003%"
+          },
+          {
+            "status": "discarded",
+            "item": "显示与外观",
+            "detail": "颜色、贴图和视图设置"
+          }
+        ],
+        "fidelity_score": 79.16666666666667,
+        "score_definition": "逐项兼容性覆盖率，直接映射1分、近似/丢弃0.5分、拒绝/待提供0分"
+      },
+      "metrics": [
+        {
+          "metric": "apogee_m",
+          "label": "最高点 / m",
+          "app": 225.27982922509793,
+          "openrocket": 225.933,
+          "difference": -0.6531707749020654,
+          "relative_difference": -0.002890993236499606
+        },
+        {
+          "metric": "apogee_time_s",
+          "label": "到顶时间 / s",
+          "app": 6.753987365316226,
+          "openrocket": 6.778,
+          "difference": -0.024012634683773904,
+          "relative_difference": -0.0035427315850949993
+        },
+        {
+          "metric": "max_speed_m_s",
+          "label": "最大速度 / m/s",
+          "app": 76.30245253487426,
+          "openrocket": 76.358,
+          "difference": -0.05554746512574127,
+          "relative_difference": -0.0007274609749566681
+        },
+        {
+          "metric": "rail_exit_speed_m_s",
+          "label": "离轨速度 / m/s",
+          "app": 11.62241195165873,
+          "openrocket": 11.624,
+          "difference": -0.001588048341270465,
+          "relative_difference": -0.00013661806101776194
+        },
+        {
+          "metric": "flight_time_s",
+          "label": "飞行时间 / s",
+          "app": 52.627870385465826,
+          "openrocket": 52.616,
+          "difference": 0.011870385465826416,
+          "relative_difference": 0.00022560410266509077
+        },
+        {
+          "metric": "distance_m",
+          "label": "落点距离 / m",
+          "app": 59.6193450418266,
+          "openrocket": 58.876,
+          "difference": 0.7433450418266005,
+          "relative_difference": 0.012625603672576272
+        }
+      ],
+      "altitude_rmse_m": 0.44673735551527305,
+      "overlap_s": [
+        0.0004,
+        52.616
+      ]
+    },
+    {
+      "case": "tail_contraction",
+      "supported": false,
+      "source_sha256": "c8b89e90fd8c1952d693547da06765f72aef0397afd942cbb217527de23689db",
+      "compatibility": {
+        "items": [
+          {
+            "status": "rejected",
+            "item": "transition",
+            "detail": "MVP仅支持三种头锥、等径箭身、梯形尾翼、质量部件和降落伞"
+          }
+        ],
+        "fidelity_score": 0.0,
+        "score_definition": "逐项兼容性覆盖率，直接映射1分、近似/丢弃0.5分、拒绝/待提供0分"
+      }
+    },
+    {
+      "case": "tilted_rail",
+      "supported": true,
+      "source_sha256": "f0b8667c73f646329b068f0b20114184bb2b693727961875444fb01789b6317e",
+      "compatibility": {
+        "items": [
+          {
+            "status": "mapped",
+            "item": "表面处理",
+            "detail": "23.09粗糙度预设，统一取 60 微米"
+          },
+          {
+            "status": "mapped",
+            "item": "外形",
+            "detail": "conical头锥、等径箭身、3片梯形尾翼"
+          },
+          {
+            "status": "approximated",
+            "item": "质量与惯量",
+            "detail": "采用显式覆盖质量及重心，横向惯量按细圆筒近似"
+          },
+          {
+            "status": "mapped",
+            "item": "离线参考",
+            "detail": "保存了3847个时间点"
+          },
+          {
+            "status": "approximated",
+            "item": "姿态与环境",
+            "detail": "采用本程序B档及阻尼、ISA重力实现；未导入OpenRocket仿真扩展"
+          },
+          {
+            "status": "mapped",
+            "item": "发射条件",
+            "detail": "采用第1/1个配置，均匀风，风廓线指数0"
+          },
+          {
+            "status": "approximated",
+            "item": "风向",
+            "detail": "23.09文件未保存风向，采用0°来向，落点比较使用距离"
+          },
+          {
+            "status": "mapped",
+            "item": "首伞",
+            "detail": "按Cd×面积换算CdA，采用源文件瞬时展开事件"
+          },
+          {
+            "status": "approximated",
+            "item": "发动机",
+            "detail": "已载入用户ENG曲线，源digest保留在报告中，质量按总冲比例消耗；源digest=nebula-validation"
+          },
+          {
+            "status": "mapped",
+            "item": "mass_kg",
+            "detail": "首点差异 0.000%"
+          },
+          {
+            "status": "mapped",
+            "item": "cg_m",
+            "detail": "首点差异 0.070%"
+          },
+          {
+            "status": "discarded",
+            "item": "显示与外观",
+            "detail": "颜色、贴图和视图设置"
+          }
+        ],
+        "fidelity_score": 79.16666666666667,
+        "score_definition": "逐项兼容性覆盖率，直接映射1分、近似/丢弃0.5分、拒绝/待提供0分"
+      },
+      "metrics": [
+        {
+          "metric": "apogee_m",
+          "label": "最高点 / m",
+          "app": 219.40825115397288,
+          "openrocket": 219.711,
+          "difference": -0.3027488460271286,
+          "relative_difference": -0.001377941232014458
+        },
+        {
+          "metric": "apogee_time_s",
+          "label": "到顶时间 / s",
+          "app": 6.672725154511279,
+          "openrocket": 6.684,
+          "difference": -0.011274845488721041,
+          "relative_difference": -0.0016868410366129626
+        },
+        {
+          "metric": "max_speed_m_s",
+          "label": "最大速度 / m/s",
+          "app": 76.30632341770733,
+          "openrocket": 76.359,
+          "difference": -0.05267658229266203,
+          "relative_difference": -0.0006898542711751337
+        },
+        {
+          "metric": "rail_exit_speed_m_s",
+          "label": "离轨速度 / m/s",
+          "app": 11.625079347938646,
+          "openrocket": 11.63,
+          "difference": -0.004920652061354502,
+          "relative_difference": -0.0004230999192910148
+        },
+        {
+          "metric": "flight_time_s",
+          "label": "飞行时间 / s",
+          "app": 51.40856520000565,
+          "openrocket": 51.313,
+          "difference": 0.09556520000564461,
+          "relative_difference": 0.0018623974432530666
+        },
+        {
+          "metric": "distance_m",
+          "label": "落点距离 / m",
+          "app": 30.042064726788308,
+          "openrocket": 29.077,
+          "difference": 0.9650647267883059,
+          "relative_difference": 0.033189968937246135
+        }
+      ],
+      "altitude_rmse_m": 0.2425954549216089,
+      "overlap_s": [
+        0.0004,
+        51.313
+      ]
+    }
+  ]
+}

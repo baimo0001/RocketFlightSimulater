@@ -1,0 +1,71 @@
+{
+  "openrocket_version": "23.09",
+  "jar_sha256": "65cc0ab68a536fc33fc02a84c416725523a82745e100356efd9ff890b43bfcd0",
+  "fixtures": [
+    {
+      "case": "baseline",
+      "file": "baseline.ork",
+      "sha256": "f9456d0f0ebff14d4f150a65fa369573ecf81051a442282d425f7fd8cb1116e0",
+      "motor_file": "baseline/NebulaFixture.eng",
+      "supported": true
+    },
+    {
+      "case": "short_nose",
+      "file": "short_nose.ork",
+      "sha256": "1c58b8796803f111726cb81a9d01650ea0160ab9a30b33138faecda6de5c1325",
+      "motor_file": "short_nose/NebulaFixture.eng",
+      "supported": true
+    },
+    {
+      "case": "long_nose",
+      "file": "long_nose.ork",
+      "sha256": "ab92bb07b8a06b19809d4ff6adaaec05f0e154cee6e292c548796639d0995247",
+      "motor_file": "long_nose/NebulaFixture.eng",
+      "supported": true
+    },
+    {
+      "case": "four_fins",
+      "file": "four_fins.ork",
+      "sha256": "b65e87281ec7f88923cba70471cb6d98a584d9d12d35caa7977d0a6e82307dbc",
+      "motor_file": "four_fins/NebulaFixture.eng",
+      "supported": true
+    },
+    {
+      "case": "long_rail",
+      "file": "long_rail.ork",
+      "sha256": "ece6642da846858c7dbd632ff77f971d2718d948cbfc98cf4113af4613117d55",
+      "motor_file": "long_rail/NebulaFixture.eng",
+      "supported": true
+    },
+    {
+      "case": "ellipsoid",
+      "file": "ellipsoid.ork",
+      "sha256": "9645debe70c23ebf8ac00cabee8eab671f251e4d27eace275442e5a7ea7c91a3",
+      "motor_file": "ellipsoid/NebulaFixture.eng",
+      "supported": true
+    },
+    {
+      "case": "parabolic",
+      "file": "parabolic.ork",
+      "sha256": "58d2c98dd2ea5473e406ba44be90b8e915a7d51cf27a4e5f0a15d4fd4054cfe7",
+      "motor_file": "parabolic/NebulaFixture.eng",
+      "supported": true
+    },
+    {
+      "case": "tail_contraction",
+      "file": "tail_contraction.ork",
+      "sha256": "c8b89e90fd8c1952d693547da06765f72aef0397afd942cbb217527de23689db",
+      "motor_file": "tail_contraction/NebulaFixture.eng",
+      "supported": false
+    },
+    {
+      "case": "tilted_rail",
+      "file": "tilted_rail.ork",
+      "sha256": "f0b8667c73f646329b068f0b20114184bb2b693727961875444fb01789b6317e",
+      "motor_file": "tilted_rail/NebulaFixture.eng",
+      "supported": true
+    }
+  ],
+  "locale": "zh_CN",
+  "simulation": "native OpenRocket without custom physics listener"
+}

@@ -21,14 +21,55 @@ class GuiTests(unittest.TestCase):
         self.app.apply_result(run_project(p))
         self.assertIn('模型越界',self.app.results_banner.get())
         text=self.app.result_text.get('1.0','end')
-        self.assertRegex(text,r'离轨攻角：[^\n]+【超限】')
-        self.assertRegex(text,r'离轨地速：[^\n]+【需复核】')
-        self.assertIn('离轨处风速/离轨地速',text)
+        self.assertRegex(text,r'离轨攻角：34\.56')
+        self.assertRegex(text,r'警告 · 离轨速度 11\.61')
+        self.assertIn('不通过 · 离轨风速/地速',text)
         self.assertTrue(self.app.result_text.tag_ranges('diagnostic_warning'))
         with patch('rocket.gui.messagebox.showwarning') as warning:
             self.app.check()
             self.assertTrue(warning.called)
             self.assertIn('仅检查至离轨',warning.call_args.args[1])
+
+    def test_ork_import_shows_compatibility_and_retains_offline_source(self):
+        from pathlib import Path
+        from rocket.launch_tools_ui import open_ork
+        fixture=Path(__file__).parent/'fixtures/ork/baseline.ork'
+        engine=fixture.parent/'baseline/NebulaFixture.eng'
+        with patch('rocket.launch_tools_ui.filedialog.askopenfilename',side_effect=[str(fixture),str(engine)]), \
+             patch('rocket.launch_tools_ui.messagebox.showinfo') as report:
+            open_ork(self.app)
+        self.assertIn('兼容性覆盖评分',report.call_args.args[1])
+        self.assertIn('reference',self.app.get_project()['ork_import'])
+        self.assertEqual(self.app.get_project()['attitude']['mode'],'B')
+        self.assertTrue(self.app.dirty)
+
+    def test_site_rules_editor_applies_and_both_analysis_plots_render(self):
+        from pathlib import Path
+        from tkinter import ttk
+        from rocket.launch_tools_ui import edit_site_rules
+        editor=edit_site_rules(self.app)
+        def descendants(widget):
+            for child in widget.winfo_children():
+                yield child
+                yield from descendants(child)
+        name=next(w for w in descendants(editor) if isinstance(w,ttk.Entry))
+        name.delete(0,'end');name.insert(0,'GUI测试场地')
+        next(w for w in descendants(editor) if isinstance(w,ttk.Button) and w.cget('text')=='应用到项目').invoke()
+        self.assertEqual(self.app.get_project()['site_rules']['name'],'GUI测试场地')
+        from rocket.ork_import import import_ork
+        root=Path(__file__).parent/'fixtures/ork'
+        p=import_ork(root/'baseline.ork',motor_directories=[root/'baseline'])['project']
+        self.app.load_into_form(p)
+        for mode in ('ork','wind'):
+            analysis=self.app.open_analysis(mode)
+            if mode=='wind':
+                analysis.settings['upper_m_s'].set('2');analysis.settings['workers'].set('1')
+            analysis.run()
+            self.wait_for(lambda:analysis.future is None,timeout=30)
+            self.assertIsNotNone(analysis.result)
+            self.wait_for(lambda:analysis.canvas and analysis.canvas.presented is not None,timeout=15)
+            self.assertTrue(analysis.text.get('1.0','end').strip())
+            analysis.close();analysis.close()
 
     def test_warning_results_leave_plot_space_at_minimum_window_size(self):
         from tools.validate_3d import wind_project

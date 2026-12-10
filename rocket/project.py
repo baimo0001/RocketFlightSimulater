@@ -21,6 +21,7 @@ class ProjectError(ValueError):
 
 
 def default_project():
+    from .launch_rules import default_profile
     return {
         'schema_version': 3, 'name': '演示demo单级模型火箭',
         'notes': '只供演示用。',
@@ -58,7 +59,7 @@ def default_project():
                    'temperature_offset_k':0., 'variable_gravity':True,
                    'rail_tilt_deg':0., 'rail_azimuth_deg':0.},
         'wind':copy.deepcopy(WIND_DEFAULTS), 'attitude':dict(ATTITUDE_DEFAULTS),
-        'montecarlo':{},
+        'montecarlo':{}, 'site_rules':default_profile(),
         'recovery': {'mode': 'apogee', 'delay_s': .5, 'deploy_altitude_m': 80.,
                      'area_m2': .12, 'drag_coefficient': 1.2, 'inflation_time_s':.5,
                      'opening_coefficient':1.5, 'main_replace_drogue':True,
@@ -257,6 +258,11 @@ def validate_project(p):
     if p['montecarlo']:
         from .dispersion import validate_config
         validate_config(p['montecarlo'])
+    from .launch_rules import validate_profile
+    validate_profile(p['site_rules'])
+    if 'flight_calibration' in p:
+        from .launch_rules import validate_calibration_envelope
+        validate_calibration_envelope(p['flight_calibration'])
 
 
 def load_project(path):
@@ -291,6 +297,9 @@ def without_source_fields(project):
         value=project.get(key,{})
         updated[key]={**defaults,**value} if isinstance(value,dict) else value
     updated.setdefault('montecarlo',{})
+    if 'site_rules' not in updated:
+        from .launch_rules import default_profile
+        updated['site_rules']=default_profile()
     if isinstance(updated.get('recovery'),dict):
         updated['recovery']={'inflation_time_s':0. if legacy else .5,'opening_coefficient':1.5,
                              'main_replace_drogue':True,**updated['recovery']}

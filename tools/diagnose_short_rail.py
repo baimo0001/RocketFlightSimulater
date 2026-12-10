@@ -60,6 +60,8 @@ def diagnose(reference, output):
                 interpolate(native,nt,'velocity_m_s')]
     nstate=reference_state(.02)
     flight=integrate_flight(p,motor);s=flight['summary']
+    a_project=copy.deepcopy(p);a_project['attitude']['mode']='A'
+    a_flight=integrate_flight(a_project,motor)
     at=next(e['time_s'] for e in flight['events'] if e['event']=='deployment')
     row=min(flight['samples'],key=lambda r:abs(r['time_s']-at))
     state=[row[k] for k in ('north_m','altitude_m','velocity_north_m_s','velocity_m_s')]
@@ -113,6 +115,19 @@ def diagnose(reference, output):
         native_row=min(native,key=lambda r:abs(r['time_s']-time))
         observations.append({key:native_row[key] for key in ('time_s','cp_m','cg_m','alpha_rad')})
     report['reference_cp_observations']=observations
+    rail_event=next(e for e in flight['events'] if e['event']=='rail_exit')
+    native_rail_time=nevents['LAUNCHROD']
+    report['rail_definition_check']=dict(app_effective_length_m=p['launch']['rail_length_m'],
+        reference_effective_length_m=summary['effective_rail_m'],app_exit_time_s=rail_event['time_s'],
+        reference_exit_time_s=native_rail_time,app_exit_height_m=rail_event['altitude_m'],
+        reference_exit_height_m=interpolate(native,native_rail_time,'altitude_m'),
+        geometric_angle_deg=math.degrees(math.atan2(8.,s['rail_exit_speed_m_s'])))
+    report['A_B_check']=dict(A=dict(summary=a_flight['summary'],north_m=a_flight['north_m']),
+        B=dict(summary=s,north_m=flight['north_m']))
+    early=[row for row in flight['samples'] if row['time_s']<=2.]
+    report['first_two_seconds']=[dict(time_s=row['time_s'],B_alpha_deg=row['alpha_deg'],
+        A_alpha_deg=float(np.interp(row['time_s'],[r['time_s'] for r in a_flight['samples']],[r['alpha_deg'] for r in a_flight['samples']])),
+        openrocket_alpha_deg=math.degrees(interpolate(native,row['time_s'],'alpha_rad'))) for row in early]
     (output/'short-rail-diagnosis.json').write_text(json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf-8')
     (output/'project.json').write_text(json.dumps(p,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     # Keep all trace values for independent inspection; exclude flight-file metadata.
@@ -122,10 +137,12 @@ def diagnose(reference, output):
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     fig=_figure_class()(figsize=(9,6),layout='constrained');FigureCanvasAgg(fig)
     ax,bottom=fig.subplots(2,1)
-    before=[r for r in flight['samples'] if .19<=r['time_s']<=1.5]
-    nr=[r for r in native if .19<=r['time_s']<=1.5]
+    before=[r for r in flight['samples'] if 0<=r['time_s']<=2.]
+    nr=[r for r in native if 0<=r['time_s']<=2.]
     ax.plot([r['time_s'] for r in before],[r['alpha_deg'] for r in before],label='本程序 B档')
     ax.plot([r['time_s'] for r in nr],[math.degrees(r['alpha_rad']) for r in nr],label='OpenRocket 23.09',linestyle='--')
+    ar=[r for r in a_flight['samples'] if r['time_s']<=2.]
+    ax.plot([r['time_s'] for r in ar],[r['alpha_deg'] for r in ar],label='本程序 A档',linestyle=':')
     ax.axhline(10,color='#b53333',linestyle=':',label='10°筛查线');ax.set(xlabel='点火后时间 / s',ylabel='攻角 / °');ax.legend()
     bottom.plot([r['time_s'] for r in flight['samples']],[r['north_m'] for r in flight['samples']],label='本程序 B档')
     bottom.plot([r['time_s'] for r in native],[r['north_m'] for r in native],label='OpenRocket 23.09',linestyle='--')

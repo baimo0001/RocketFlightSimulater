@@ -37,41 +37,39 @@ METRICS = (
 )
 
 
-def assess(summary, status, attitude_mode, altitude_exceeded=False):
-    """The same result drives single-flight UI, CSV and MC eligibility."""
-    model_flags, launch_flags = [], []
-    rail_speed = summary.get('rail_exit_speed_m_s')
-    rail_angle = summary.get('rail_exit_alpha_deg')
-    if rail_speed is None:
-        model_flags.append('no_rail_exit')
-        launch_flags.append('no_rail_exit')
-    else:
-        if rail_speed < MIN_RAIL_SPEED_M_S:
-            launch_flags.append('low_rail_speed')
-        ratio = summary.get('rail_exit_wind_speed_ratio')
-        if ratio is None or ratio > MAX_WIND_SPEED_RATIO:
-            launch_flags.append('high_wind_ratio')
-    if rail_angle is not None and rail_angle > ALPHA_LIMIT_DEG:
-        model_flags.append('rail_angle_exceeded')
-    alpha = summary.get('max_alpha_deg')
-    if alpha is not None and alpha > ALPHA_LIMIT_DEG:
-        model_flags.append('small_angle_extrapolation')
-    if summary['max_mach'] >= MACH_LIMIT:
-        model_flags.append('subsonic_range_exceeded')
-    margin = summary['minimum_static_margin_cal']
-    if margin <= 0:
-        model_flags.append('nonpositive_static_margin')
-    if margin < MIN_STATIC_MARGIN_CAL:
-        launch_flags.append('insufficient_static_margin')
+from .launch_rules import METRICS as EXTRA_METRICS, default_profile
+METRICS += tuple((key,label,unit) for key,(label,unit) in EXTRA_METRICS.items()
+                 if key not in {entry[0] for entry in METRICS})
+FLAG_LABELS.update({row['id']:row['message'] for row in default_profile()['rules']})
+
+
+def assess(summary, status, attitude_mode, altitude_exceeded=False, project=None):
+    """The same declarative rules drive single-flight UI, CSV and MC eligibility."""
+    from .launch_rules import evaluate_rules, calibration_extrapolation
+    profile = project['site_rules'] if project is not None else default_profile()
+    rules = evaluate_rules(summary, profile, status)
+    rules += calibration_extrapolation(summary, (project or {}).get('flight_calibration'))
     if altitude_exceeded:
-        model_flags.append('altitude_range_exceeded')
-    return dict(model_valid=not model_flags, model_flags=model_flags, launch_flags=launch_flags,
-                attitude_mode=attitude_mode, thresholds=dict(alpha_deg=ALPHA_LIMIT_DEG,
-                mach=MACH_LIMIT, rail_speed_m_s=MIN_RAIL_SPEED_M_S,
-                wind_speed_ratio=MAX_WIND_SPEED_RATIO, static_margin_cal=MIN_STATIC_MARGIN_CAL))
+        rules.append(dict(id='altitude_range_exceeded', category='validity', metric='apogee_m',
+                          value=summary.get('apogee_m'), severity='fail', threshold=None,
+                          message='超出大气高度范围'))
+    margin = summary.get('minimum_static_margin_cal')
+    if margin is not None and margin <= 0:
+        rules.append(dict(id='nonpositive_static_margin', category='validity', metric='minimum_static_margin_cal',
+                          value=margin, severity='fail', threshold=0., operator='<=', message='最小静稳定裕度非正'))
+    active = [r for r in rules if r['severity'] in ('warning', 'fail')]
+    model_flags = [r['id'] for r in active if r['category']=='validity']
+    launch_flags = [r['id'] for r in active if r['category']=='safety']
+    safety_pass = not any(r['category']=='safety' and r['severity']=='fail' for r in rules)
+    return dict(model_valid=not model_flags, safety_pass=safety_pass,
+                overall_pass=not model_flags and safety_pass, model_flags=model_flags, launch_flags=launch_flags,
+                rules=rules, profile_name=profile['name'], profile_notice=profile['notice'],
+                attitude_mode=attitude_mode)
 
 
 def messages(assessment):
+    if 'rules' in assessment:
+        return [r['message'] for r in assessment['rules'] if r['severity'] in ('warning','fail')]
     lines = []
     if assessment['model_flags']:
         lines.append('模型范围：'+'；'.join(FLAG_LABELS[f] for f in assessment['model_flags'])+'。轨迹仅作外推诊断。')
@@ -81,6 +79,15 @@ def messages(assessment):
 
 
 def flight_lines(summary, assessment):
+    if 'rules' in assessment:
+        from .launch_rules import METRICS as diagnostic_metrics, rule_lines
+        lines=['模型有效性与发射条件']
+        for key,(label,unit) in diagnostic_metrics.items():
+            value=summary.get(key)
+            lines.append(label+'：'+('未取得' if value is None else f'{value:.4g} {unit}'.strip()))
+        if assessment['attitude_mode'] != 'B':
+            lines.append('当前为简化模式，A档离轨后攻角取零；对照包络来自B档，姿态结论须用B档复核。')
+        return lines+rule_lines(assessment)
     lines = ['模型有效性与发射条件',
              '模型范围：'+('未触发已检查的越界项（不代表实飞验证）' if assessment['model_valid'] else '超出范围，仅作诊断'),
              '发射条件：'+('有提示，需复核' if assessment['launch_flags'] else '未触发筛查提示')]
@@ -117,7 +124,11 @@ def summarize_diagnostics(rows):
         values = [r[key] for r in computed if r.get(key) is not None and math.isfinite(r[key])]
         ranges[key] = dict(count=len(values), minimum=min(values) if values else None,
                            maximum=max(values) if values else None)
-    return dict(completed=len(rows), assessed=len(computed), unavailable=len(rows)-len(computed),
+    profile=computed[0]['assessment'] if computed else {}
+    labels={rule['id']:rule['message'] for row in computed for rule in row['assessment'].get('rules',[])}
+    return dict(profile_name=profile.get('profile_name',''),profile_notice=profile.get('profile_notice',''),
+                flag_labels=labels,
+                completed=len(rows), assessed=len(computed), unavailable=len(rows)-len(computed),
                 model_exceeded=sum(not r['assessment']['model_valid'] for r in computed),
                 launch_warned=sum(bool(r['assessment']['launch_flags']) for r in computed),
                 simplified_attitude=sum(r['assessment']['attitude_mode']!='B' for r in computed),
@@ -134,7 +145,9 @@ def dispersion_lines(diagnostic):
         lines.append(f'{label}：{value}')
     for kind, label in (('model_flags','模型范围'),('launch_flags','发射条件')):
         for flag, count in sorted(diagnostic[kind].items()):
-            lines.append(f'{label} · {FLAG_LABELS[flag]}：{count}次')
+            message=diagnostic.get('flag_labels',{}).get(flag,FLAG_LABELS.get(flag,flag))
+            lines.append(f'{label} · {message}：{count}次')
     if diagnostic['simplified_attitude']:
         lines.append(f"{diagnostic['simplified_attitude']}次采用简化姿态，攻角记录不能验证姿态稳定；用B档复核。")
-    return lines+['各提示可重叠；越界样本保留于逐次CSV/JSON和诊断落点，不计入有效样本椭圆。', SCREENING_NOTE]
+    note=diagnostic.get('profile_notice') or SCREENING_NOTE
+    return lines+['场地规则档案：'+diagnostic.get('profile_name',''), '各提示可重叠；越界样本保留于逐次CSV/JSON和诊断落点，不计入有效样本椭圆。', note]

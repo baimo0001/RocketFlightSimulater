@@ -19,9 +19,9 @@ class ValidityTests(unittest.TestCase):
         self.assertAlmostEqual(s['rail_exit_alpha_deg'],math.degrees(math.atan2(8.,s['rail_exit_speed_m_s'])),places=8)
         self.assertAlmostEqual(s['rail_exit_wind_speed_ratio'],8./s['rail_exit_speed_m_s'])
         self.assertFalse(assessment['model_valid'])
-        self.assertIn('rail_angle_exceeded',assessment['model_flags'])
-        self.assertEqual(set(assessment['launch_flags']),{'low_rail_speed','high_wind_ratio'})
-        self.assertNotIn('subsonic_range_exceeded',assessment['model_flags'])
+        self.assertIn('empirical_wind_ratio',assessment['model_flags'])
+        self.assertIn('rail_speed',assessment['launch_flags'])
+        self.assertNotIn('mach',assessment['model_flags'])
         p=copy.deepcopy(self.project);p['solver']['output_step_s']=100.
         coarse=integrate_flight(p,build_motor(p),retain_samples=False)
         self.assertEqual(coarse['summary'],s)
@@ -37,7 +37,7 @@ class ValidityTests(unittest.TestCase):
         self.assertEqual(preflight['summary']['rail_exit_alpha_deg'],full['summary']['rail_exit_alpha_deg'])
         self.assertGreater(full['summary']['rail_exit_alpha_deg'],30.)
         self.assertLess(full['summary']['max_alpha_deg'],1e-5)
-        self.assertIn('rail_angle_exceeded',full['assessment']['model_flags'])
+        self.assertIn('empirical_wind_ratio',full['assessment']['model_flags'])
         self.assertIn('简化模式','\n'.join(flight_lines(full['summary'],full['assessment'])))
 
     def test_no_exit_and_zero_length_rail_do_not_produce_infinite_ratios(self):
@@ -51,27 +51,26 @@ class ValidityTests(unittest.TestCase):
         self.assertEqual(f['summary']['rail_exit_speed_m_s'],0.)
         self.assertIsNone(f['summary']['rail_exit_wind_speed_ratio'])
         self.assertAlmostEqual(f['summary']['rail_exit_alpha_deg'],90.)
-        self.assertIn('high_wind_ratio',f['assessment']['launch_flags'])
+        self.assertIn('rail_speed',f['assessment']['launch_flags'])
         json.dumps(f,allow_nan=False)
 
     def test_thresholds_distinguish_model_extrapolation_from_launch_caution(self):
+        from rocket.launch_rules import EMPIRICAL_LIMITS
         s=dict(rail_exit_speed_m_s=15.,rail_exit_alpha_deg=10.,max_alpha_deg=10.,max_mach=.799999,
-               minimum_static_margin_cal=1.,rail_exit_wind_speed_ratio=.2)
+               minimum_static_margin_cal=1.,rail_exit_static_margin_cal=1.5,rail_exit_wind_speed_ratio=.2)
         good=assess(s,'landed','B');self.assertTrue(good['model_valid']);self.assertEqual(good['launch_flags'],[])
-        self.assertNotIn('【','\n'.join(flight_lines(s,good)))
         for key,value,flag,kind in [
-                ('max_mach',.8,'subsonic_range_exceeded','model_flags'),
-                ('max_alpha_deg',10.001,'small_angle_extrapolation','model_flags'),
-                ('rail_exit_alpha_deg',10.001,'rail_angle_exceeded','model_flags'),
+                ('max_mach',.8,'mach','model_flags'),
+                ('max_alpha_deg',EMPIRICAL_LIMITS['max_alpha_deg']+.01,'empirical_angle','model_flags'),
+                ('rail_exit_wind_speed_ratio',.5,'empirical_wind_ratio','model_flags'),
                 ('minimum_static_margin_cal',0.,'nonpositive_static_margin','model_flags'),
-                ('rail_exit_speed_m_s',14.9,'low_rail_speed','launch_flags'),
-                ('rail_exit_wind_speed_ratio',.201,'high_wind_ratio','launch_flags'),
-                ('minimum_static_margin_cal',.99,'insufficient_static_margin','launch_flags')]:
+                ('rail_exit_speed_m_s',14.9,'rail_speed','launch_flags'),
+                ('rail_exit_static_margin_cal',.99,'static_margin','launch_flags')]:
             with self.subTest(key=key):
-                values={**s,key:value};assessment=assess(values,'landed','B')
+                assessment=assess({**s,key:value},'landed','B')
                 self.assertIn(flag,assessment[kind])
-                marker='【超限】' if kind=='model_flags' else '【需复核】'
-                self.assertIn(marker,'\n'.join(flight_lines(values,assessment)))
+                marker='不通过' if kind=='model_flags' else '警告' if key=='rail_exit_speed_m_s' else '不通过'
+                self.assertIn(marker,'\n'.join(flight_lines({**s,key:value},assessment)))
 
     def test_report_counts_excluded_samples_and_keeps_diagnostic_landings(self):
         from rocket.dispersion import default_config
@@ -85,7 +84,7 @@ class ValidityTests(unittest.TestCase):
         result=dict(trials=[row],summary=summary,config=config,requested=1,completed=1,cancelled=False)
         self.assertEqual(summary['counts']['invalid_model'],1)
         self.assertIsNone(summary['ellipse'])
-        self.assertEqual(summary['validity']['model_flags']['rail_angle_exceeded'],1)
+        self.assertEqual(summary['validity']['model_flags']['empirical_wind_ratio'],1)
         self.assertEqual(summary['validity']['ranges']['rail_exit_alpha_deg']['count'],1)
         self.assertIn('离轨攻角',_summary_html(result))
         figure=make_figure(result,'dispersion_scatter')
@@ -96,7 +95,7 @@ class ValidityTests(unittest.TestCase):
         f=integrate_flight(p,build_motor(p),retain_samples=False)
         self.assertAlmostEqual(f['summary']['max_alpha_deg'],180.)
         self.assertLess(f['summary']['max_alpha_dynamic_pressure_pa'],20.)
-        self.assertIn('small_angle_extrapolation',f['assessment']['model_flags'])
+        self.assertIn('empirical_angle',f['assessment']['model_flags'])
         # Opening at apogee removes the pre-inflation reverse-flow interval.
         p['recovery']['delay_s']=0.
         f=integrate_flight(p,build_motor(p),retain_samples=False)

@@ -16,7 +16,7 @@ def project_signature(project):
     def stable(value):
         if isinstance(value, dict):
             return {key: stable(item) for key, item in value.items()
-                    if key not in ('flight_calibration','montecarlo','drag_scale_std')}
+                    if key not in ('flight_calibration','montecarlo','drag_scale_std','site_rules','ork_import')}
         if isinstance(value, list):
             return [stable(item) for item in value]
         if isinstance(value, (float, int)) and not isinstance(value, bool):
@@ -140,8 +140,11 @@ def fit_drag_scale(project, record, k_bounds=(.05, 5.), launch_time_s=None,
              'project_signature': project_signature(p),
              'notice': '只拟合全局倍率 k，Cd有效=k×Cd模型；最高点吻合是拟合目标，不是独立精度验证。'
                        '质量、推力及对齐误差也可能被 k 吸收。请使用起飞前称重和实测推力，并用其他飞行验证。'}
-    p['flight_calibration'] = saved
     result = run_project(p, cancel)
+    from .launch_rules import calibration_envelope
+    saved['flight_envelope']=calibration_envelope(result['flight']['summary'])
+    result['project']['flight_calibration']=copy.deepcopy(saved)
+    attach_saved_calibration(result)
     error = abs(result['flight']['summary']['apogee_m']-target)
     if method == 'apogee' and error > max(.05, target*.0005):
         raise ProjectError('标定后完整仿真的最高点残差超限，请检查求解精度或回收设置')

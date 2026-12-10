@@ -24,7 +24,7 @@ def integrate_flight(project,motor,environment=None,cancel=None,models=None,
         rail=unit(math.tan(math.radians(env.get('tilt_east_deg',0.))),math.tan(math.radians(env.get('tilt_north_deg',0.))),1.)
     state=np.array([0.]*6+list(rail)+[0.]*3);rail_exited=initial_state is not None
     if initial_state is not None:state[:len(initial_state)]=initial_state
-    deployments={};events=[];segments=[];phases=[];warnings=[];rail_diagnostics={}
+    deployments={};events=[];segments=[];phases=[];warnings=[];rail_diagnostics={};deployment_diagnostics={}
     dynamics=FlightDynamics(p,motor,env,models,rail,deployments)
     start=dynamics.evaluate(0.,state,True,True)
     minimum_margin=(start['coefficients'].cp_m-start['mass'].cg_m)/p['body']['diameter_m']
@@ -41,8 +41,17 @@ def integrate_flight(project,motor,environment=None,cancel=None,models=None,
             wind_speed=math.sqrt(sum(float(v)**2 for v in wind))
             ground_speed=events[-1]['speed_m_s']
             rail_diagnostics.update(rail_exit_alpha_deg=math.degrees(detail['alpha']),
+                rail_exit_static_margin_cal=(detail['coefficients'].cp_m-detail['mass'].cg_m)/p['body']['diameter_m'],
                 rail_exit_wind_speed_m_s=wind_speed,
                 rail_exit_wind_speed_ratio=wind_speed/ground_speed if ground_speed>1e-9 else None)
+        if name in ('deployment','main_deployment'):
+            detail=dynamics.evaluate(time,value,False,True)
+            prefix='deployment' if name=='deployment' else 'main_deployment'
+            horizontal=math.hypot(float(value[3]),float(value[4]))
+            deployment_diagnostics.update({prefix+'_speed_m_s':events[-1]['speed_m_s'],
+                prefix+'_airspeed_m_s':detail['speed'],
+                prefix+'_flight_path_angle_deg':math.degrees(math.atan2(float(value[5]),horizontal)),
+                prefix+'_time_s':float(time)})
     event('ignition',0.,state);check_cancel()
     end=q['max_time_s'];knots=sorted(set(map(float,motor.time))|{motor.burnout_time})
     lift=0. if initial_state is not None else None
@@ -60,7 +69,7 @@ def integrate_flight(project,motor,environment=None,cancel=None,models=None,
     t=0.;apogee=None;landed=False;out_of_range=False;burnout_recorded=False
     peak_height=max(0.,float(state[2]));peak_speed=peak_mach=opening_load=max_alpha=0.;nfev=0
     alpha_time=alpha_q=None
-    max_frequency=max_period_fraction=max_q=0.;minimum_damping=math.inf
+    max_frequency=max_period_fraction=max_q=max_alpha_all=0.;minimum_damping=math.inf
     if lift is None:
         status='no_liftoff';t=min(end,motor.duration);warnings.append('推力未克服重量，未起飞、未离轨。')
     elif lift>=end:status='truncated';t=end
@@ -130,6 +139,8 @@ def integrate_flight(project,motor,environment=None,cancel=None,models=None,
                 if rotational:max_period_fraction=max(max_period_fraction,max(np.diff(sol.t),default=0.)*frequency/(2*math.pi))
                 break
             max_q=max(max_q,max(d['q'] for d in details))
+            max_alpha_all=max(max_alpha_all,max((math.degrees(d['alpha']) for d in details
+                if d['speed']>p['attitude']['freeze_speed_m_s']),default=0.))
             if not deployments:
                 minimum_margin=min(minimum_margin,min((d['coefficients'].cp_m-d['mass'].cg_m)/p['body']['diameter_m'] for d in details))
             minimum_damping=min(minimum_damping,min((d['damping_ratio'] for d in details if d['q']>1.),default=math.inf))
@@ -205,9 +216,19 @@ def integrate_flight(project,motor,environment=None,cancel=None,models=None,
         minimum_static_margin_cal=minimum_margin,
         minimum_damping_ratio=minimum_damping if math.isfinite(minimum_damping) else None,
         max_rotation_step_period_fraction=max_period_fraction)
-    summary.update({key:rail_diagnostics.get(key) for key in ('rail_exit_alpha_deg','rail_exit_wind_speed_m_s','rail_exit_wind_speed_ratio')})
+    gravity=getattr(models.atmosphere,'gravity',lambda h:9.80665)(launch['altitude_m'])
+    summary.update(apogee_time_s=apogee,max_alpha_all_deg=max_alpha_all,
+        liftoff_thrust_weight_ratio=(motor.at(lift)[0]*dynamics.tf/dynamics.mass.at(lift).mass_kg/gravity if lift is not None and gravity>0 else None),
+        launch_thrust_weight_ratio=(motor.total_impulse_ns/motor.burnout_time*dynamics.tf/start['mass'].mass_kg/gravity
+            if gravity>0 and motor.burnout_time>0 and hasattr(motor,'total_impulse_ns') else None))
+    summary.update({key:rail_diagnostics.get(key) for key in ('rail_exit_alpha_deg','rail_exit_static_margin_cal','rail_exit_wind_speed_m_s','rail_exit_wind_speed_ratio')})
+    for prefix in ('deployment','main_deployment'):
+        for suffix in ('speed_m_s','airspeed_m_s','flight_path_angle_deg','time_s'):
+            summary[prefix+'_'+suffix]=deployment_diagnostics.get(prefix+'_'+suffix)
+    summary['deployment_apogee_offset_s']=(abs(summary['deployment_time_s']-apogee)
+        if summary['deployment_time_s'] is not None and apogee is not None else None)
     from .validity import assess, messages
-    assessment=assess(summary,status,p['attitude']['mode'],out_of_range)
+    assessment=assess(summary,status,p['attitude']['mode'],out_of_range,project=p)
     warnings.extend(messages(assessment))
     return dict(status=status,valid_subsonic=bool(peak_mach<.8 and not out_of_range),statically_stable=stable,drag_model=getattr(models.aerodynamics,'mode','custom'),attitude_mode=p['attitude']['mode'],
         summary=summary,assessment=assessment,samples=samples,events=events,phases=phases,warnings=warnings,nfev=nfev,east_m=float(state[0]) if landed else None,north_m=float(state[1]) if landed else None)

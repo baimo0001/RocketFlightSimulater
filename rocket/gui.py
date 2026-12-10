@@ -71,6 +71,7 @@ class App:
         self.closed = False
         self.dispersion_window = None
         self.calibration_window = None
+        self.analysis_windows = []
         self.loading = False
         self.busy = False
         self.revision = 0
@@ -245,6 +246,7 @@ class App:
                                     ('保存项目',self.save,'S')]:
             files.add_command(label=label,command=command,accelerator=shortcut+key)
         files.add_separator();files.add_command(label='导入推力曲线…',command=self.import_motor)
+        files.add_command(label='导入OpenRocket项目…',command=self.import_ork)
         files.add_command(label='导出仿真报告…',command=self.export)
         bar.add_cascade(label='文件',menu=files)
         view = tk.Menu(bar,tearoff=False)
@@ -262,6 +264,10 @@ class App:
                               ('实飞标定…',self.open_calibration),('落点散布…',self.open_dispersion)]:
             simulation.add_command(label=label,command=command)
         bar.add_cascade(label='仿真',menu=simulation)
+        simulation.add_separator()
+        simulation.add_command(label='场地规则档案…',command=self.edit_site_rules)
+        simulation.add_command(label='风速扫描…',command=lambda:self.open_analysis('wind'))
+        simulation.add_command(label='ORK一键离线对照…',command=lambda:self.open_analysis('ork'))
         help_menu=tk.Menu(bar,tearoff=False);help_menu.add_command(label='模型说明',command=self._show_help)
         bar.add_cascade(label='帮助',menu=help_menu)
         self.root.configure(menu=bar)
@@ -283,6 +289,20 @@ class App:
             self.dispersion_window = DispersionWindow(self)
         self.dispersion_window.lift()
         return self.dispersion_window
+
+    def import_ork(self):
+        from .launch_tools_ui import open_ork
+        open_ork(self)
+
+    def edit_site_rules(self):
+        from .launch_tools_ui import edit_site_rules
+        return self._guard(lambda:edit_site_rules(self))
+
+    def open_analysis(self, mode):
+        from .launch_tools_ui import AnalysisWindow
+        window=AnalysisWindow(self,mode)
+        self.analysis_windows.append(window)
+        return window
 
     def open_calibration(self):
         if self.calibration_window is None:
@@ -1224,7 +1244,7 @@ class App:
         text = summary_text(result, include_overview=False)
         self.result_text.insert('1.0', text)
         for number, line in enumerate(text.splitlines(), 1):
-            if '【超限】' in line or '【需复核】' in line:
+            if '【超限】' in line or '【需复核】' in line or line.startswith(('警告 ·','不通过 ·')):
                 self.result_text.tag_add('diagnostic_warning', f'{number}.0', f'{number}.end')
         self.result_text.yview_moveto(0)
         self.result_text.configure(state='disabled')
@@ -1373,6 +1393,8 @@ class App:
             return
         self.closed = True
         self.cancel.set()
+        for window in self.analysis_windows:
+            if not window.closed:window.close()
         if self.dispersion_window is not None:
             self.dispersion_window.close()
         if self.calibration_window is not None:

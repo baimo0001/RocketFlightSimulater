@@ -73,6 +73,12 @@ class CalibrationTests(unittest.TestCase):
         self.assertEqual(result['project']['body']['drag_model'],'constant')
         self.assertLess(abs(result['calibration']['metrics']['apogee_difference_m']),.05)
         self.assertEqual(p['body']['drag_scale'],1.)
+        envelope=result['project']['flight_calibration']['flight_envelope']
+        self.assertAlmostEqual(envelope['max_mach'],result['flight']['summary']['max_mach'])
+        from rocket.calibration import project_signature
+        signature=project_signature(result['project'])
+        result['project']['site_rules']['name']='不同场地'
+        self.assertEqual(project_signature(result['project']),signature)
 
     def test_weighted_curve_fit_recovers_scale_without_moving_apogee_in_time(self):
         p=default_project()

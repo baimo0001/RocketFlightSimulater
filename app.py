@@ -12,6 +12,15 @@ def main():
     mode.add_argument('--monte-carlo', type=int, metavar='N', help='无界面落点散布仿真次数')
     mode.add_argument('--calibrate',type=Path,metavar='CSV',help='导入高度计记录，标定全局阻力倍率 k')
     mode.add_argument('--leave-one-out',type=Path,metavar='JSON',help='按清单执行多次实飞的留一验证')
+    mode.add_argument('--wind-scan',type=float,metavar='MAX_M_S',help='确定性风速扫描上限')
+    mode.add_argument('--compare-ork',action='store_true',help='与导入ORK保存的仿真数据离线对照')
+    parser.add_argument('--import-ork',type=Path,help='导入OpenRocket项目')
+    parser.add_argument('--ork-engine',type=Path,help='手动指定单台发动机ENG文件')
+    parser.add_argument('--ork-simulation',type=int,default=1,help='导入ORK的仿真配置序号，从1开始')
+    parser.add_argument('--engine-directory',type=Path,action='append',default=[],help='用户ENG搜索目录')
+    parser.add_argument('--site-rules',type=Path,help='场地规则档案JSON')
+    parser.add_argument('--wind-step',type=float,default=1.,help='风速扫描步长')
+    parser.add_argument('--wind-tolerance',type=float,default=.05,help='风速边界二分精度')
     parser.add_argument('--drag-model',choices=['constant','geometry'],help='选择阻力模型，保持项目原有 k')
     parser.add_argument('--thrust-csv',type=Path,help='标准推力 CSV 或 HX711 实测记录')
     parser.add_argument('--thrust-segment',help='HX711 采集段编号')
@@ -40,6 +49,21 @@ def main():
     from rocket.project import default_project, load_project, ProjectError
     try:
         p = load_project(args.project) if args.project else default_project()
+        if args.import_ork:
+            from rocket.ork_import import import_ork, compatibility_text
+            from rocket.motor import read_eng
+            selected=None
+            if args.ork_engine:
+                motors=read_eng(args.ork_engine)
+                if len(motors)!=1:raise ProjectError('--ork-engine文件须包含单台发动机')
+                selected=motors[0]
+            directories=[Path.home()/'Documents'/'NebulaRocket'/'motors',args.import_ork.parent,*args.engine_directory]
+            imported=import_ork(args.import_ork,motor_directories=directories,motor_record=selected,simulation_index=args.ork_simulation-1)
+            if imported['project'] is None:raise ProjectError(compatibility_text(imported['report']))
+            p=imported['project']
+        if args.site_rules:
+            from rocket.launch_rules import validate_profile
+            p['site_rules']=validate_profile(json.loads(args.site_rules.read_text(encoding='utf-8-sig')))
         if args.drag_model:
             p['body']['drag_model']=args.drag_model
         if args.thrust_csv:
@@ -53,6 +77,18 @@ def main():
                 p['motor']['curve']=imported['curve'];p['motor']['measurement']=imported['measurement']
             else:
                 p['motor']['curve']=read_curve(args.thrust_csv)
+        if args.wind_scan is not None:
+            from rocket.wind_scan import scan_wind, export_scan
+            result=scan_wind(p,args.wind_scan,args.wind_step,args.wind_tolerance,args.workers or 0)
+            if args.export:export_scan(result,args.export)
+            if sys.stdout:print(json.dumps({k:v for k,v in result.items() if k not in ('project','rows','refinements')},ensure_ascii=False,indent=2))
+            return 0
+        if args.compare_ork:
+            from rocket.ork_compare import compare_project, export_comparison
+            result=compare_project(p)
+            if args.export:export_comparison(result,args.export)
+            if sys.stdout:print(json.dumps({'metrics':result['metrics'],'altitude_rmse_m':result['altitude_rmse_m'],'compatibility':result['compatibility']},ensure_ascii=False,indent=2))
+            return 0
         if args.leave_one_out:
             from rocket.measurements import read_altimeter
             from rocket.calibration import leave_one_out

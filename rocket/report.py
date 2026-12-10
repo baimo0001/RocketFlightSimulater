@@ -31,6 +31,12 @@ def _figure_class():
 
 
 def make_figure(result, kind='flight'):
+    if kind == 'wind_scan':
+        from .wind_scan import make_scan_figure
+        return make_scan_figure(result)
+    if kind == 'ork_compare':
+        from .ork_compare import make_comparison_figure
+        return make_comparison_figure(result)
     if kind.startswith('dispersion_'):
         from .dispersion_report import make_figure as make_dispersion_figure
         return make_dispersion_figure(result, kind)

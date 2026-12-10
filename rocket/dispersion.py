@@ -250,19 +250,20 @@ def _run_trial(index, environment):
         return dict(index=index, inputs=environment, valid=bool(flight['status'] == 'landed'
                     and assessment['model_valid']),error=None,model_flags=assessment['model_flags'],
                     launch_flags=assessment['launch_flags'],assessment=assessment,
-                    **{key: flight[key] for key in ('status', 'east_m', 'north_m', 'apogee_m',
-                         'deployment_altitude_m', 'flight_time_s', 'max_mach', 'warnings',
-                         'rail_exit_speed_m_s','landing_speed_m_s','landing_energy_j','opening_load_estimate_n',
-                         'main_deployment_altitude_m','max_alpha_deg','max_alpha_time_s','max_alpha_dynamic_pressure_pa','max_rotation_step_period_fraction',
-                         'rail_exit_alpha_deg','rail_exit_wind_speed_m_s','rail_exit_wind_speed_ratio','minimum_static_margin_cal')})
+                    **{key:value for key,value in flight.items() if key not in ('assessment','status','warnings','valid_subsonic','statically_stable')},
+                    status=flight['status'],warnings=flight['warnings'])
     except Exception as error:
         if _worker_cancel.is_set():
             raise ProjectError('计算已取消') from error
-        return dict(index=index, inputs=environment, valid=False, status='failed',
+        from .launch_rules import METRICS
+        row = dict(index=index, inputs=environment, valid=False, status='failed',
                     east_m=None, north_m=None, apogee_m=None, deployment_altitude_m=None,
                     flight_time_s=None,max_mach=None,rail_exit_speed_m_s=None,landing_speed_m_s=None,
                     landing_energy_j=None,opening_load_estimate_n=None,main_deployment_altitude_m=None,
                     max_alpha_deg=None,max_rotation_step_period_fraction=None,error=str(error),warnings=[],model_flags=['calculation_failed'])
+        for key in METRICS:
+            row.setdefault(key, None)
+        return row
 
 
 def run_dispersion(project, config=None, cancel=None, progress=None, models_factory=None):

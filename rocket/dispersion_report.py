@@ -25,7 +25,7 @@ MODEL_NOTE = (
     "不含地形、滚转、科氏力或多级。"
 )
 STATISTICS_NOTE = (
-    "有效统计仅包含Mach<0.8、离轨及开伞前自由飞行攻角≤10°、静稳定裕度为正的已落地样本。"
+    "有效统计仅包含已落地且未触发本次场地档案有效性规则的样本；同时检查正静裕度和大气范围。"
     "发射条件筛查提示另行计数；数值落地不等于模型有效。"
     "95% 椭圆由样本校准，表示本次样本覆盖范围，不能用作均值置信区间或实际安全边界。"
     "风险区为用户指定的圆，命中率以有效落点数为分母，不代表对水域、道路或人群的识别。"
@@ -55,6 +55,11 @@ _TRIAL_COLUMNS = (
     'rail_exit_speed_m_s','landing_speed_m_s','landing_energy_j','opening_load_estimate_n',
     'main_deployment_altitude_m','max_alpha_deg','max_alpha_time_s','max_alpha_dynamic_pressure_pa','max_rotation_step_period_fraction',
     'rail_exit_alpha_deg','rail_exit_wind_speed_m_s','rail_exit_wind_speed_ratio','minimum_static_margin_cal',
+    'rail_exit_static_margin_cal','max_alpha_all_deg','max_dynamic_pressure_pa',
+    'launch_thrust_weight_ratio','liftoff_thrust_weight_ratio',
+    'deployment_speed_m_s','deployment_airspeed_m_s','deployment_flight_path_angle_deg',
+    'main_deployment_speed_m_s','main_deployment_airspeed_m_s','main_deployment_flight_path_angle_deg',
+    'deployment_apogee_offset_s',
     'model_flags','launch_flags',
 )
 _COLOR = "#087f8c"
