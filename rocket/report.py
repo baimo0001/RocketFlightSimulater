@@ -84,7 +84,7 @@ def make_figure(result, kind='flight'):
         ax.plot(mach,[r['cd_effective'] for r in powered],label='有效 Cd，发动机工作',linestyle='--',color='#d08b26')
         ax.set(ylabel='Cd（箭体迎风面积）');ax.grid(alpha=.2);ax.legend(fontsize=10)
         components=[('constant','常数 Cd'),('body_friction','箭身摩擦'),('fin_friction','尾翼摩擦'),
-                    ('nose_pressure','头锥低速压差'),('nose_wave','头锥跨声速/波阻'),
+                    ('nose_pressure','头锥低速压差'),('nose_wave','头锥跨声速/波阻'),('transition_pressure','收缩段压差'),
                     ('fin_leading','尾翼前缘'),('fin_trailing','尾翼后缘'),('base','底阻'),('launch_lug','导轨凸起')]
         active=[(key,label) for key,label in components if any(row[key] for row in rows)]
         stack.stackplot(mach,*[[row[key] for row in rows] for key,_ in active],labels=[label for _,label in active],alpha=.8)

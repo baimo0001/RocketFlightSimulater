@@ -14,14 +14,16 @@ from time import monotonic
 from .project import default_project, validate_project, load_project, save_project, ProjectError, without_source_fields
 from .report import export_report, summary_text, EVENT_LABELS, STATUS_LABELS
 from . import ui_style as ui
+from .geometry import NOSE_SHAPES, nose_radius, body_radius, contraction
 
 
 log = logging.getLogger(__name__)
 
 
 COMPONENTS = {
-    'nose': ('圆锥头锥', '箭体', 'body.nose_length_m'),
+    'nose': ('头锥', '箭体', 'body.nose_length_m'),
     'tube': ('箭身管', '箭体', 'body.diameter_m'),
+    'transition': ('圆台收缩段', '箭体', 'body.transition_length_m'),
     'fins': ('梯形尾翼', '箭体', 'body.fin_root_m'),
     'mass': ('质量部件', '箭体', None),
     'recovery': ('降落伞', '发射', None),
@@ -578,13 +580,20 @@ class App:
         right = ttk.Frame(page); right.pack(side='left', fill='both', expand=True)
         form=self._scroll(left)
         group = self._group(form, '箭体与尾翼几何')
+        self._field(group,'body.nose_shape','头锥形状',choices=NOSE_SHAPES)
         for path, label, factor in [
             ('diameter_m','箭体直径 / mm',1000), ('length_m','整箭总长 / mm',1000),
-            ('nose_length_m','圆锥头锥长度 / mm',1000), ('drag_coefficient','常数模式基准 Cd',1),
+            ('nose_length_m','头锥长度 / mm',1000), ('drag_coefficient','常数模式基准 Cd',1),
             ('fin_count','尾翼数量（3 或 4）',1), ('fin_root_m','尾翼根弦 / mm',1000),
             ('fin_tip_m','尾翼梢弦 / mm',1000), ('fin_span_m','单片外露翼展 / mm',1000),
             ('fin_sweep_m','梢前缘后掠距离 / mm',1000), ('fin_position_m','根前缘距头尖 / mm',1000)]:
             self._field(group, 'body.'+path, label, factor)
+        transition=self._group(form,'圆台收缩段')
+        self._field(transition,'body.transition_length_m','长度 / mm（0表示无）',1000)
+        self._field(transition,'body.transition_position_m','前缘距头尖 / mm（空=置于尾部）',1000,optional=True)
+        self._field(transition,'body.aft_diameter_m','后段直径 / mm（启用时填写）',1000,optional=True)
+        ttk.Label(form,text='尾翼可放在收缩段前、后的等径段，根弦不能跨过收缩段；形状不会自动改写质量表。',
+                  style='Subtitle.TLabel',wraplength=360).pack(anchor='w',padx=12,pady=(3,10))
         aero=self._group(form,'阻力模型与全局标定倍率')
         self._field(aero,'body.drag_model','阻力模式',choices={'constant':'常数阻力系数','geometry':'按几何与速度估算'})
         self._field(aero,'body.drag_scale','全局倍率 k')
@@ -626,7 +635,7 @@ class App:
     def _launch_page(self):
         inner = self._scroll(self.pages['发射'])
         group = self._group(inner, '发射条件 · 东北天坐标')
-        for path, label, factor in [('altitude_m','发射点绝对海拔 / m',1), ('rail_length_m','导轨长度 / m',1),
+        for path, label, factor in [('altitude_m','发射点绝对海拔 / m',1), ('rail_length_m','有效导轨长度 / m（0=无导轨）',1),
                                     ('temperature_k','海平面基准温度 / K',1), ('sea_level_pressure_pa','海平面基准压力 / kPa',.001)]:
             self._field(group, 'launch.'+path, label, factor)
         self._field(group,'launch.ground_pressure_pa','发射点实测气压 / kPa（可留空）',.001,optional=True)
@@ -922,15 +931,33 @@ class App:
                 return {'fill': ui.SELECTED, 'outline': ui.ACCENT, 'width': 2}
             return {'fill': ui.SURFACE, 'outline': ui.ACCENT, 'width': 1.6}
 
-        c.create_polygon(x0, y, nose, y-half, nose, y+half, tags=('nose', 'component'), **paint('nose'))
-        c.create_rectangle(nose, y-half, tail, y+half, tags=('tube', 'component'), **paint('tube'))
+        if body.get('nose_shape','conical')=='conical':
+            c.create_polygon(x0,y,nose,y-half,nose,y+half,tags=('nose','component'),**paint('nose'))
+        else:
+            profile=[(x0+body['nose_length_m']*i/64*scale,nose_radius(body,body['nose_length_m']*i/64)*scale) for i in range(65)]
+            points=[value for xx,rr in profile for value in (xx,y-rr)]
+            points.extend(value for xx,rr in reversed(profile) for value in (xx,y+rr))
+            c.create_polygon(*points,tags=('nose','component'),**paint('nose'))
+        transition=contraction(body)
+        if transition:
+            start=x0+transition.position_m*scale;end=x0+transition.end_m*scale
+            aft_half=transition.aft_radius_m*scale
+            c.create_rectangle(nose,y-half,start,y+half,tags=('tube','component'),**paint('tube'))
+            c.create_polygon(start,y-half,end,y-aft_half,end,y+aft_half,start,y+half,
+                             tags=('transition','component'),**paint('transition'))
+            if end<tail-1e-8:
+                c.create_rectangle(end,y-aft_half,tail,y+aft_half,tags=('tube','component'),**paint('tube'))
+        else:
+            c.create_rectangle(nose,y-half,tail,y+half,tags=('tube','component'),**paint('tube'))
         fx = x0 + body['fin_position_m'] * scale
         root = body['fin_root_m'] * scale
         sweep = body['fin_sweep_m'] * scale
         tip = body['fin_tip_m'] * scale
+        mount_half=body_radius(body,body['fin_position_m']+body['fin_root_m']/2)*scale
+        fin_extent=mount_half+body['fin_span_m']*scale
         for sign in (-1, 1):
-            c.create_polygon(fx, y+sign*half, fx+root, y+sign*half,
-                             fx+sweep+tip, y+sign*extent*scale, fx+sweep, y+sign*extent*scale,
+            c.create_polygon(fx, y+sign*mount_half, fx+root, y+sign*mount_half,
+                             fx+sweep+tip, y+sign*fin_extent, fx+sweep, y+sign*fin_extent,
                              tags=('fins', 'component'), **paint('fins'))
         c.create_line(27,y,width-14,y,fill='#52657f',dash=(8,6))
         mx = x0 + p['motor']['position_m'] * scale

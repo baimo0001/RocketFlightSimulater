@@ -15,6 +15,7 @@ export MPLBACKEND=TkAgg
     --hidden-import matplotlib.backends.backend_pdf --hidden-import matplotlib.backends.backend_svg \
     --hidden-import matplotlib.backends.backend_ps --hidden-import matplotlib.backends.backend_pgf \
     --add-data 'examples:examples' --add-data 'docs:docs' \
+    --add-data 'README.md:.' --add-data 'LICENSE:.' --add-data 'CHANGELOG.md:.' --add-data 'THIRD_PARTY_NOTICES.md:.' \
     --add-data 'rocket/assets:rocket/assets' app.py
 
 app='dist/NebulaRocket.app'

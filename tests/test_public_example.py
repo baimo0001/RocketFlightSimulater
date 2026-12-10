@@ -1,0 +1,36 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+class PublicExampleTests(unittest.TestCase):
+    def test_raw_and_standard_public_csv_give_the_same_thrust_input(self):
+        from rocket.motor import read_curve
+        from rocket.thrust_import import read_hx711_curve
+        data=Path(__file__).resolve().parents[1]/'examples/end_to_end'
+        standard=read_curve(data/'thrust_si.csv')
+        imported=read_hx711_curve(data/'hx711_synthetic.csv',segment='1',zero_force_n=.25,threshold_n=.1)['curve']
+        self.assertEqual(len(standard),len(imported))
+        for a,b in zip(standard,imported):
+            self.assertAlmostEqual(a[0],b[0],places=10)
+            self.assertAlmostEqual(a[1],b[1],places=7)
+
+    def test_checked_in_csv_import_calibration_and_spawn_dispersion_complete(self):
+        root=Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            result=subprocess.run([sys.executable,'-m','tools.run_example','--output',directory,
+                                   '--trials','4','--workers','2'],cwd=root,capture_output=True,text=True,timeout=90)
+            self.assertEqual(result.returncode,0,result.stderr+'\n'+result.stdout)
+            output=Path(directory);summary=json.loads((output/'summary.json').read_text(encoding='utf-8'))
+            self.assertEqual(summary['data_kind'],'synthetic')
+            self.assertLess(summary['k_absolute_difference'],.01)
+            self.assertEqual(summary['valid_landings'],4)
+            self.assertGreater(summary['raw_thrust_points'],300)
+            self.assertTrue((output/summary['overlay']).is_file())
+            self.assertTrue((output/summary['dispersion_report']).is_file())
+            fitted=json.loads((output/'calibration/project.json').read_text(encoding='utf-8'))
+            dispersion=json.loads((output/'dispersion/result.json').read_text(encoding='utf-8'))
+            self.assertEqual(dispersion['project']['body']['drag_scale'],fitted['body']['drag_scale'])

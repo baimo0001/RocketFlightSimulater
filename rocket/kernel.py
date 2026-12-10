@@ -56,6 +56,9 @@ def integrate_flight(project,motor,environment=None,cancel=None,models=None,
     elif lift>=end:status='truncated';t=end
     else:
         t=float(lift);event('liftoff',t,state)
+        if not rail_exited and launch['rail_length_m']==0:
+            rail_exited=True
+            event('rail_exit',t,state)
         while t<end-1e-10 and not landed and not out_of_range:
             check_cancel()
             if not burnout_recorded and t>=motor.burnout_time-1e-9:
@@ -174,7 +177,7 @@ def integrate_flight(project,motor,environment=None,cancel=None,models=None,
                 east_m=float(value[0]),north_m=float(value[1]),speed_m_s=math.sqrt(sum(float(v)**2 for v in value[3:6])),velocity_east_m_s=float(value[3]),velocity_north_m_s=float(value[4]),
                 axis_east=d['axis'][0],axis_north=d['axis'][1],axis_up=d['axis'][2],omega_east_rad_s=d['omega'][0],omega_north_rad_s=d['omega'][1],omega_up_rad_s=d['omega'][2],
                 alpha_deg=math.degrees(d['alpha']),recovery_cda_m2=d['cda'])
-            for name in ('friction','nose_pressure','fin_pressure','base','body_friction','fin_friction','nose_wave','fin_leading','fin_trailing','fin_interference','launch_lug'):row['cd_'+name]=dynamics.scale*getattr(estimate,name,0.)
+            for name in ('friction','nose_pressure','fin_pressure','base','body_friction','fin_friction','nose_wave','fin_leading','fin_trailing','fin_interference','launch_lug','transition_pressure'):row['cd_'+name]=dynamics.scale*getattr(estimate,name,0.)
             if landed and abs(ti-t)<1e-8:row['altitude_m']=0.
             samples.append(row)
     if peak_mach>=.8:warnings.append('相对空气马赫数达到0.8，超出 Barrowman 小迎角亚声速验证范围。')

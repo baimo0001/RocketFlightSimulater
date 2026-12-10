@@ -1,0 +1,58 @@
+"""Run the checked-in synthetic HX711 → calibration → dispersion example."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+DATA=ROOT/'examples/end_to_end'
+
+
+def run_example(output,trials=48,workers=2,with_holdout=False):
+    output=output.resolve();output.mkdir(parents=True,exist_ok=True)
+    metadata=json.loads((DATA/'metadata.json').read_text(encoding='utf-8'))
+    def run(name,arguments):
+        result=subprocess.run([sys.executable,str(ROOT/'app.py'),*map(str,arguments)],cwd=ROOT,
+                              capture_output=True,text=True,timeout=180)
+        (output/f'{name}.log').write_text(result.stdout+'\n'+result.stderr,encoding='utf-8')
+        if result.returncode:raise RuntimeError(f'{name}: '+result.stderr[-1500:])
+    calibration=output/'calibration';dispersion=output/'dispersion'
+    run('calibration',['--project',DATA/'project_A.json','--thrust-csv',DATA/'hx711_synthetic.csv',
+        '--thrust-segment','1','--thrust-zero','.25','--thrust-threshold','.1',
+        '--calibrate',DATA/'altimeter_A.csv','--time-column','time_s','--altitude-column','altitude_m',
+        '--time-unit','s','--altitude-unit','m','--launch-time','2','--altitude-offset','100',
+        '--median-window','5','--export',calibration])
+    fitted=json.loads((calibration/'result.json').read_text(encoding='utf-8'))
+    k=fitted['calibration']['fitted_k']
+    if abs(k-metadata['expected_k'])>.01:raise AssertionError(f'Synthetic k recovery failed: {k}')
+    if not fitted['project']['motor']['measurement']['raw_samples']:raise AssertionError('Raw thrust provenance missing')
+    run('dispersion',['--project',calibration/'project.json','--monte-carlo',trials,'--workers',workers,
+                      '--mc-config',DATA/'dispersion.json','--export',dispersion])
+    trials_result=json.loads((dispersion/'result.json').read_text(encoding='utf-8'))
+    summary=dict(data_kind=metadata['data_kind'],fitted_k=k,expected_k=metadata['expected_k'],
+                 k_absolute_difference=abs(k-metadata['expected_k']),
+                 calibrated_project='calibration/project.json',overlay='calibration/calibration.png',
+                 dispersion_report='dispersion/report.html',
+                 trials_completed=trials_result['completed'],valid_landings=trials_result['summary']['counts']['valid_landings'],
+                 raw_thrust_points=len(fitted['project']['motor']['measurement']['raw_samples']))
+    if trials_result['completed']!=trials or summary['valid_landings']!=trials:
+        raise AssertionError('Synthetic dispersion did not complete with valid landings')
+    if with_holdout:
+        run('leave_one_out',['--project',DATA/'project_A.json','--leave-one-out',DATA/'leave_one_out.json',
+                            '--median-window','5','--export',output/'holdout'])
+        summary['holdout']='holdout/leave_one_out.json'
+    (output/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    return summary
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--trials',type=int,default=48)
+    parser.add_argument('--workers',type=int,default=2)
+    parser.add_argument('--with-holdout',action='store_true')
+    args=parser.parse_args();print(json.dumps(run_example(args.output,args.trials,args.workers,args.with_holdout),ensure_ascii=False,indent=2))
+
+
+if __name__=='__main__':main()
