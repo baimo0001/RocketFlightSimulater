@@ -15,15 +15,25 @@
     "A": {
       "seed": 4610,
       "initial_mass_kg": 0.245,
-      "apogee_m": 202.6854074017951,
-      "pressure_spike_time_s": 8.9
+      "apogee_m": 202.49759399668415,
+      "pressure_spike_time_s": 8.1
     },
     "B": {
       "seed": 4611,
       "initial_mass_kg": 0.255,
-      "apogee_m": 196.93901310229163,
-      "pressure_spike_time_s": 8.9
+      "apogee_m": 196.74642022814768,
+      "pressure_spike_time_s": 8.1
     }
+  },
+  "tutorial_conditions": {
+    "rail_length_m": 3.0,
+    "calibration_wind_m_s": 0.8,
+    "dispersion_mean_wind_m_s": 0.5,
+    "recovery": "motor burnout + 4.5 s, 0.5 s inflation"
+  },
+  "diagnostic_case": {
+    "project": "diagnostic_project.json",
+    "config": "diagnostic_dispersion.json"
   },
   "generator": "python -m tools.generate_example_data",
   "scope": "Generated with the production solver plus fixed random noise. This is a workflow/self-consistency example, not independent real-flight validation."

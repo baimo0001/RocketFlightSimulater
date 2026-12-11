@@ -85,3 +85,18 @@ class LaunchRulesTests(unittest.TestCase):
         self.assertLess(summary['deployment_speed_m_s'],1e-9)
         self.assertIsNone(summary['deployment_flight_path_angle_deg'])
 
+    def test_false_positive_attribution_does_not_double_count_overlapping_rules(self):
+        from tools.analyze_validity_errors import analyze
+        source=Path(__file__).parents[1]/'docs/validation/validity-envelope.json'
+        report=analyze(json.loads(source.read_text())['rows'])
+        self.assertEqual(report['confusion']['false_positive'],21)
+        self.assertEqual(report['confusion']['false_positive_rate'],.42)
+        self.assertAlmostEqual(report['confusion']['false_discovery_rate'],21/61)
+        self.assertEqual(report['false_positive_rule_combinations'],{
+            'mach':9,'empirical_wind_ratio':8,'empirical_rail_speed+empirical_wind_ratio':4})
+        by_rule={r['rule']:r for r in report['rule_attribution']}
+        self.assertEqual(by_rule['mach']['without_rule']['false_positive_rate'],.24)
+        self.assertEqual(by_rule['empirical_wind_ratio']['without_rule']['false_negative'],13)
+        self.assertEqual(by_rule['empirical_rail_speed']['without_rule']['false_negative'],8)
+        self.assertEqual(report['legacy_10_degree_angle']['false_positive_rate'],1.)
+

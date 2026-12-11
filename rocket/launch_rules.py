@@ -49,7 +49,7 @@ def default_profile():
             rule('landing_energy', 'landing_energy_j', '>', 15., 30., '复核着陆动能与回收区域'),
             rule('deployment_speed', 'deployment_airspeed_m_s', '>', 20., 30., '复核开伞时机与允许开伞空速'),
             rule('deployment_timing', 'deployment_apogee_offset_s', '>', 2., 5., '复核首伞与最高点的时间差'),
-            rule('mach', 'max_mach', '>=', None, .8, '已进入亚声速线性模型边界', 'validity', '模型适用范围'),
+            rule('mach', 'max_mach', '>=', None, .8, '达到保守马赫范围提示线', 'validity', '保留的模型范围提示；0.8不是由90组差异拟合得到的阈值'),
             rule('empirical_angle', 'max_alpha_deg', '>', None, EMPIRICAL_LIMITS['max_alpha_deg'], '超过低差异对照样本的最大攻角', 'validity', empirical),
             rule('empirical_wind_ratio', 'rail_exit_wind_speed_ratio', '>', None, EMPIRICAL_LIMITS['rail_exit_wind_speed_ratio'], '超过对照数据拟合的风速比边界', 'validity', empirical),
             rule('empirical_rail_speed', 'rail_exit_speed_m_s', '<', None, EMPIRICAL_LIMITS['rail_exit_speed_m_s'], '低于对照数据拟合的离轨速度边界', 'validity', empirical),

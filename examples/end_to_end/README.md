@@ -8,7 +8,8 @@
 | `hx711_synthetic.csv` | 采集卡格式推力，含点火前后基线、采集段1和0.25 N零偏 |
 | `thrust_si.csv` | 同一记录处理后的标准SI推力曲线，可直接导入 |
 | `altimeter_A.csv`、`altimeter_B.csv` | 秒、米高度记录，含0.08 m标准差噪声和一个+600 m气压尖峰 |
-| `dispersion.json` | 48次、种子7701、B档、平均风速3 m/s的流程演示设置 |
+| `dispersion.json` | 48次、种子7701、B档、平均风速0.5 m/s的入门设置 |
+| `diagnostic_project.json`、`diagnostic_dispersion.json` | 单独的1 m导轨、8 m/s风越界演示，故意保留诊断落点 |
 | `leave_one_out.json` | 对应项目和记录的双向留一清单，B次增加10 g载荷 |
 | `metadata.json` | 已知k=1.3、生成种子、输入单位和生成条件 |
 
@@ -18,7 +19,9 @@
 2. 运行仿真，检查推力曲线和飞行结果。初始k=1，尚未与高度记录拟合。
 3. 打开“实飞标定”，载入 `altimeter_A.csv`，时间列选 `time_s`（秒），高度列选 `altitude_m`（米）。设置中值窗口5、点火时钟2 s和发射点高度基准100 m，使用最高点拟合。
 4. 应用标定并另存项目。检查实测/仿真叠图，确认单点尖峰被滤掉；反推的k应在1.3附近。
-5. 打开“落点散布”，载入 `dispersion.json`，运行并导出报告。k来自上一步保存的项目，k的相对标准差沿用标定估计值。
+5. 打开“落点散布”，载入 `dispersion.json`，运行并导出报告。k来自上一步保存的项目，k的相对标准差沿用标定估计值；先查看有效样本比例和全部数值落点范围，再查看有效样本椭圆。
+
+入门项目使用3 m有效导轨，合成标定飞行风速为0.8 m/s，散布风速为0.5±0.05 m/s（均值±标准差）。回收改为燃尽后4.5 s触发、0.5 s充气，避免延迟至最高点之后的反向来流主导攻角读数。此延时仅为这组已给定推力和质量的合成案例设置，不能直接套用于别的发动机或箭体。规则阈值和标定包络检查保持默认。
 
 48次用于演示数据流，不作为椭圆已收敛的结论。需要统计结论时，使用足够样本并检查收敛条件。这里的k不确定度只反映该合成高度噪声，不包含真实推力、质量和风场的系统误差。
 
@@ -27,10 +30,10 @@
 在仓库根目录、已安装依赖的Python环境中执行：
 
 ```sh
-python -m tools.run_example --output validation/end-to-end --trials 48 --workers 2 --with-holdout
+python -m tools.run_example --output validation/end-to-end --trials 48 --workers 2 --with-holdout --with-diagnostic
 ```
 
-命令实际调用应用的CSV导入、标定、报告和多进程散布入口。输出 `summary.json`、`calibration/project.json`、高度叠图 `calibration/calibration.png`、散布报告 `dispersion/report.html` 和双向留一结果 `holdout/leave_one_out.json`。
+命令实际调用应用的CSV导入、标定、报告和多进程散布入口。输出 `summary.json`、`calibration/project.json`、高度叠图 `calibration/calibration.png`、入门散布报告 `dispersion/report.html`、独立越界报告 `diagnostic/report.html` 和双向留一结果 `holdout/leave_one_out.json`；不需要越界演示时省略 `--with-diagnostic`。
 
 只运行标定时可用：
 
@@ -54,8 +57,16 @@ python -m tools.generate_example_data --output validation/regenerated-example
 
 数据由生产求解器生成，因此反推k和留一结果只检查流程、自洽性及噪声处理。独立方程、解析解和扩展构型对照见[验证指南](../../docs/VALIDATION.md)。生成的B记录使用不同载荷与独立噪声，留一清单保留各自项目，避免把质量变化误当成阻力变化。
 
-## v1.6.0的有效性标记
+## 当前源码的验收结果
 
-原始48次输入保持不变，全部能数值落地，但全部触发新的攻角筛查，报告显示48个诊断落点、0个有效统计落点。图中保留越界点，椭圆留空；不要把流程跑通或k反推成功当成发射方案已经验证。详情见[有效性规则](../../docs/VALIDITY.md)。
+已知k=1.3，反推为1.299112930；双向留一的上升段RMSE为0.08145 m和0.08931 m。入门案例48次均落地，20个有效落点、28个标定包络外推诊断点，有效比例41.7%，可正常画出椭圆；离轨速度19.56～19.84 m/s，开伞前最大攻角4.40～8.55°。28个诊断点来自推力、质量、密度等抽样造成的标定包络外推，不能为凑满有效样本而隐藏这些提示。
 
-当前源码使用可编辑档案与标定包络重新运行同一输入：48次均落地，其中0个有效统计落点、48个诊断落点。规则版本改变会改变筛选数量，历史v1.6.0统计保留作版本记录。
+有效样本95%椭圆实际只覆盖全部数值落点的85.4%；报告同时显示全部48点的95%椭圆、100%坐标范围和最远距离，避免把筛选后的椭圆当成整体范围。逐项结果见[示例验收快照](../../docs/validation/public-example-summary.json)。
+
+独立越界案例48次均落地且均被标出。可在界面中另开 `diagnostic_project.json`、载入 `diagnostic_dispersion.json`，也可直接运行：
+
+```sh
+python app.py --project examples/end_to_end/diagnostic_project.json --monte-carlo 48 --workers 2 --mc-config examples/end_to_end/diagnostic_dispersion.json --export validation/diagnostic-example
+```
+
+v1.6.0安装包中仍是旧的1 m导轨、3 m/s散布示例，曾得到0个有效点；本页参数和验收数值对应后续源码更新。当前判定口径见[有效性规则](../../docs/VALIDITY.md)，旧版10°筛查与现行90组对照规则有所不同。

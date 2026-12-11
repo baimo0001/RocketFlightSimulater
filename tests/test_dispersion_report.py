@@ -48,6 +48,41 @@ def _result(*, coordinates=False, rows=None):
 
 
 class DispersionStatisticsTests(unittest.TestCase):
+    def test_outlying_flagged_landings_remain_in_full_population(self):
+        from rocket.dispersion_stats import summarize_trials
+        rows=[_row(i, float(i%3), float(i//3)) for i in range(20)]
+        rows += [_row(21, 100., 200., valid=False), _row(22, -80., -160., valid=False),
+                 _row(23, None, None, valid=False, status='failed', error='solver'),
+                 _row(24, 900., 900., valid=False, status='truncated')]
+        zone=dict(name='远端区域',east_m=100.,north_m=200.,radius_m=1.)
+        summary=summarize_trials(rows,dict(trials=30,risk_zones=[zone]))
+        full=summary['all_landings']; selection=summary['selection']
+        self.assertEqual(full['count'],22)
+        self.assertEqual(full['bounds'],dict(east_min_m=-80.,east_max_m=100.,north_min_m=-160.,north_max_m=200.))
+        self.assertAlmostEqual(full['max_distance_m'],hypot(100.,200.))
+        self.assertLess(summary['max_distance_m'],full['max_distance_m'])
+        self.assertEqual(summary['risks'][0]['hits'],0)
+        self.assertEqual((full['risks'][0]['hits'],full['risks'][0]['total']),(1,22))
+        self.assertAlmostEqual(selection['valid_fraction_completed'],20/24)
+        self.assertAlmostEqual(selection['valid_fraction_landed'],20/22)
+        self.assertLess(selection['valid_ellipse_coverage_all_landings'],.95)
+        self.assertEqual(full['ellipse']['target'],.95)
+
+    def test_rank_zero_one_and_empty_population_coverage(self):
+        from rocket.dispersion_stats import summarize_trials
+        config=dict(trials=3,risk_zones=[])
+        for rows, expected in (([_row(1,0.,0.),_row(2,10.,0.,valid=False)],.5),
+            ([_row(1,0.,0.),_row(2,2.,0.),_row(3,1.,1.,valid=False)],2/3)):
+            s=summarize_trials(rows,config)
+            self.assertAlmostEqual(s['selection']['valid_ellipse_coverage_all_landings'],expected)
+        empty=summarize_trials([],config)
+        self.assertIsNone(empty['all_landings']['bounds'])
+        self.assertIsNone(empty['selection']['valid_fraction_completed'])
+        no_valid=summarize_trials([_row(1,500.,900.,valid=False)],config)
+        self.assertIsNone(no_valid['ellipse'])
+        self.assertEqual(no_valid['all_landings']['ellipse']['coverage'],1.)
+        self.assertEqual(no_valid['selection']['valid_fraction_landed'],0.)
+
     def test_export_preserves_unrelated_or_user_edited_map_files(self):
         from rocket.dispersion_report import export_dispersion
 
@@ -168,6 +203,23 @@ class DispersionStatisticsTests(unittest.TestCase):
 
 class DispersionExportTests(unittest.TestCase):
     kinds = ("dispersion_scatter", "dispersion_deployment", "dispersion_sensitivity")
+
+    def test_report_and_map_keep_flagged_outliers_and_selection_warning(self):
+        from rocket.dispersion_report import export_dispersion
+        result=_result(coordinates=True,rows=[_row(1,0.,0.),_row(2,2.,1.),_row(3,300.,400.,valid=False)])
+        with TemporaryDirectory() as folder:
+            out=Path(folder);export_dispersion(result,out)
+            report=(out/'report.html').read_text()
+            self.assertIn('有效样本比例 66.7%',report)
+            self.assertIn('全部数值落点范围',report)
+            self.assertIn('条件统计',report)
+            features=json.loads((out/'landing.geojson').read_text())['features']
+            flagged=[f for f in features if f['properties']['kind']=='diagnostic']
+            self.assertEqual(len(flagged),1)
+            self.assertFalse(flagged[0]['properties']['valid'])
+            self.assertIn('all_bounds',[f['properties']['kind'] for f in features])
+            self.assertIn('all_ellipse',[f['properties']['kind'] for f in features])
+            self.assertIn('有效样本比例 66.7%',(out/'map.html').read_text())
 
     def test_figures_show_valid_data_and_render_empty_results(self):
         from matplotlib.backends.backend_agg import FigureCanvasAgg
