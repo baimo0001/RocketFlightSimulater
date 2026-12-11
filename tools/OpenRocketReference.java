@@ -24,6 +24,12 @@ public class OpenRocketReference {
         c.setMassOverridden(true); c.setOverrideMass(m);
         c.setCGOverridden(true); c.setOverrideCGX(x);
     }
+    static double[] stateVector(SimulationStatus status) {
+        Coordinate r=status.getRocketPosition(),v=status.getRocketVelocity();
+        Coordinate a=status.getRocketOrientationQuaternion().rotateZ(),w=status.getRocketRotationVelocity();
+        return new double[]{status.getSimulationTime(),r.x,r.y,r.z,v.x,v.y,v.z,a.x,a.y,a.z,w.x,w.y,w.z,
+                            status.isLaunchRodCleared()?0:1};
+    }
     public static void main(String[] args) throws Exception {
         Locale.setDefault(Locale.US);
         new BasicApplication().initializeApplication();
@@ -96,10 +102,22 @@ public class OpenRocketReference {
         options.setRandomSeed(12345);
         final boolean matched=p.getProperty("matched").equals("true");
         final double[] effectiveRail={Double.NaN};
+        final boolean diagnostics=Boolean.parseBoolean(p.getProperty("diagnostics_trace","false"));
+        final TreeMap<Double,double[]> states=new TreeMap<>();
+        final List<double[]> deploymentStates=new java.util.ArrayList<>();
         AbstractSimulationListener listener=new AbstractSimulationListener() {
+            void capture(SimulationStatus status) {
+                if(diagnostics)states.put(status.getSimulationTime(),stateVector(status));
+            }
             public void startSimulation(SimulationStatus status) {
                 if(p.getProperty("effective_rail")!=null)status.setEffectiveLaunchRodLength(n("effective_rail"));
                 effectiveRail[0]=status.getEffectiveLaunchRodLength();
+                capture(status);
+            }
+            public void postStep(SimulationStatus status) { capture(status); }
+            public boolean recoveryDeviceDeployment(SimulationStatus status,RecoveryDevice device) {
+                if(diagnostics)deploymentStates.add(stateVector(status));
+                capture(status);return true;
             }
             public RigidBody postMassCalculation(SimulationStatus status,RigidBody body) {
                 if(!spatial || p.getProperty("inertia_airframe")==null) return body;
@@ -130,6 +148,28 @@ public class OpenRocketReference {
             }
         };
         if(nativeFixture)sim.simulate();else sim.simulate(listener);
+        if(diagnostics && !nativeFixture) {
+            String header="time_s,east_m,north_m,altitude_m,velocity_east_m_s,velocity_north_m_s,velocity_m_s,axis_east,axis_north,axis_up,omega_east_rad_s,omega_north_rad_s,omega_up_rad_s,on_rail";
+            for(String name:new String[]{"states.csv","deployment-states.csv"}) {
+                try(PrintWriter out=new PrintWriter(Files.newBufferedWriter(output.resolve(name)))) {
+                    out.println(header);
+                    Collection<double[]> rows=name.equals("states.csv")?states.values():deploymentStates;
+                    for(double[] row:rows) {
+                        for(int j=0;j<row.length;j++){if(j>0)out.print(',');out.print(row[j]);}out.println();
+                    }
+                }
+            }
+            try(PrintWriter out=new PrintWriter(Files.newBufferedWriter(output.resolve("normal-force-sweep.csv")))) {
+                out.println("mach,alpha_deg,cn,cna,cp_m,cm_nose");
+                BarrowmanCalculator calculator=new BarrowmanCalculator();
+                for(double mach:new double[]{.03,.1,.2})for(double angle:new double[]{0,1,5,10,20,35,45,60}) {
+                    FlightConditions conditions=new FlightConditions(rocket.getSelectedConfiguration());
+                    conditions.setMach(mach);conditions.setAOA(Math.toRadians(angle));
+                    AerodynamicForces aero=calculator.getAerodynamicForces(rocket.getSelectedConfiguration(),conditions,new WarningSet());
+                    out.printf("%.12g,%.12g,%.12g,%.12g,%.12g,%.12g%n",mach,angle,aero.getCN(),aero.getCNa(),aero.getCP().x,aero.getCm());
+                }
+            }
+        }
         FlightData data=sim.getSimulatedData();FlightDataBranch branch=data.getBranch(0);
         FlightConditions fc=new FlightConditions(rocket.getSelectedConfiguration());fc.setMach(0);fc.setAOA(0);
         double cp=new BarrowmanCalculator().getCP(rocket.getSelectedConfiguration(),fc,new WarningSet()).x;
@@ -148,9 +188,10 @@ public class OpenRocketReference {
             FlightDataType.TYPE_REYNOLDS_NUMBER,FlightDataType.TYPE_FRICTION_DRAG_COEFF,
             FlightDataType.TYPE_PRESSURE_DRAG_COEFF,FlightDataType.TYPE_BASE_DRAG_COEFF,
             FlightDataType.TYPE_LONGITUDINAL_INERTIA,FlightDataType.TYPE_AOA,
-            FlightDataType.TYPE_POSITION_X,FlightDataType.TYPE_POSITION_Y,FlightDataType.TYPE_MACH_NUMBER,FlightDataType.TYPE_AXIAL_DRAG_COEFF};
+            FlightDataType.TYPE_POSITION_X,FlightDataType.TYPE_POSITION_Y,FlightDataType.TYPE_MACH_NUMBER,FlightDataType.TYPE_AXIAL_DRAG_COEFF,
+            FlightDataType.TYPE_NORMAL_FORCE_COEFF,FlightDataType.TYPE_PITCH_MOMENT_COEFF,FlightDataType.TYPE_PITCH_DAMPING_MOMENT_COEFF};
         try(PrintWriter out=new PrintWriter(Files.newBufferedWriter(output.resolve("trajectory.csv")))) {
-            out.println("time_s,altitude_m,velocity_m_s,mass_kg,cg_m,cp_m,thrust_n,cd,gravity_m_s2,reynolds,cd_friction,cd_pressure,cd_base,inertia_kg_m2,alpha_rad,east_m,north_m,mach,cd_axial");
+            out.println("time_s,altitude_m,velocity_m_s,mass_kg,cg_m,cp_m,thrust_n,cd,gravity_m_s2,reynolds,cd_friction,cd_pressure,cd_base,inertia_kg_m2,alpha_rad,east_m,north_m,mach,cd_axial,cn,cm,pitch_damping_moment_coefficient");
             double lastWritten=Double.NEGATIVE_INFINITY,outputStep=optional("output_step",0);
             for(int i=0;i<branch.getLength();i++) {
                 double time=branch.getByIndex(FlightDataType.TYPE_TIME,i);

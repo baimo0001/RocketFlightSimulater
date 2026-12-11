@@ -38,8 +38,8 @@ LOCATION_FIELDS = (
     ('longitude_deg', '发射点经度（°）', float),
 )
 ADVANCED_FIELDS=(('attitude_mode','散布姿态档位（A / B）',str),
-    ('convergence_window','面积收敛观察窗口 / 次',int),('convergence_min_trials','最少有效收敛样本',int),
-    ('convergence_check_every','收敛检查间隔 / 次',int),('convergence_tolerance','面积最大相对变化（0.02 = 2%）',float))
+    ('convergence_window','收敛观察窗口 / 次',int),('convergence_min_trials','最少有效收敛样本',int),
+    ('convergence_check_every','收敛检查间隔 / 次',int),('convergence_tolerance','面积相对变化 / 有效比例变化上限',float))
 CONFIG_FIELDS = RUN_FIELDS + UNCERTAINTY_FIELDS + LOCATION_FIELDS + ADVANCED_FIELDS
 PARAMETER_LABELS=dict(wind_speed_m_s='测风风速（m/s）',wind_direction_deg='风来向（度）',
     wind_shear_exponent='风切指数',gust_fraction='阵风强度比例',temperature_offset_k='温度偏差（K）',
@@ -82,8 +82,9 @@ def _percent(value):
 
 def _summary(result):
     from .validity import dispersion_lines
+    from .dispersion_stats import summarize_trials
     config = result['config']
-    stats = result['summary']
+    stats = result['summary'] if 'all_landings' in result['summary'] else summarize_trials(result['trials'],config)
     counts = stats['counts']
     lines = [
         f"项目快照 · {result['project']['name']}",
@@ -99,7 +100,7 @@ def _summary(result):
         f"未落地 {counts['non_landed']}  ·  超出有效模型 {counts['invalid_model']}",
         f"有效落地试验中未开伞 {counts['no_deployment']}",
         '',
-        '落点统计',
+        '有效样本落点统计（条件统计）',
     ]
     if center := stats['center']:
         lines.append(f"质心  东 {center['east_m']:.2f} m  ·  北 {center['north_m']:.2f} m")
@@ -147,6 +148,25 @@ def _summary(result):
                      f"半径 {zone['radius_m']} m")
     if stats.get('validity'):
         lines[0:0]=dispersion_lines(stats['validity'])+['']
+    full, selection = stats['all_landings'], stats['selection']
+    scope=[f"有效样本比例 {_percent(selection['valid_fraction_completed'])}  ·  "
+           f"{counts['valid_landings']}/{counts['completed']} 次已完成",
+           f"有效 / 全部数值落点 {counts['valid_landings']}/{full['count']}  ·  "
+           f"{_percent(selection['valid_fraction_landed'])}",
+           f"有效样本95%椭圆覆盖全部数值落点 {_percent(selection['valid_ellipse_coverage_all_landings'])}",
+           '筛选可能删去漂移较大的轨迹；有效椭圆只描述筛选后的样本。',
+           '', '全部数值落点范围（含越界诊断点）']
+    if bounds := full['bounds']:
+        scope += [f"东向 {bounds['east_min_m']:.2f} 至 {bounds['east_max_m']:.2f} m  ·  "
+                  f"北向 {bounds['north_min_m']:.2f} 至 {bounds['north_max_m']:.2f} m",
+                  f"最远 {_number(full['max_distance_m'])} m  ·  95%半径 {_number(full['radius95_m'])} m",
+                  f"全部数值落点95%椭圆  ·  半长轴 {full['ellipse']['semi_major_m']:.2f} m  ·  "
+                  f"半短轴 {full['ellipse']['semi_minor_m']:.2f} m"]
+    else: scope += ['没有取得数值落点，不能给出范围。']
+    scope += ['失败、未落地及未完成试验不在范围内；越界点的位置仍有模型不确定性。']
+    for zone in full['risks']:
+        scope.append(f"全部数值落点命中 · {zone['name']}  ·  {zone['hits']}/{zone['total']}  ·  {_percent(zone['fraction'])}")
+    lines[0:0]=scope+['']
     return '\n'.join(lines)
 
 
@@ -276,7 +296,7 @@ class DispersionWindow:
         convergence=ttk.Frame(tabs);tabs.add(convergence,text='姿态与收敛')
         form=self._scrollable_form(convergence);self._form_fields(form,ADVANCED_FIELDS)
         self.auto_stop=tk.BooleanVar(self.window,value=True)
-        ttk.Checkbutton(form,text='95% 椭圆面积稳定后自动停止',variable=self.auto_stop).grid(row=100,column=0,columnspan=2,sticky='w')
+        ttk.Checkbutton(form,text='两组95%椭圆面积及有效比例稳定后停止',variable=self.auto_stop).grid(row=100,column=0,columnspan=2,sticky='w')
 
     def _load_parameter_preset(self,name):
         from .dispersion import parameter_preset

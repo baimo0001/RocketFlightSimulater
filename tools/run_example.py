@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/'examples/end_to_end'
 
 
-def run_example(output,trials=48,workers=2,with_holdout=False):
+def run_example(output,trials=48,workers=2,with_holdout=False,with_diagnostic=False):
     output=output.resolve();output.mkdir(parents=True,exist_ok=True)
     metadata=json.loads((DATA/'metadata.json').read_text(encoding='utf-8'))
     def run(name,arguments):
@@ -40,6 +40,18 @@ def run_example(output,trials=48,workers=2,with_holdout=False):
                  raw_thrust_points=len(fitted['project']['motor']['measurement']['raw_samples']))
     if trials_result['completed']!=trials or summary['numerical_landings']!=trials:
         raise AssertionError('Synthetic dispersion did not complete numerically; inspect trial errors')
+    if not summary['valid_landings'] or trials_result['summary']['ellipse'] is None:
+        raise AssertionError('Tutorial produced no eligible landings; inspect the example inputs and rules')
+    summary['valid_fraction']=trials_result['summary']['selection']['valid_fraction_completed']
+    if with_diagnostic:
+        run('diagnostic',['--project',DATA/'diagnostic_project.json','--monte-carlo',trials,'--workers',workers,
+                         '--mc-config',DATA/'diagnostic_dispersion.json','--export',output/'diagnostic'])
+        diagnostic=json.loads((output/'diagnostic/result.json').read_text(encoding='utf-8'))
+        summary['diagnostic_case']=dict(report='diagnostic/report.html',
+            numerical_landings=diagnostic['summary']['all_landings']['count'],
+            **{k:diagnostic['summary']['counts'][k] for k in ('valid_landings','invalid_model')})
+        if diagnostic['summary']['all_landings']['count']!=trials or diagnostic['summary']['counts']['invalid_model']!=trials:
+            raise AssertionError('Dedicated diagnostic case no longer demonstrates flagged numerical landings')
     if with_holdout:
         run('leave_one_out',['--project',DATA/'project_A.json','--leave-one-out',DATA/'leave_one_out.json',
                             '--median-window','5','--export',output/'holdout'])
@@ -54,7 +66,8 @@ def main():
     parser.add_argument('--trials',type=int,default=48)
     parser.add_argument('--workers',type=int,default=2)
     parser.add_argument('--with-holdout',action='store_true')
-    args=parser.parse_args();print(json.dumps(run_example(args.output,args.trials,args.workers,args.with_holdout),ensure_ascii=False,indent=2))
+    parser.add_argument('--with-diagnostic',action='store_true')
+    args=parser.parse_args();print(json.dumps(run_example(args.output,args.trials,args.workers,args.with_holdout,args.with_diagnostic),ensure_ascii=False,indent=2))
 
 
 if __name__=='__main__':main()

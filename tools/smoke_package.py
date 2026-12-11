@@ -103,11 +103,14 @@ def smoke(archive):
         assert abs(public_result['calibration']['fitted_k']-1.3)<.01
         assert len(public_result['project']['motor']['measurement']['raw_samples'])>300
         public_mc=Path(scratch)/'公开合成散布'
-        subprocess.run([str(executable),'--project',str(public_output/'project.json'),'--monte-carlo','4','--workers','2',
+        subprocess.run([str(executable),'--project',str(public_output/'project.json'),'--monte-carlo','8','--workers','2',
             '--mc-config',str(public_data/'dispersion.json'),'--export',str(public_mc)],cwd=scratch,check=True,timeout=120)
         public_dispersion=json.loads((public_mc/'result.json').read_text(encoding='utf-8'))
-        assert sum(r['status']=='landed' for r in public_dispersion['trials'])==4
-        assert public_dispersion['summary']['validity']['assessed']==4
+        assert sum(r['status']=='landed' for r in public_dispersion['trials'])==8
+        assert public_dispersion['summary']['validity']['assessed']==8
+        assert public_dispersion['summary']['counts']['valid_landings']>0
+        assert public_dispersion['summary']['all_landings']['count']==8
+        assert '有效样本比例' in (public_mc/'report.html').read_text(encoding='utf-8')
         assert public_dispersion['project']['body']['drag_scale']==public_result['project']['body']['drag_scale']
         print(f'{archive.name}: public HX711 import, synthetic calibration and calibrated dispersion passed',flush=True)
 

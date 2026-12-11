@@ -12,8 +12,8 @@ from .project import ProjectError, validate_project, without_source_fields
 
 
 MODEL_DESCRIPTION = ('共享 ENU 三维平动与箭轴姿态内核：风廓线、固定种子的 OU 阵风和渐进双伞回收；'
-                     '有风扫描的 A/B 落点差超过5%，默认 B 档；不含地形、滚转、科氏力或多级。95%椭圆覆盖本次有效落点样本，'
-                     '不是均值置信区间，也不是实际安全区保证。')
+                     '有风扫描的 A/B 落点差超过5%，默认 B 档；不含地形、滚转、科氏力或多级。分别显示有效样本与全部数值落点的95%椭圆及全部数值落点范围；'
+                     '样本覆盖不是均值置信区间，也不是实际安全区保证。')
 
 
 def _finite_number(value):
@@ -330,12 +330,18 @@ def run_dispersion(project, config=None, cancel=None, progress=None, models_fact
                         if c['auto_stop'] and len(rows)%c['convergence_check_every']==0:
                             from .dispersion_stats import ellipse_area
                             area,count=ellipse_area(rows)
-                            convergence.append(dict(trials=len(rows),valid=count,area_m2=area))
+                            all_area,all_count=ellipse_area(rows,all_landings=True)
+                            convergence.append(dict(trials=len(rows),valid=count,area_m2=area,
+                                all_area_m2=all_area,numerical_landings=all_count,valid_fraction=count/len(rows)))
                             recent=[point for point in convergence if point['trials']>=len(rows)-c['convergence_window']]
                             if (count>=c['convergence_min_trials'] and recent and recent[0]['trials']<=len(rows)-c['convergence_window']
-                                and all(point['area_m2'] is not None for point in recent)):
+                                and all(point['area_m2'] is not None and point['all_area_m2'] is not None for point in recent)):
                                 areas=[point['area_m2'] for point in recent]
-                                converged=(max(areas)-min(areas))/max(max(areas),1e-12)<c['convergence_tolerance']
+                                all_areas=[point['all_area_m2'] for point in recent]
+                                fractions=[point['valid_fraction'] for point in recent]
+                                converged=((max(areas)-min(areas))/max(max(areas),1e-12)<c['convergence_tolerance']
+                                    and (max(all_areas)-min(all_areas))/max(max(all_areas),1e-12)<c['convergence_tolerance']
+                                    and max(fractions)-min(fractions)<c['convergence_tolerance'])
                                 if converged:break
         finally:
             stop.set()

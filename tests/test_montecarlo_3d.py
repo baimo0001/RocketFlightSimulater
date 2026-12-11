@@ -58,3 +58,21 @@ class MonteCarlo3DTests(unittest.TestCase):
             table=dispersion.parameter_preset(default_project());table[0].update(edit)
             with self.subTest(edit=edit),self.assertRaises(ValueError):
                 dispersion.validate_config(dict(parameters=table))
+
+    def test_stable_screened_ellipse_cannot_hide_growing_flagged_population(self):
+        class GrowingPool:
+            def __init__(self,**kwargs):pass
+            def submit(self,function,index,inputs):
+                f=Future();flagged=index%4==0
+                f.set_result(dict(index=index,inputs=inputs,valid=not flagged,status='landed',
+                    east_m=float(index) if flagged else 0.,north_m=float(index*(-1 if index%8 else 1)) if flagged else 0.,
+                    apogee_m=100.,deployment_altitude_m=90.,flight_time_s=20.,max_mach=.2,error=None,warnings=[]))
+                return f
+            def shutdown(self,**kwargs):pass
+        with patch.object(dispersion,'ProcessPoolExecutor',GrowingPool):
+            result=dispersion.run_dispersion(default_project(),dict(trials=200,workers=2,auto_stop=True,
+                convergence_min_trials=100,convergence_window=50,convergence_check_every=10))
+        self.assertFalse(result['converged'])
+        self.assertEqual(result['completed'],200)
+        self.assertEqual(result['summary']['ellipse']['rank'],0)
+        self.assertGreater(result['convergence'][-1]['all_area_m2'],result['convergence'][-2]['all_area_m2'])

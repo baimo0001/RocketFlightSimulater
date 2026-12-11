@@ -1,6 +1,6 @@
-"""Empirical landing statistics conditioned on valid simulated landings."""
+"""Report both screened landings and the full numerical landing population."""
 
-from math import atan2, ceil, degrees, sqrt
+from math import atan2, ceil, cos, degrees, isfinite, radians, sin, sqrt
 
 import numpy as np
 from scipy.stats import rankdata
@@ -24,7 +24,42 @@ _PARAMETERS = {
 
 
 def valid_landings(rows):
-    return [row for row in rows if row["valid"] and row["status"] == "landed"]
+    return [row for row in numerical_landings(rows) if row["valid"]]
+
+
+def numerical_landings(rows):
+    """Include flagged trajectories, but never invent endpoints for failures."""
+    return [row for row in rows if row['status'] == 'landed' and not row.get('error')
+            and all(isinstance(row.get(key), (int, float)) and isfinite(row[key])
+                    for key in ('east_m', 'north_m'))]
+
+
+def ellipse_coverage(ellipse, points):
+    """Coverage of an existing ellipse in another population, including rank 0/1."""
+    if ellipse is None or not len(points):
+        return None
+    offsets = points - [ellipse['center_east_m'], ellipse['center_north_m']]
+    angle = radians(ellipse['angle_deg'])
+    projected = offsets @ np.array([[cos(angle), -sin(angle)], [sin(angle), cos(angle)]])
+    axes = np.array([ellipse['semi_major_m'], ellipse['semi_minor_m']])
+    tolerance = max(1., float(np.max(np.abs(points))), float(axes.max())) * 64 * np.finfo(float).eps
+    nonzero = axes > 0
+    within_plane = np.all(np.abs(projected[:, ~nonzero]) <= tolerance, axis=1)
+    radii = np.linalg.norm(projected[:, nonzero] / axes[nonzero], axis=1)
+    return float(np.mean(within_plane & (radii <= 1. + 64 * np.finfo(float).eps)))
+
+
+def landing_population(rows, config):
+    points = np.array([(r['east_m'], r['north_m']) for r in rows], dtype=float).reshape(-1, 2)
+    distances = np.hypot(points[:, 0], points[:, 1])
+    ellipse = _ellipse(points) if len(points) else None
+    return dict(count=len(points), ellipse=ellipse,
+        max_distance_m=float(distances.max()) if len(points) else None,
+        radius95_m=_coverage_threshold(distances) if len(points) else None,
+        bounds={key: float(function(points[:, axis])) for key, axis, function in (
+            ('east_min_m', 0, np.min), ('east_max_m', 0, np.max),
+            ('north_min_m', 1, np.min), ('north_max_m', 1, np.max))} if len(points) else None,
+        risks=[_risk(zone, points) for zone in config['risk_zones']])
 
 
 def _coverage_threshold(values):
@@ -116,8 +151,8 @@ def _sensitivity(rows, points, distances):
     return sorted(associations, key=lambda item: item["score"], reverse=True)
 
 
-def ellipse_area(rows):
-    landed=valid_landings(rows)
+def ellipse_area(rows, *, all_landings=False):
+    landed=numerical_landings(rows) if all_landings else valid_landings(rows)
     if len(landed)<3:return None,len(landed)
     ellipse=_ellipse(np.array([(r['east_m'],r['north_m']) for r in landed]))
     return float(np.pi*ellipse['semi_major_m']*ellipse['semi_minor_m']),len(landed)
@@ -139,9 +174,17 @@ def summarize_trials(rows, config):
     distances = np.hypot(points[:, 0], points[:, 1])
     ellipse = _ellipse(points) if landed else None
     deployment = _deployment(landed)
+    all_landed = numerical_landings(rows)
+    all_points = np.array([(r['east_m'], r['north_m']) for r in all_landed], dtype=float).reshape(-1, 2)
     from .validity import summarize_diagnostics
     return {
         'validity': summarize_diagnostics(rows),
+        'all_landings': landing_population(all_landed, config),
+        'selection': {
+            'valid_fraction_completed': len(landed) / len(rows) if rows else None,
+            'valid_fraction_landed': len(landed) / len(all_landed) if all_landed else None,
+            'valid_ellipse_coverage_all_landings': ellipse_coverage(ellipse, all_points),
+        },
         "counts": {
             "requested": config["trials"], "completed": len(rows), "valid_landings": len(landed),
             "failed": failed, "non_landed": non_landed, "invalid_model": invalid_model,
