@@ -497,7 +497,13 @@ class GuiTests(unittest.TestCase):
 
         with patch('rocket.analysis.analyze', record_thread):
             self.root.deiconify()
-            self.wait_for(lambda: '起飞质量' in self.app.overview_text.get())
+            # The first paint can finish before the debounced form refresh.
+            # Wait for the preview of the current project, not a transient label.
+            self.wait_for(lambda: self.app.preview_job is None
+                          and self.app.preview_future is None
+                          and self.app.preview_project is self.app.project
+                          and self.app.schematic_job is None
+                          and '起飞质量' in self.app.overview_text.get())
         self.assertTrue(threads)
         self.assertNotIn(threading.get_ident(), threads)
 

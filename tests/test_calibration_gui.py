@@ -45,9 +45,13 @@ class CalibrationGuiTests(unittest.TestCase):
         self.app=self.root=None;gc.collect()
 
     def wait_for(self,condition,timeout=15):
+        # A tight update() loop competes with the Python fitter on slower
+        # runners. Let Tk sleep between events while still servicing callbacks.
         deadline=monotonic()+timeout
+        wake=tk.BooleanVar(master=self.root)
         while not condition() and monotonic()<deadline:
-            self.root.update()
+            self.root.after(12,wake.set,True)
+            self.root.wait_variable(wake)
         self.assertTrue(condition(),'GUI background task did not finish')
 
     def test_csv_units_background_fit_and_apply_are_one_complete_flow(self):
@@ -66,7 +70,7 @@ class CalibrationGuiTests(unittest.TestCase):
             heartbeat=[]
             self.root.after(1,lambda:heartbeat.append(True))
             window.run()
-            self.wait_for(lambda:window.future is None and window.result is not None)
+            self.wait_for(lambda:window.future is None and window.result is not None,timeout=30)
             self.assertTrue(heartbeat)
             self.assertAlmostEqual(window.result['calibration']['fitted_k'],1.35,delta=.015)
             window.apply()
