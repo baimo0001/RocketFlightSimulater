@@ -43,14 +43,14 @@ METRICS += tuple((key,label,unit) for key,(label,unit) in EXTRA_METRICS.items()
 FLAG_LABELS.update({row['id']:row['message'] for row in default_profile()['rules']})
 
 
-def assess(summary, status, attitude_mode, altitude_exceeded=False, project=None):
+def assess(summary, status, attitude_mode, altitude_exceeded=False, project=None, environment=None):
     """The same declarative rules drive single-flight UI, CSV and MC eligibility."""
     from .launch_rules import evaluate_rules, calibration_extrapolation, migrate_profile
     from .error_warnings import evaluate_error_warnings
     profile = migrate_profile(project['site_rules']) if project is not None else default_profile()
     rules = evaluate_rules(summary, profile, status)
     rules += calibration_extrapolation(summary, (project or {}).get('flight_calibration'))
-    rules += evaluate_error_warnings(summary,project,status,attitude_mode)
+    rules += evaluate_error_warnings(summary,project,status,attitude_mode,environment)
     if altitude_exceeded:
         rules.append(dict(id='altitude_range_exceeded', category='scope', metric='apogee_m',
                           value=summary.get('apogee_m'), severity='fail', threshold=None,

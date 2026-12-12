@@ -41,18 +41,22 @@ def score(model,features):
     return node['score']
 
 
-def evaluate_error_warnings(summary,project,status,attitude):
+def evaluate_error_warnings(summary,project,status,attitude,environment=None):
     def scope(key,message):
-        return dict(id=key,category='scope',metric='max_mach',severity='warning',
+        return dict(id=key,category='scope',metric='error_assessment',severity='warning',
                     value=None,threshold=None,message=message)
     if attitude!='B':
-        return [scope('error_rules_attitude_unassessed','误差预警以 B 档构型分组验证；当前姿态模式未评估')]
+        return [scope('error_rules_attitude_unassessed','误差预警按 B 档构型分组验证。当前姿态模式未评估')]
     if status!='landed' or project is None:
         return [scope('error_rules_incomplete','完整飞行特征尚未取得，误差预警未评估')]
     rules=load_rules();name='crossflow' if project['body'].get('crossflow_enabled',False) else 'legacy'
     model=rules['models'][name]
     from .wind import reference_wind
     east,north=reference_wind(project['wind'])
+    # Use the same per-trial reference vector as build_models, before shear/gust.
+    environment=environment or {}
+    east=environment.get('wind_east_m_s',east)
+    north=environment.get('wind_north_m_s',north)
     features={**summary,'wind_m_s':math.hypot(east,north),'rail_length_m':project['launch']['rail_length_m']}
     result=[]
     outside=[key for key,(lo,hi) in model['training_bounds'].items()
@@ -60,11 +64,11 @@ def evaluate_error_warnings(summary,project,status,attitude):
     if outside:
         from .launch_rules import METRICS
         labels={**METRICS,'wind_m_s':('参考风速','m/s'),'rail_length_m':('导轨长度','m')}
-        result.append(scope('error_rules_extrapolation','预警特征超出训练取值范围；预警精度未经验证：'+'、'.join(labels.get(k,(k,''))[0] for k in outside)))
+        result.append(scope('error_rules_extrapolation','、'.join(labels.get(k,(k,''))[0] for k in outside)+'超出训练范围，预警精度未经验证'))
     for label,tree in model['outputs'].items():
         output='最高点' if label=='apogee_label' else '落点距离'
         if not tree['positives']:
-            result.append(scope('error_rules_no_positives_'+label,output+'训练集中没有超差样本，召回率不可估计'))
+            result.append(scope('error_rules_no_positives_'+label,output+'缺少超差样本，误差预警未评估'))
             continue
         value=score(tree,features);limits=tree['thresholds']
         eligible=exclusion_allowed(name,label,tree,rules)
@@ -74,7 +78,10 @@ def evaluate_error_warnings(summary,project,status,attitude):
         elif limits['notice'] is not None and value>=limits['notice']:
             severity='warning';threshold=limits['notice']
         message=output+'与 OpenRocket 差异风险'
-        if not tree['notice_target_met']:message+='；候选规则的分组验证召回率未达到98%'
+        if limits['notice'] is not None and all(p['score']>=limits['notice'] for p in tree['paths']):
+            message+='。当前规则对所有工况均提示，无法区分风险'
+        elif not tree['notice_target_met']:
+            message+='。候选规则的分组验证召回率未达到98%'
         result.append(dict(id='error_'+label,category='error_warning',severity=severity,
             metric='error_score_'+label,value=value,threshold=threshold,operator='>=',
             message=message,rules_sha256=rules['sha256'],rules_version=2,

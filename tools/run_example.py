@@ -43,6 +43,12 @@ def run_example(output,trials=48,workers=2,with_holdout=False,with_diagnostic=Fa
     if summary['valid_landings']/trials < .8 or trials_result['summary']['ellipse'] is None:
         raise AssertionError('Tutorial eligible fraction below 80%; inspect the example inputs and rules')
     summary['valid_fraction']=trials_result['summary']['selection']['valid_fraction_completed']
+    summary['valid_ellipse_coverage_all_landings']=trials_result['summary']['selection']['valid_ellipse_coverage_all_landings']
+    summary['warning_features_outside_training']=sum(
+        'error_rules_extrapolation' in r['scope_flags'] for r in trials_result['trials'])
+    summary['calibration_extrapolations']=sum(
+        any(flag.startswith('calibration_extrapolation_') for flag in r['scope_flags']) for r in trials_result['trials'])
+    summary['error_notices']=sum(bool(r['error_flags']) for r in trials_result['trials'])
     if with_diagnostic:
         run('diagnostic',['--project',DATA/'diagnostic_project.json','--monte-carlo',trials,'--workers',workers,
                          '--mc-config',DATA/'diagnostic_dispersion.json','--export',output/'diagnostic'])

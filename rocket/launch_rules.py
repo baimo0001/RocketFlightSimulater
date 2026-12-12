@@ -221,6 +221,9 @@ def rule_lines(assessment):
         key=(row['category'],row['metric'],row['message'])
         if key not in strongest or rank[row['severity']]>rank[strongest[key]['severity']]:strongest[key]=row
     for row in strongest.values():
+        if row['metric']=='error_assessment':
+            lines.append(f"适用范围 · {labels[row['severity']]} · {row['message']}")
+            continue
         labels_by_metric={**METRICS,'error_score_apogee_label':('最高点差异预警分数',''),
                           'error_score_landing_label':('落点距离差异预警分数','')}
         label, unit = labels_by_metric.get(row['metric'], (row['metric'], ''))

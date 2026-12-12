@@ -239,7 +239,7 @@ def integrate_flight(project,motor,environment=None,cancel=None,models=None,
     summary['deployment_apogee_offset_s']=(abs(summary['deployment_time_s']-apogee)
         if summary['deployment_time_s'] is not None and apogee is not None else None)
     from .validity import assess, messages
-    assessment=assess(summary,status,p['attitude']['mode'],out_of_range,project=p)
+    assessment=assess(summary,status,p['attitude']['mode'],out_of_range,project=p,environment=env)
     warnings.extend(messages(assessment))
     return dict(status=status,valid_subsonic=bool(peak_mach<.8 and not out_of_range),statically_stable=stable,drag_model=getattr(models.aerodynamics,'mode','custom'),attitude_mode=p['attitude']['mode'],
         summary=summary,assessment=assessment,samples=samples,events=events,phases=phases,warnings=warnings,nfev=nfev,east_m=float(state[0]) if landed else None,north_m=float(state[1]) if landed else None)

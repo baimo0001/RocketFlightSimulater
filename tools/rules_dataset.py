@@ -77,6 +77,30 @@ def labels(apogee, distance, reference):
                 apogee_label=da>.05*height,landing_label=dl>max(5.,.1*radius))
 
 
+def verify_cases(data, manifest, count):
+    """Check paired B cases by identity, including their reference-based labels."""
+    verify_fingerprint(manifest)
+    verify_fingerprint(data)
+    if data['input_sha256'] != manifest['sha256']:
+        raise ValueError('Wrong input manifest')
+    source = {r['id']: r for r in manifest['rows']}
+    if len(source) != count or len(manifest['rows']) != count:
+        raise ValueError('Wrong number of unique reference cases')
+    for model in ('legacy', 'crossflow'):
+        rows = [r for r in data['rows'] if r['model'] == model and r['attitude'] == 'B']
+        if len(rows) != count or {r['id'] for r in rows} != set(source):
+            raise ValueError(f'{model}: missing, duplicated or unmatched B cases')
+        for row in rows:
+            entry = source[row['id']]
+            if any(row[key] != entry[key] for key in ('configuration','wind_m_s','drag_mode')):
+                raise ValueError(f"{row['id']}: case metadata mismatch")
+            if row['rail_length_m'] != entry['project']['launch']['rail_length_m'] or not all(entry['matched_input_checks'].values()):
+                raise ValueError(f"{row['id']}: input mismatch")
+            expected = labels(row['apogee_m'], row['distance_m'], entry['reference'])
+            if any(row[k] is not expected[k] for k in ('apogee_label','landing_label')):
+                raise ValueError(f"{row['id']}: incorrect output label")
+
+
 def simulate_case(task):
     entry,model,attitude,tight=task
     from rocket.project import validate_project, without_source_fields
@@ -106,7 +130,10 @@ def simulate_case(task):
 
 def generate(manifest, output, models=('legacy','crossflow'), attitudes=('A','B'), workers=6, tight=False):
     verify_fingerprint(manifest)
-    tasks=[(entry,model,attitude,tight) for entry in manifest['rows'] for model in models for attitude in attitudes]
+    # Run long flights early to avoid a single worker finishing the most expensive
+    # configuration alone. Results are still sorted by model, attitude and case ID.
+    entries=sorted(manifest['rows'],key=lambda e:e['reference']['flight_time_s'],reverse=True)
+    tasks=[(entry,model,attitude,tight) for entry in entries for model in models for attitude in attitudes]
     rows=[]
     with ProcessPoolExecutor(max_workers=workers,mp_context=multiprocessing.get_context('spawn')) as pool:
         futures={pool.submit(simulate_case,task):task for task in tasks}
@@ -127,6 +154,7 @@ def generate(manifest, output, models=('legacy','crossflow'), attitudes=('A','B'
     with output.with_suffix('.csv').open('w',newline='',encoding='utf-8') as stream:
         writer=csv.DictWriter(stream,fieldnames=keys,extrasaction='ignore',lineterminator='\n')
         writer.writeheader();writer.writerows(rows)
+    output.with_suffix('.partial.json').unlink(missing_ok=True)
     return report
 
 
@@ -158,11 +186,11 @@ def main():
     p=sub.add_parser('freeze');p.add_argument('--projects',type=Path,required=True)
     p.add_argument('--output',type=Path,default=DATA/'training_inputs.json')
     p=sub.add_parser('generate');p.add_argument('--inputs',type=Path,default=DATA/'training_inputs.json')
-    p.add_argument('--output',type=Path,default=DATA/'paired.json');p.add_argument('--workers',type=int,default=6)
+    p.add_argument('--output',type=Path,default=DATA.parent/'reproduced-pairs/paired.json');p.add_argument('--workers',type=int,default=6)
     p.add_argument('--models',nargs='+',default=['legacy','crossflow']);p.add_argument('--attitudes',nargs='+',default=['A','B'])
     p.add_argument('--tight',action='store_true')
     p=sub.add_parser('adoption');p.add_argument('--data',type=Path,default=DATA/'paired.json')
-    p.add_argument('--output',type=Path,default=DATA/'adoption.json')
+    p.add_argument('--output',type=Path,default=DATA.parent/'reproduced-pairs/adoption.json')
     args=parser.parse_args()
     if args.action=='freeze':
         result=freeze_training(args.projects,args.output);print(result['sha256'])

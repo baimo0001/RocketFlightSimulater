@@ -6,12 +6,13 @@
   "full_suite": {
     "command": "python -m tools.ci_tests",
     "exit_code": 0,
-    "tests": 208,
+    "tests": 213,
     "skipped": 2
   },
   "subsequent_checks": [
-    "8 launch-rule migration tests passed",
-    "1 rule-editor GUI test passed"
+    "Training analysis and prospective evaluation reproduced byte-for-byte from frozen inputs",
+    "Public flight replay matched the archived record byte-for-byte",
+    "All 180 locally regenerated B-mode rows equal the frozen features and labels"
   ],
   "numerical_matrix": {
     "command": "python validate_matrix.py",

@@ -3,13 +3,96 @@ import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
-from tools.rules_dataset import labels, FEATURES, digest, verify_fingerprint
+from tools.rules_dataset import labels, FEATURES, digest, verify_cases, verify_fingerprint, DATA
+from tools.evaluate_rules_v2 import verify_holdout, verify_design
 from tools.error_warning_fit import fit_output, confusion, select_threshold, roc
 from rocket.error_warnings import load_rules, load_deployment_gate, evaluate_error_warnings
 from rocket.project import default_project
 
 
 class ErrorWarningsV2Tests(unittest.TestCase):
+    def test_published_case_tables_match_grouped_and_frozen_predictions(self):
+        from tools.rules_case_tables import case_table
+        for name in ('training','prospective'):
+            self.assertEqual((DATA/f'{name}_cases.csv').read_text(encoding='utf-8'),
+                             case_table(name=='prospective'))
+
+    def test_missing_duplicate_and_mislabeled_cases_rejected_even_if_rehashed(self):
+        inputs=json.loads((DATA/'training_inputs.json').read_text())
+        data=json.loads((DATA/'paired.json').read_text())
+        verify_cases(data,inputs,90)
+        for change in ('drop','duplicate','flip'):
+            with self.subTest(change=change):
+                bad=copy.deepcopy(data)
+                indices=[i for i,r in enumerate(bad['rows']) if r['attitude']=='B']
+                first=bad['rows'][indices[0]]
+                if change=='drop':bad['rows'].pop(indices[0])
+                if change=='duplicate':bad['rows'][indices[1]]=first
+                if change=='flip':first['landing_label']=not first['landing_label']
+                bad.pop('sha256')
+                bad['sha256']=digest(bad)
+                with self.assertRaises(ValueError):verify_cases(bad,inputs,90)
+
+    def test_renaming_a_training_geometry_does_not_make_it_independent(self):
+        training=json.loads((DATA/'training_inputs.json').read_text())
+        design=json.loads((DATA/'prospective_design.json').read_text())
+        design['rows'][0]['project']['body']=training['rows'][0]['project']['body']
+        with self.assertRaisesRegex(ValueError,'geometry'):
+            verify_design(design,training)
+
+    def test_runtime_matches_every_frozen_prospective_decision_and_precision_gate(self):
+        rules=load_rules()
+        gate=load_deployment_gate()
+        inputs=json.loads((DATA/'prospective_inputs.json').read_text())
+        data=json.loads((DATA/'prospective.json').read_text())
+        report=json.loads((DATA/'prospective_evaluation.json').read_text())
+        verify_holdout(rules,data,inputs)
+        verify_fingerprint(report)
+        self.assertEqual(report['rules_sha256'],rules['sha256'])
+        self.assertEqual(report['dataset_sha256'],data['sha256'])
+        self.assertEqual(gate['prospective_sha256'],report['sha256'])
+        projects={e['id']:e['project'] for e in inputs['rows']}
+        for name,model in rules['models'].items():
+            for label,tree in model['outputs'].items():
+                metrics=report['models'][name]['outputs'][label]['metrics']
+                precision=metrics['exceeded']['precision']
+                decision=gate['models'][name][label]
+                self.assertEqual(decision['prospective_precision'],precision)
+                self.assertEqual(decision['enabled'],tree['exclusion_enabled'] and (precision or 0)>=.9)
+                archived={p['id']:p for p in metrics['notice']['predictions']}
+                self.assertEqual(set(archived),set(projects))
+                for row in data['rows']:
+                    if row['model']!=name:continue
+                    expected=archived[row['id']]
+                    self.assertEqual(row[label],expected['label'])
+                    project=copy.deepcopy(projects[row['id']])
+                    project['body']['crossflow_enabled']=name=='crossflow'
+                    checks={r['id']:r for r in evaluate_error_warnings(row,project,'landed','B')}
+                    if not tree['positives']:
+                        self.assertEqual(checks['error_rules_no_positives_'+label]['category'],'scope')
+                        self.assertNotIn('error_'+label,checks)
+                        self.assertFalse(expected['prediction'])
+                        continue
+                    result=checks['error_'+label]
+                    self.assertEqual(result['category'],'error_warning')
+                    self.assertEqual(result['value'],expected['score'])
+                    self.assertEqual(result['severity']!='pass',expected['prediction'])
+                    self.assertNotEqual(result['severity'],'fail')
+
+    def test_trial_wind_reaches_warning_features_without_changing_project(self):
+        from rocket.kernel import integrate_flight
+        from rocket.motor import build_motor
+        from rocket.error_warnings import score
+        project=default_project()
+        project['attitude']['mode']='B'
+        project['wind']['speed_m_s']=0.
+        env={'wind_east_m_s':3.,'wind_north_m_s':-4.}
+        with patch('rocket.error_warnings.score',wraps=score) as scoring:
+            flight=integrate_flight(project,build_motor(project),environment=env,retain_samples=False)
+        self.assertEqual(flight['status'],'landed')
+        self.assertEqual([call.args[1]['wind_m_s'] for call in scoring.call_args_list],[5.,5.])
+        self.assertEqual(project['wind']['speed_m_s'],0.)
+
     def test_strict_output_labels_and_zero_range_are_finite(self):
         ref=dict(apogee_m=100.,distance_m=0.)
         self.assertFalse(labels(105.,5.,ref)['apogee_label'])

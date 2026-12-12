@@ -5,6 +5,7 @@ These are transfer diagnostics: inputs may themselves be reconstructed, and
 neither record supplies a surveyed landing coordinate. They are not holdouts
 from the 90-case OpenRocket study and do not establish prospective accuracy.
 """
+import argparse
 import copy
 from dataclasses import replace
 from datetime import datetime
@@ -24,7 +25,7 @@ from rocket.models import build_models
 from rocket.motor import build_motor
 from rocket.kernel import integrate_flight
 from rocket.crossflow import BodyLift, BODY_LIFT_K
-from tools.rules_dataset import DATA, write_json
+from tools.rules_dataset import DATA, verify_fingerprint, write_json
 from tools.error_warning_fit import score_tree, predicted, confusion
 
 SOURCES=DATA/'public_sources'
@@ -151,7 +152,17 @@ def fixture(name):
 
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output',type=Path,default=DATA.parent/'reproduced-public-flights.json')
+    args=parser.parse_args()
     rules=json.loads((DATA/'rules_v2.json').read_text());rows=[]
+    verify_fingerprint(rules)
+    recorded=json.loads((DATA/'public_flight_evaluation.json').read_text(encoding='utf-8'))
+    if recorded['source_commit']!=PIN or rules['sha256']!=recorded['rules_sha256']:
+        raise ValueError('Unexpected public data revision or rules')
+    for name,expected in recorded['source_files'].items():
+        if hashlib.sha256((SOURCES/name).read_bytes()).hexdigest()!=expected:
+            raise ValueError(f'Public flight source changed: {name}')
     for name in ('bella','ndrt'):
         p,weather,record,mass=fixture(name);motor=build_motor(p)
         measured=float(record[:,1].max())
@@ -182,7 +193,7 @@ def main():
           'NDRT notebook inertia 73.316 kg m² is retained despite exceeding a plausible thin-body mass distribution; requires source clarification.',
           'Rocket flight database v1.2 excluded as overall-accuracy evidence: it only admits OpenRocket Plus errors within 10%.'],rows=rows)
     report['metrics']={model:confusion([r['measured_label'] for r in rows if r['model']==model],[r['frozen_apogee_notice'] for r in rows if r['model']==model]) for model in ('legacy','crossflow')}
-    write_json(DATA/'public_flight_evaluation.json',report)
+    write_json(args.output,report)
 
 
 if __name__=='__main__':main()

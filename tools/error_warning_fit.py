@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 import numpy as np
 from scipy.stats import rankdata
-from tools.rules_dataset import DATA, FEATURES, digest, write_json
+from tools.rules_dataset import DATA, FEATURES, digest, write_json, verify_fingerprint
 
 
 def wilson(successes, total):
@@ -156,6 +156,7 @@ def fit_output(rows,label):
 
 
 def fit(data,output):
+    verify_fingerprint(data)
     rules=dict(version=2,features=list(FEATURES),feature_version='accepted-midpoint-linear-crossing-v1',
         dataset_sha256=data['sha256'],inputs_sha256=data['input_sha256'],physics=data['physics'],
         estimator='CART depth=2, min_leaf=5; Laplace leaf score; nested LOCO thresholds',models={})
@@ -201,5 +202,5 @@ def plot(report,output):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--data',type=Path,default=DATA/'paired.json')
-    parser.add_argument('--output',type=Path,default=DATA)
+    parser.add_argument('--output',type=Path,default=DATA.parent/'reproduced-fit')
     args=parser.parse_args();fit(json.loads(args.data.read_text()),args.output)

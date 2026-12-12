@@ -12,6 +12,10 @@
   "numerical_landings": 48,
   "raw_thrust_points": 351,
   "valid_fraction": 1.0,
+  "valid_ellipse_coverage_all_landings": 0.9583333333333334,
+  "warning_features_outside_training": 48,
+  "calibration_extrapolations": 28,
+  "error_notices": 0,
   "diagnostic_case": {
     "report": "diagnostic/report.html",
     "numerical_landings": 48,

@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from tools.rules_dataset import DATA, generate, verify_fingerprint
+from tools.rules_dataset import DATA, generate, verify_cases, verify_fingerprint
 from tools.error_warning_fit import fit_output
 
 
@@ -35,9 +35,15 @@ def main():
     verify_fingerprint(manifest);verify_fingerprint(rules)
     if rules['inputs_sha256']!=manifest['sha256']:raise AssertionError('Inputs differ from the frozen rules')
     data=json.loads(args.existing.read_text()) if args.existing else generate(manifest,args.output,attitudes=('B',),workers=args.workers)
-    if data['input_sha256']!=manifest['sha256']:raise AssertionError('Wrong training inputs')
-    verify_fingerprint(data)
-    baseline=json.loads((DATA/'evaluation.json').read_text());check(data,baseline)
+    verify_cases(data,manifest,90)
+    baseline=json.loads((DATA/'evaluation.json').read_text())
+    if baseline['dataset_sha256'] != rules['dataset_sha256']:
+        raise ValueError('Wrong baseline dataset')
+    for name,model in rules['models'].items():
+        for label,output in model['outputs'].items():
+            if baseline['models'][name][label]['nested_metrics'] != output['nested_metrics']:
+                raise ValueError(f'{name}/{label}: metrics differ from frozen rules')
+    check(data,baseline)
 
 
 if __name__=='__main__':main()
