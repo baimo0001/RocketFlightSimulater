@@ -6,13 +6,14 @@
   "full_suite": {
     "command": "python -m tools.ci_tests",
     "exit_code": 0,
-    "tests": 213,
+    "tests": 215,
     "skipped": 2
   },
   "subsequent_checks": [
     "Training analysis and prospective evaluation reproduced byte-for-byte from frozen inputs",
     "Public flight replay matched the archived record byte-for-byte",
-    "All 180 locally regenerated B-mode rows equal the frozen features and labels"
+    "All 180 locally regenerated B-mode rows equal the frozen features and labels",
+    "Separate Valetudo summary replay matched recorded results with the two missed default alerts retained"
   ],
   "numerical_matrix": {
     "command": "python validate_matrix.py",

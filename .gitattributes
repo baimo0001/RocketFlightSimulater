@@ -5,3 +5,4 @@ validation/rules_v2/*.csv linguist-generated=true
 # Keep upstream records byte-stable, including the motor files' original spaces.
 validation/rules_v2/public_sources/* -text
 validation/rules_v2/public_sources/*.eng whitespace=-blank-at-eol
+validation/rules_v2/valetudo/*.csv -text

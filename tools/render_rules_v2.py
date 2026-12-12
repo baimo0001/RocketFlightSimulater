@@ -38,6 +38,7 @@ def main():
     paired=read('paired.json');adoption=read('adoption.json');finite=read('finite_angle_adoption.json')
     convergence=read('convergence.json');public=read('public_flight_evaluation.json')
     example=read('example_summary.json')
+    supplement=read('valetudo/summary.json')
     index={(r['id'],r['model'],r['attitude']):r for r in paired['rows']}
     convergence_metrics={key:max(abs(r[key]-index[(r['id'],r['model'],r['attitude'])][key])/max(abs(r[key]),1.) for r in convergence['rows']) for key in ('apogee_m','distance_m','alpha_over_5_duration_s','lateral_impulse_proxy_pa_s')}
     largest_step=max(r['max_rotation_step_period_fraction'] for r in paired['rows'])
@@ -113,16 +114,28 @@ def main():
         lines.append('| '+title+' | '+' | '.join('不可估计' if v is None else f'{v:.3f}' for v in values)+' |')
     lines+=['','### 实际触发条件与局限','',
         '在冻结树上，95%召回约束和98%提示约束选中了相同工作点。各自的选择仅使用开发集按构型留出的分数，先满足召回约束，再最小化误报。两个默认输出都在**离轨攻角大于约28.9259°**时提示。最高点和落点的分数阈值分别为0.125与0.375。持续时间没有入树，横向冲量只改变落点分数，分支两侧均达到提示线。原始精度的阈值和叶分数见[rules_v2.json](../validation/rules_v2/rules_v2.json)。','',
-        '**静稳定裕度的数值局限。** 默认模型训练表中该特征介于1.9999999999999962和2.0 cal之间。最高点树的第二层在这个区间按浮点舍入差分裂，分数和越界候选缺少物理依据。该分裂不改变提示判断。前瞻30组的这一特征全部在训练范围外，仍全部计入最终成绩。保留冻结树和失败结果，未根据前瞻成绩删特征、改阈值或重抽样本。','',
+        '**静稳定裕度的数值局限。** 默认模型训练表中该特征介于1.9999999999999962和2.0 cal之间。最高点树的第二层在这个区间按浮点舍入差分裂，分数和越界候选缺少物理依据。该分裂不改变提示判断。默认模型前瞻30组的这一特征全部在训练范围外，仍全部计入最终成绩。保留冻结树和失败结果，未根据前瞻成绩删特征、改阈值或重抽样本。','',
         '横流最高点没有可用的分数阈值。横流落点的提示阈值约0.01163，等于最低叶分数，所有输入均触发。横流模型继续作为可选实验。','']
     lines+=['','## 公开实飞复核','',
+        '逐一检查了[RocketPy示例目录](https://docs.rocketpy.org/en/latest/examples/index.html)在固定提交中的17份笔记本，其中12份调用 `SolidMotor`。这个计数符合“12/17”，但来源尚不能确认。完整的[17项核查表](../validation/rules_v2/rocketpy_examples.csv)列出每份笔记本的链接、Git文件指纹及复算状态。','',
+        '12份中有3份能用本次适配器复算。另8份使用未适配的von Kármán头锥，其中Camões还涉及空气制动器。Valkyrie的笔记本调用动态风场，缺少该次发射的固定气象快照。余下5份使用其他动力模型。没有把外部模拟器的输出代入本程序充当实飞验证。','',
+        '### 两次有高度时序的飞行','',
         '采用RocketPy固定提交`'+public['source_commit']+'`的[Bella Lui](https://docs.rocketpy.org/en/latest/examples/bella_lui_flight_sim.html)和[NDRT 2020](https://docs.rocketpy.org/en/latest/examples/ndrt_2020_flight_sim.html)。保留原始CSV、推力、ERA5天气、参数代码片段、MIT许可和每文件SHA-256。不调k、不拟合系数。使用独立适配器精确表达切线卵形头锥及文档给定惯量。生产界面没有增加该头锥形状。','',
         '| 飞行 | 模型 | 记录最高点/m | 本程序/m | 有符号误差 | 冻结预警 |','| --- | --- | ---: | ---: | ---: | --- |']
     for r in public['rows']:
         status='未评估' if not rules['models'][r['model']]['outputs']['apogee_label']['positives'] else ('提示' if r['frozen_apogee_notice'] else '未触发')
         lines.append(f"| {r['case']} | {names[r['model']]} | {r['measured_apogee_m']:.3f} | {r['apogee_m']:.3f} | {percent(r['signed_relative_error'])} | {status} |")
     lines+=['','两例的最高点误差都在5%以内。默认模型0/2误报的Wilson上界仍为65.76%，没有阳性可估计召回。横流最高点无可用规则。没有测绘落点，不能评价落点规则。输入可能由事后重建取得，ERA5提供再分析风场，缺少现场风场实测。这些是回顾性外推诊断，不能当作达到指标的证据。NDRT公布的73.316 kg·m²横向惯量明显偏离该尺寸下的简单质量分布，原值保留并明确标注，未调到有利结果。推力采用完整归档曲线，持续时间与Notebook截断值有差异。全部限制、输入、特征与结果见[public_flight_evaluation.json](../validation/rules_v2/public_flight_evaluation.json)。','',
-        '[Rocket Flight Database v1.2](https://github.com/AidanSYu/rocket-flight-database/blob/main/README.md)有28个实飞条目，但README明确只纳入OpenRocket Plus误差≤10%的案例，且部分几何不随库分发，因此不用于证明总体准确率。检索未能确认“12/17”所指的数据集，此处只计两次可复核的公开飞行。','',
+        '[Rocket Flight Database v1.2](https://github.com/AidanSYu/rocket-flight-database/blob/main/README.md)有28个实飞条目，但README明确只纳入OpenRocket Plus误差≤10%的案例，且部分几何不随库分发，因此不用于证明总体准确率。上表只统计有高度时序且已复算的两例。','',
+        '### 补充复核 · Valetudo 2019','',
+        '圣保罗大学 Projeto Jupiter 的[公开记录](https://docs.rocketpy.org/en/latest/examples/valetudo_flight_sim.html)列出最高点860 m，落点距起点350.9 m。原始日志遗失，只留下汇总值。该记录由公开检索补入，不合并到前述两条时序记录或30组前瞻成绩。','',
+        '| 模型 | 最高点/m | 最高点差 | 落点距离/m | 距离差 | 误差提示 |',
+        '| --- | ---: | ---: | ---: | ---: | --- |']
+    for r in supplement['rows']:
+        notice='两项均漏报' if r['model']=='legacy' else '最高点未评估，落点提示'
+        lines.append(f"| {names[r['model']]} | {r['apogee_m']:.2f} | {percent(r['apogee_relative_error'])} | {r['distance_m']:.2f} | {percent(r['landing_relative_error'])} | {notice} |")
+    lines+=['','默认模型触发了适用范围提示，未触发任何误差预警。两项误差均超过各自标签界限。横流的落点提示对所有工况都触发，单例命中无法说明能区分风险。','',
+        '复算沿用[固定版本笔记本]('+supplement['notebook']+')实际执行的标准大气和零风设定，未使用参数表中未生效的风速。缺少现场风记录，落点偏差无法单独归因于模型。沿用发布的轴向阻力表和惯量，回收延迟固定。归档曲线两端各补1微秒零值以满足输入格式，积分相对变化小于1e-8。详见[复算摘要](../validation/rules_v2/valetudo/summary.json)及[RocketPy许可](../validation/rules_v2/public_sources/LICENSE_RocketPy)。','',
         '## 产品行为与复现','',
         f"范围/安全/误差预警分开显示，每条规则有类别和提示或越界等级。只有已满足精度门槛的误差越界能据此排除落点。本版全部误差越界禁用。范围提示（含标定外推）保留显示，不因提示从椭圆剔除。默认示例{example['valid_landings']}/{example['numerical_landings']}有效（{percent(example['valid_fraction'])}），同时显示筛选和全部数值落点95%椭圆。二者重合，都覆盖{percent(example['valid_ellipse_coverage_all_landings'])}的数值落点。{example['warning_features_outside_training']}组有特征超出预警训练范围，其中{example['calibration_extrapolations']}组同时超出标定范围，误差提示{example['error_notices']}组。纳入资格不代表精度达标。",'',
         'CI重新生成固定90组的B档两模型特征，复算嵌套LOCO，要求召回和精度不低于基线、误报不高于基线，并保存生成表。当前基线本身未达目标，CI通过仅表示未退化，不表示发布门槛通过。','',
@@ -133,6 +146,7 @@ def main():
         'python -m tools.error_warning_fit --output validation/reproduced-fit',
         'python -m tools.evaluate_rules_v2 --output validation/reproduced-prospective.json',
         'python -m tools.public_flight_validation',
+        'python -m tools.public_summary_validation',
         '# 由归档数据更新仓库中的逐工况表、验收报告及剔除开关记录',
         'python -m tools.render_rules_v2',
         'python -m tools.check_rules_baseline --workers 2',

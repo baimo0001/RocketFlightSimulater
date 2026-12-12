@@ -1,0 +1,92 @@
+{
+  "kind": "supplementary retrospective comparison to published summary only",
+  "reference": {
+    "apogee_m": 860.0,
+    "distance_m": 350.9,
+    "east_west_m": 350.0,
+    "north_south_m": 25.0
+  },
+  "rules_sha256": "9afb82edee61bfce07210c8d047255e05b313d933ee84c9a3033a70ae41a409e",
+  "notebook": "https://github.com/RocketPy-Team/RocketPy/blob/d703905101a7019ef54cc455af28d2dcff6b5dc2/docs/examples/valetudo_flight_sim.ipynb",
+  "source_sha256": {
+    "https://github.com/RocketPy-Team/RocketPy/blob/d703905101a7019ef54cc455af28d2dcff6b5dc2/data/rockets/valetudo/Cd_PowerOff_RASAero.csv": "e21edefacdb497112eebbca562220b049f07c297c6bba87635f2dca04a1b84a0",
+    "https://github.com/RocketPy-Team/RocketPy/blob/d703905101a7019ef54cc455af28d2dcff6b5dc2/data/rockets/valetudo/Cd_PowerOn_RASAero.csv": "8e24d7d382f6de81360a6ac7bf58acaca0a4fafefb210de5813923aa9a53aed5",
+    "https://github.com/RocketPy-Team/RocketPy/blob/d703905101a7019ef54cc455af28d2dcff6b5dc2/data/motors/projeto-jupiter/keron_thrust_curve.csv": "af2a05db59cf1b03c6322f863aec0d7ded04e5222ee89d0da1200b3b559fc776"
+  },
+  "license": "../public_sources/LICENSE_RocketPy",
+  "limitations": [
+    "Original flight recordings lost, reported values rounded.",
+    "Still air as in the executed notebook, no measured wind history.",
+    "Zero endpoints padded by 1 microsecond per side, relative integral change below 1e-8.",
+    "Deterministic recovery delay, no sensor noise or sampling latency.",
+    "Not pooled with recorded flight logs or prospective OpenRocket cases."
+  ],
+  "rows": [
+    {
+      "model": "legacy",
+      "apogee_m": 813.0371343992781,
+      "distance_m": 180.38069475855448,
+      "features": {
+        "wind_m_s": 0.0,
+        "rail_length_m": 4.452,
+        "rail_exit_speed_m_s": 22.599944180802293,
+        "rail_exit_alpha_deg": 0.0,
+        "max_alpha_all_deg": 113.38490225730523,
+        "max_alpha_deg": 65.90394546663389,
+        "rail_exit_wind_speed_ratio": 0.0,
+        "minimum_static_margin_cal": 2.9511303332774514,
+        "max_mach": 0.3674975824593971,
+        "max_dynamic_pressure_pa": 8703.19554126404,
+        "alpha_over_5_duration_s": 2.919845560603869,
+        "lateral_impulse_proxy_pa_s": 213.63767830380726
+      },
+      "scope_flags": [
+        "small_angle_scope",
+        "error_rules_extrapolation"
+      ],
+      "error_flags": [],
+      "apogee_absolute_error_m": 46.9628656007219,
+      "apogee_relative_error": 0.05460798325665337,
+      "landing_absolute_error_m": 170.5193052414455,
+      "landing_relative_error": 0.48594843328995585,
+      "landing_normalized_error": 0.48594843328995585,
+      "apogee_label": true,
+      "landing_label": true
+    },
+    {
+      "model": "crossflow",
+      "apogee_m": 813.2016598616078,
+      "distance_m": 178.27701084946472,
+      "features": {
+        "wind_m_s": 0.0,
+        "rail_length_m": 4.452,
+        "rail_exit_speed_m_s": 22.599944180802293,
+        "rail_exit_alpha_deg": 0.0,
+        "max_alpha_all_deg": 115.47687898016122,
+        "max_alpha_deg": 68.000109729549,
+        "rail_exit_wind_speed_ratio": 0.0,
+        "minimum_static_margin_cal": 0.6924591770011026,
+        "max_mach": 0.36749751060912283,
+        "max_dynamic_pressure_pa": 8703.191794759912,
+        "alpha_over_5_duration_s": 2.9408022730499535,
+        "lateral_impulse_proxy_pa_s": 205.15908418416439
+      },
+      "scope_flags": [
+        "small_angle_scope",
+        "error_rules_extrapolation",
+        "error_rules_no_positives_apogee_label"
+      ],
+      "error_flags": [
+        "error_landing_label"
+      ],
+      "apogee_absolute_error_m": 46.79834013839218,
+      "apogee_relative_error": 0.05441667457952579,
+      "landing_absolute_error_m": 172.62298915053526,
+      "landing_relative_error": 0.49194354274874685,
+      "landing_normalized_error": 0.49194354274874685,
+      "apogee_label": true,
+      "landing_label": true
+    }
+  ],
+  "sha256": "67cb4a60d11be756fc8f341bc5851e1520e634d9860a42ed080a95eb6cb36117"
+}
