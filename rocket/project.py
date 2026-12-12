@@ -300,6 +300,9 @@ def without_source_fields(project):
     if 'site_rules' not in updated:
         from .launch_rules import default_profile
         updated['site_rules']=default_profile()
+    elif isinstance(updated['site_rules'],dict) and updated['site_rules'].get('version')==1:
+        from .launch_rules import migrate_profile
+        updated['site_rules']=migrate_profile(updated['site_rules'])
     if isinstance(updated.get('recovery'),dict):
         updated['recovery']={'inflation_time_s':0. if legacy else .5,'opening_coefficient':1.5,
                              'main_replace_drogue':True,**updated['recovery']}

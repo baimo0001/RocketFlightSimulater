@@ -8,20 +8,20 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from . import ui_style as ui
 from .project import ProjectError
-from .launch_rules import METRICS, validate_profile
+from .launch_rules import METRICS, validate_profile, migrate_profile
 
 
 def edit_site_rules(app):
     window=tk.Toplevel(app.root);window.title('场地规则档案');window.geometry('1050x650')
-    profile=copy.deepcopy(app.get_project()['site_rules'])
+    profile=migrate_profile(app.get_project()['site_rules'])
     name=tk.StringVar(value=profile['name'])
     top=ttk.Frame(window,padding=12);top.pack(fill='x')
     ttk.Label(top,text='档案名称').pack(side='left')
     ttk.Entry(top,textvariable=name,width=32).pack(side='left',padx=8)
     notice=tk.StringVar(value=profile['notice'])
     ttk.Label(window,textvariable=notice,wraplength=950,style='Subtitle.TLabel').pack(fill='x',padx=12)
-    table=ttk.Treeview(window,columns=('category','metric','operator','warning','failure','enabled'),show='headings')
-    for key,label,width in [('category','类别',70),('metric','指标',300),('operator','比较',60),('warning','警告阈值',120),('failure','不通过阈值',120),('enabled','启用',60)]:
+    table=ttk.Treeview(window,columns=('category','metric','operator','threshold','severity','enabled'),show='headings')
+    for key,label,width in [('category','类别',70),('metric','指标',300),('operator','比较',60),('threshold','阈值',120),('severity','等级',120),('enabled','启用',60)]:
         table.heading(key,text=label);table.column(key,width=width)
     bar=ttk.Scrollbar(window,command=table.yview);bar.pack(side='right',fill='y');table.configure(yscrollcommand=bar.set)
     table.pack(fill='both',expand=True,padx=12,pady=8)
@@ -29,7 +29,7 @@ def edit_site_rules(app):
     def refresh():
         table.delete(*table.get_children())
         for i,row in enumerate(profile['rules']):
-            table.insert('', 'end',iid=str(i),values=('安全检查' if row['category']=='safety' else '有效性',METRICS[row['metric']][0],row['operator'],row['warning'],row['failure'],'是' if row['enabled'] else '否'))
+            table.insert('', 'end',iid=str(i),values=('安全检查' if row['category']=='safety' else '适用范围',METRICS[row['metric']][0],row['operator'],row['threshold'],'提示' if row['severity']=='warning' else '越界','是' if row['enabled'] else '否'))
     def selected(event=None):
         if table.selection():
             row=profile['rules'][int(table.selection()[0])];detail.set(row['message']+' · '+row.get('source',''))
@@ -39,17 +39,21 @@ def edit_site_rules(app):
         index=int(table.selection()[0]);row=profile['rules'][index]
         dialog=tk.Toplevel(window);dialog.title('编辑规则');dialog.transient(window)
         fields={}
-        for number,key in enumerate(('operator','warning','failure','message')):
-            label={'operator':'比较符','warning':'警告阈值（留空停用）','failure':'不通过阈值（留空停用）','message':'提示文案'}[key]
+        for number,key in enumerate(('operator','threshold','severity','message')):
+            label={'operator':'比较符','threshold':'阈值','severity':'等级','message':'提示文案'}[key]
             ttk.Label(dialog,text=label).grid(row=number,column=0,sticky='w',padx=12,pady=8)
-            variable=tk.StringVar(value='' if row[key] is None else str(row[key]));fields[key]=variable
-            control=ttk.Combobox(dialog,textvariable=variable,values=['<','<=','>','>='],state='readonly') if key=='operator' else ttk.Entry(dialog,textvariable=variable,width=48)
+            value={'warning':'提示','fail':'越界'}[row[key]] if key=='severity' else str(row[key])
+            variable=tk.StringVar(value=value);fields[key]=variable
+            if key in ('operator','severity'):
+                control=ttk.Combobox(dialog,textvariable=variable,values=['<','<=','>','>='] if key=='operator' else ['提示','越界'],state='readonly')
+            else:control=ttk.Entry(dialog,textvariable=variable,width=48)
             control.grid(row=number,column=1,sticky='ew',padx=12,pady=8)
         enabled=tk.BooleanVar(value=row['enabled']);ttk.Checkbutton(dialog,text='启用规则',variable=enabled).grid(row=4,column=1,sticky='w')
         def commit():
             try:
                 changed={**row,**{k:v.get() for k,v in fields.items()},'enabled':enabled.get()}
-                for key in ('warning','failure'):changed[key]=float(changed[key]) if changed[key].strip() else None
+                changed['severity']={'提示':'warning','越界':'fail'}[changed['severity']]
+                changed['threshold']=float(changed['threshold'])
                 candidate=copy.deepcopy(profile);candidate['rules'][index]=changed;validate_profile(candidate)
                 profile['rules'][index]=changed;refresh();dialog.destroy()
             except (ValueError,ProjectError) as error:messagebox.showerror('规则无效',str(error),parent=dialog)
@@ -60,7 +64,7 @@ def edit_site_rules(app):
         path=filedialog.askopenfilename(parent=window,filetypes=[('场地规则','*.json')])
         if path:
             try:
-                loaded=validate_profile(json.loads(Path(path).read_text(encoding='utf-8-sig')))
+                loaded=migrate_profile(validate_profile(json.loads(Path(path).read_text(encoding='utf-8-sig'))))
                 profile.clear();profile.update(loaded);name.set(profile['name']);notice.set(profile['notice']);refresh()
             except (OSError,ValueError,ProjectError) as error:messagebox.showerror('载入失败',str(error),parent=window)
     def save():

@@ -1,0 +1,2257 @@
+{
+  "kind": "retrospective public flight transfer diagnostic; no fitting",
+  "source_commit": "d703905101a7019ef54cc455af28d2dcff6b5dc2",
+  "rules_sha256": "9afb82edee61bfce07210c8d047255e05b313d933ee84c9a3033a70ae41a409e",
+  "source_files": {
+    "LICENSE_RocketPy": "c96e7b71dcf3295c4514afa19b1e345f323cead81ddc336696e7397b81934a13",
+    "bella_flight.csv": "3fcb4cae2ba95d6e73b4a2d5c42361585aa5cb6d88e1c32ecbb84e2dd0e1c9d2",
+    "bella_lui_inputs.json": "d155fa5eeb64bf8ffdb6d6c87804a4fc0e2257efd5cd7f68d79968d9d3cf8ac9",
+    "bella_lui_weather_data_ERA5.nc": "51a60794fca3a4511436ee54821307a557576399fe5d1252bbf7c7b639809e95",
+    "bella_motor.eng": "2e0d08e3cf741da91c5fb0c36a85b3f19175a9a1324198084035a023464f17d9",
+    "ndrt_2020_inputs.json": "5faba971094208b05e834d648d00e548cec77910b70d6c56d8d1a87a5e3c107f",
+    "ndrt_2020_weather_data_ERA5.nc": "e23b2e402bd2b8ed22cee249264601bf85d40e46391daa32dbd7b781b9979034",
+    "ndrt_flight.csv": "1a42f36864418847b4ff53ab64ad4e32c459bb9c43601c4ce8278c666dd014a0",
+    "ndrt_motor.eng": "1a92ed961cb8575265bcd1aceadf159fc0d93ccdc2e4bc34c057bb614ef13a9a"
+  },
+  "limitations": [
+    "Two flights cannot establish 95% recall or 10% FPR.",
+    "No surveyed landing position: landing-warning performance cannot be scored.",
+    "Published input estimates may be post-flight reconstructions; not an independent pre-flight validation.",
+    "Tangent ogive and stated transverse inertia supplied via explicit diagnostic adapters; no aerodynamic coefficient fitted.",
+    "ERA5 pressure/temperature/wind bilinear in latitude/longitude, linear in time and height; not an on-site measured wind profile.",
+    "Deterministic recovery event triggers with published lags; notebook sensor noise and 105 Hz event sampling are not replayed.",
+    "Use full archived thrust curve (Bella 2.50 s, NDRT 3.45 s), not notebook burn-time truncations (2.43 s, 3.433 s).",
+    "NDRT notebook inertia 73.316 kg m² is retained despite exceeding a plausible thin-body mass distribution; requires source clarification.",
+    "Rocket flight database v1.2 excluded as overall-accuracy evidence: it only admits OpenRocket Plus errors within 10%."
+  ],
+  "rows": [
+    {
+      "case": "bella",
+      "model": "legacy",
+      "status": "landed",
+      "measured_apogee_m": 458.971,
+      "apogee_m": 460.91693495796676,
+      "signed_relative_error": 0.0042397775850037496,
+      "measured_label": false,
+      "frozen_apogee_notice": false,
+      "score": 0.015625,
+      "features": {
+        "apogee_m": 460.91693495796676,
+        "max_speed_m_s": 86.20498718749657,
+        "max_mach": 0.2543949846380983,
+        "flight_time_s": 35.408602397051,
+        "landing_speed_m_s": 19.50438647565214,
+        "landing_vertical_speed_m_s": 19.464367311789843,
+        "landing_energy_j": 3466.967620042766,
+        "rail_exit_speed_m_s": 16.184704466197033,
+        "deployment_altitude_m": 456.1183937152201,
+        "main_deployment_altitude_m": null,
+        "opening_load_estimate_n": 69.10631740886578,
+        "max_alpha_deg": 83.54524775866305,
+        "max_alpha_time_s": 11.046423494581472,
+        "max_alpha_dynamic_pressure_pa": 17.508578041042792,
+        "max_dynamic_pressure_pa": 4384.845497418177,
+        "max_natural_frequency_rad_s": 24.236111763511673,
+        "minimum_static_margin_cal": 2.776966165584538,
+        "minimum_damping_ratio": 0.26778555457611664,
+        "max_rotation_step_period_fraction": 0.038572969884904336,
+        "alpha_over_5_duration_s": 1.844857515061102,
+        "lateral_impulse_proxy_pa_s": 43.57572912834834,
+        "alpha_over_5_all_duration_s": 25.957852619749097,
+        "lateral_impulse_proxy_all_pa_s": 4446.462298663433,
+        "apogee_time_s": 10.612149343889056,
+        "max_alpha_all_deg": 90.97887421267372,
+        "liftoff_thrust_weight_ratio": 0.9998060525414386,
+        "launch_thrust_weight_ratio": 4.434958821602381,
+        "rail_exit_alpha_deg": 4.457372272583926,
+        "rail_exit_static_margin_cal": 2.817263224326902,
+        "rail_exit_wind_speed_m_s": 1.2601542948247029,
+        "rail_exit_wind_speed_ratio": 0.07786081589914907,
+        "deployment_speed_m_s": 9.691553328491473,
+        "deployment_airspeed_m_s": 10.144511570719297,
+        "deployment_flight_path_angle_deg": -78.43020396457229,
+        "deployment_time_s": 11.612149343889056,
+        "main_deployment_speed_m_s": null,
+        "main_deployment_airspeed_m_s": null,
+        "main_deployment_flight_path_angle_deg": null,
+        "main_deployment_time_s": null,
+        "deployment_apogee_offset_s": 1.0,
+        "wind_m_s": 1.2589281676196091,
+        "rail_length_m": 2.9644000000000004
+      },
+      "project": {
+        "schema_version": 3,
+        "name": "RocketPy public bella",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.001,
+          "position_m": 2.3776,
+          "propellant_position_m": 2.3776,
+          "propellant_mass_kg": 0.8237722431150504,
+          "length_m": 0.46320000000000006,
+          "diameter_m": 0.085598,
+          "nozzle_position_m": 2.6776,
+          "ejection_delay_s": null,
+          "ejection_delays_s": [],
+          "curve": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.01,
+              1112.06
+            ],
+            [
+              0.02,
+              1238.6
+            ],
+            [
+              0.04,
+              1303.79
+            ],
+            [
+              0.06,
+              1135.06
+            ],
+            [
+              0.08,
+              1077.54
+            ],
+            [
+              0.13,
+              1031.53
+            ],
+            [
+              0.2,
+              1016.19
+            ],
+            [
+              0.5,
+              993.18
+            ],
+            [
+              0.65,
+              1004.68
+            ],
+            [
+              1.0,
+              985.51
+            ],
+            [
+              1.08,
+              974.01
+            ],
+            [
+              1.19,
+              974.01
+            ],
+            [
+              1.42,
+              954.83
+            ],
+            [
+              1.51,
+              935.66
+            ],
+            [
+              1.69,
+              912.65
+            ],
+            [
+              1.75,
+              885.81
+            ],
+            [
+              1.83,
+              893.48
+            ],
+            [
+              1.89,
+              843.63
+            ],
+            [
+              1.95,
+              774.6
+            ],
+            [
+              2.0,
+              667.23
+            ],
+            [
+              2.15,
+              444.82
+            ],
+            [
+              2.2,
+              364.29
+            ],
+            [
+              2.23,
+              260.76
+            ],
+            [
+              2.27,
+              184.06
+            ],
+            [
+              2.33,
+              111.21
+            ],
+            [
+              2.39,
+              49.85
+            ],
+            [
+              2.5,
+              0.0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.156,
+          "length_m": 2.6776,
+          "nose_length_m": 0.242,
+          "crossflow_enabled": false,
+          "drag_model": "constant",
+          "drag_scale": 1.0,
+          "drag_scale_std": null,
+          "surface_roughness_m": 6e-05,
+          "fin_thickness_m": 0.001,
+          "fin_profile": "square",
+          "powered_base_diameter_m": 0.0,
+          "launch_lug_count": 0,
+          "launch_lug_outer_diameter_m": 0.005,
+          "launch_lug_inner_diameter_m": 0.003,
+          "launch_lug_length_m": 0.02,
+          "nose_shape": "conical",
+          "transition_length_m": 0.05,
+          "transition_position_m": 2.6276,
+          "aft_diameter_m": 0.135,
+          "drag_coefficient": 0.43,
+          "fin_count": 3,
+          "fin_root_m": 0.28,
+          "fin_tip_m": 0.125,
+          "fin_span_m": 0.2,
+          "fin_sweep_m": 0.155,
+          "fin_position_m": 2.292,
+          "parts": [
+            {
+              "name": "Published airframe mass (inertia supplied separately)",
+              "mass_kg": 18.226,
+              "position_m": 1.542,
+              "length_m": 0.0,
+              "radius_m": 0.078
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 407.0,
+          "rail_length_m": 2.9644000000000004,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0,
+          "ground_pressure_pa": null,
+          "temperature_offset_k": 0.0,
+          "variable_gravity": false,
+          "rail_tilt_deg": 1.0,
+          "rail_azimuth_deg": 45.0
+        },
+        "wind": {
+          "mode": "table",
+          "speed_m_s": 0.0,
+          "direction_deg": 0.0,
+          "reference_height_m": 10.0,
+          "shear_exponent": 0.14,
+          "table": [
+            [
+              0.0,
+              0.6903430042203006,
+              1.054854459639479
+            ],
+            [
+              46.22833677484982,
+              0.6910533030207027,
+              1.044756884446655
+            ],
+            [
+              263.45915256218257,
+              0.6015479407640268,
+              0.9421265463367783
+            ],
+            [
+              485.57257206376175,
+              0.778655149239018,
+              1.5240254009609833
+            ],
+            [
+              712.3311679413575,
+              1.8973377945295937,
+              2.563500234530586
+            ],
+            [
+              944.6267900388,
+              4.466722728641588,
+              3.44081687872735
+            ],
+            [
+              1182.770953344631,
+              6.4427434627286955,
+              3.2204275316451
+            ],
+            [
+              1427.4532883694442,
+              8.290999780287134,
+              2.5994128678086783
+            ],
+            [
+              1678.7428041026587,
+              9.840247920171768,
+              2.058850202149125
+            ],
+            [
+              1936.8860901799117,
+              10.546527049957591,
+              1.6680982419001371
+            ],
+            [
+              2202.2762270500366,
+              10.435462307732344,
+              1.244347512953551
+            ],
+            [
+              2756.4991504138425,
+              9.18876378962844,
+              0.10296620006346165
+            ],
+            [
+              3344.7677241091683,
+              10.28164929231521,
+              -2.9542265692200265
+            ],
+            [
+              3971.242858493608,
+              13.103657310984294,
+              -6.335566365201247
+            ]
+          ],
+          "gust_enabled": false,
+          "gust_fraction": 0.15,
+          "gust_tau_s": 2.0,
+          "gust_step_s": 0.1,
+          "seed": 12345
+        },
+        "attitude": {
+          "mode": "B",
+          "freeze_speed_m_s": 0.5,
+          "max_step_s": 0.01,
+          "pitch_damping_factor": 1.0,
+          "jet_damping_factor": 1.0,
+          "thrust_tilt_east_deg": 0.0,
+          "thrust_tilt_north_deg": 0.0,
+          "thrust_offset_east_m": 0.0,
+          "thrust_offset_north_m": 0.0
+        },
+        "montecarlo": {},
+        "site_rules": {
+          "name": "通用模型火箭场地示例",
+          "version": 2,
+          "rules": [
+            {
+              "id": "static_margin_warning",
+              "category": "safety",
+              "metric": "rail_exit_static_margin_cal",
+              "operator": "<",
+              "message": "复核离轨静裕度与实称重心",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 1.5,
+              "severity": "warning"
+            },
+            {
+              "id": "static_margin_failure",
+              "category": "safety",
+              "metric": "rail_exit_static_margin_cal",
+              "operator": "<",
+              "message": "复核离轨静裕度与实称重心",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 1.0,
+              "severity": "fail"
+            },
+            {
+              "id": "rail_speed_warning",
+              "category": "safety",
+              "metric": "rail_exit_speed_m_s",
+              "operator": "<",
+              "message": "复核有效导轨长度和离轨速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 15.0,
+              "severity": "warning"
+            },
+            {
+              "id": "rail_speed_failure",
+              "category": "safety",
+              "metric": "rail_exit_speed_m_s",
+              "operator": "<",
+              "message": "复核有效导轨长度和离轨速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 10.0,
+              "severity": "fail"
+            },
+            {
+              "id": "thrust_weight_warning",
+              "category": "safety",
+              "metric": "launch_thrust_weight_ratio",
+              "operator": "<",
+              "message": "复核起飞质量与平均推力",
+              "source": "NAR安全员指南5:1建议及高功率规则3:1要求，按场地选用",
+              "enabled": true,
+              "threshold": 5.0,
+              "severity": "warning"
+            },
+            {
+              "id": "thrust_weight_failure",
+              "category": "safety",
+              "metric": "launch_thrust_weight_ratio",
+              "operator": "<",
+              "message": "复核起飞质量与平均推力",
+              "source": "NAR安全员指南5:1建议及高功率规则3:1要求，按场地选用",
+              "enabled": true,
+              "threshold": 3.0,
+              "severity": "fail"
+            },
+            {
+              "id": "landing_speed_warning",
+              "category": "safety",
+              "metric": "landing_speed_m_s",
+              "operator": ">",
+              "message": "复核回收面积及着陆速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 8.0,
+              "severity": "warning"
+            },
+            {
+              "id": "landing_speed_failure",
+              "category": "safety",
+              "metric": "landing_speed_m_s",
+              "operator": ">",
+              "message": "复核回收面积及着陆速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 12.0,
+              "severity": "fail"
+            },
+            {
+              "id": "landing_energy_warning",
+              "category": "safety",
+              "metric": "landing_energy_j",
+              "operator": ">",
+              "message": "复核着陆动能与回收区域",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 15.0,
+              "severity": "warning"
+            },
+            {
+              "id": "landing_energy_failure",
+              "category": "safety",
+              "metric": "landing_energy_j",
+              "operator": ">",
+              "message": "复核着陆动能与回收区域",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 30.0,
+              "severity": "fail"
+            },
+            {
+              "id": "deployment_speed_warning",
+              "category": "safety",
+              "metric": "deployment_airspeed_m_s",
+              "operator": ">",
+              "message": "复核开伞时机与允许开伞空速",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 20.0,
+              "severity": "warning"
+            },
+            {
+              "id": "deployment_speed_failure",
+              "category": "safety",
+              "metric": "deployment_airspeed_m_s",
+              "operator": ">",
+              "message": "复核开伞时机与允许开伞空速",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 30.0,
+              "severity": "fail"
+            },
+            {
+              "id": "deployment_timing_warning",
+              "category": "safety",
+              "metric": "deployment_apogee_offset_s",
+              "operator": ">",
+              "message": "复核首伞与最高点的时间差",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 2.0,
+              "severity": "warning"
+            },
+            {
+              "id": "deployment_timing_failure",
+              "category": "safety",
+              "metric": "deployment_apogee_offset_s",
+              "operator": ">",
+              "message": "复核首伞与最高点的时间差",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 5.0,
+              "severity": "fail"
+            },
+            {
+              "id": "mach_failure",
+              "category": "scope",
+              "metric": "max_mach",
+              "operator": ">=",
+              "message": "达到保守马赫范围提示线",
+              "source": "保留的模型范围提示；0.8不是由90组差异拟合得到的阈值",
+              "enabled": true,
+              "threshold": 0.8,
+              "severity": "warning"
+            },
+            {
+              "id": "small_angle_scope",
+              "category": "scope",
+              "severity": "warning",
+              "metric": "max_alpha_deg",
+              "operator": ">",
+              "threshold": 10.0,
+              "enabled": true,
+              "message": "超过小攻角近似范围，需独立复核",
+              "source": "模型适用范围提示，不参与误差预警统计"
+            }
+          ],
+          "notice": "安全阈值由场地确认。范围提示不计入误差预警指标；误差预警仅表示与 OpenRocket 的差异风险，不能代替实飞验证。"
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 1.0,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.7853981633974483,
+          "drag_coefficient": 1.0,
+          "inflation_time_s": 0.0,
+          "opening_coefficient": 1.5,
+          "main_replace_drogue": true,
+          "main": {
+            "enabled": false,
+            "mode": "altitude",
+            "delay_s": 0.0,
+            "deploy_altitude_m": 80.0,
+            "area_m2": 0.12,
+            "drag_coefficient": 1.2,
+            "inflation_time_s": 0.5,
+            "opening_coefficient": 1.5
+          }
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-08,
+          "atol": 1e-10,
+          "method": "LSODA",
+          "max_time_s": 600.0
+        }
+      },
+      "source_apogee_samples": 768,
+      "published_inertia_kg_m2": 0.78267
+    },
+    {
+      "case": "bella",
+      "model": "crossflow",
+      "status": "landed",
+      "measured_apogee_m": 458.971,
+      "apogee_m": 460.9454444746198,
+      "signed_relative_error": 0.004301893746271149,
+      "measured_label": false,
+      "frozen_apogee_notice": false,
+      "score": 0.010869565217391304,
+      "features": {
+        "apogee_m": 460.9454444746198,
+        "max_speed_m_s": 86.20530457274126,
+        "max_mach": 0.2543923374964527,
+        "flight_time_s": 35.45172103815653,
+        "landing_speed_m_s": 19.504386752146257,
+        "landing_vertical_speed_m_s": 19.464367315136265,
+        "landing_energy_j": 3466.967718338209,
+        "rail_exit_speed_m_s": 16.18470446597748,
+        "deployment_altitude_m": 456.2856625408599,
+        "main_deployment_altitude_m": null,
+        "opening_load_estimate_n": 60.745324645783846,
+        "max_alpha_deg": 94.85378133833302,
+        "max_alpha_time_s": 11.153857345704534,
+        "max_alpha_dynamic_pressure_pa": 21.295699665058507,
+        "max_dynamic_pressure_pa": 4384.751583692716,
+        "max_natural_frequency_rad_s": 24.23585158110331,
+        "minimum_static_margin_cal": 0.37570842494427376,
+        "minimum_damping_ratio": 0.2677860521150325,
+        "max_rotation_step_period_fraction": 0.0385725557917438,
+        "alpha_over_5_duration_s": 1.846655270332255,
+        "lateral_impulse_proxy_pa_s": 43.76944008221941,
+        "alpha_over_5_all_duration_s": 26.000806960759935,
+        "lateral_impulse_proxy_all_pa_s": 5175.920941297078,
+        "apogee_time_s": 10.614111399421823,
+        "max_alpha_all_deg": 94.85378133833302,
+        "liftoff_thrust_weight_ratio": 0.9998060525414386,
+        "launch_thrust_weight_ratio": 4.434958821602381,
+        "rail_exit_alpha_deg": 4.457372272643922,
+        "rail_exit_static_margin_cal": 2.2740510256831015,
+        "rail_exit_wind_speed_m_s": 1.2601542948247029,
+        "rail_exit_wind_speed_ratio": 0.07786081590020529,
+        "deployment_speed_m_s": 9.10848281281415,
+        "deployment_airspeed_m_s": 9.511128569642363,
+        "deployment_flight_path_angle_deg": -80.59785731443642,
+        "deployment_time_s": 11.614111399421823,
+        "main_deployment_speed_m_s": null,
+        "main_deployment_airspeed_m_s": null,
+        "main_deployment_flight_path_angle_deg": null,
+        "main_deployment_time_s": null,
+        "deployment_apogee_offset_s": 1.0,
+        "wind_m_s": 1.2589281676196091,
+        "rail_length_m": 2.9644000000000004
+      },
+      "project": {
+        "schema_version": 3,
+        "name": "RocketPy public bella",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.001,
+          "position_m": 2.3776,
+          "propellant_position_m": 2.3776,
+          "propellant_mass_kg": 0.8237722431150504,
+          "length_m": 0.46320000000000006,
+          "diameter_m": 0.085598,
+          "nozzle_position_m": 2.6776,
+          "ejection_delay_s": null,
+          "ejection_delays_s": [],
+          "curve": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.01,
+              1112.06
+            ],
+            [
+              0.02,
+              1238.6
+            ],
+            [
+              0.04,
+              1303.79
+            ],
+            [
+              0.06,
+              1135.06
+            ],
+            [
+              0.08,
+              1077.54
+            ],
+            [
+              0.13,
+              1031.53
+            ],
+            [
+              0.2,
+              1016.19
+            ],
+            [
+              0.5,
+              993.18
+            ],
+            [
+              0.65,
+              1004.68
+            ],
+            [
+              1.0,
+              985.51
+            ],
+            [
+              1.08,
+              974.01
+            ],
+            [
+              1.19,
+              974.01
+            ],
+            [
+              1.42,
+              954.83
+            ],
+            [
+              1.51,
+              935.66
+            ],
+            [
+              1.69,
+              912.65
+            ],
+            [
+              1.75,
+              885.81
+            ],
+            [
+              1.83,
+              893.48
+            ],
+            [
+              1.89,
+              843.63
+            ],
+            [
+              1.95,
+              774.6
+            ],
+            [
+              2.0,
+              667.23
+            ],
+            [
+              2.15,
+              444.82
+            ],
+            [
+              2.2,
+              364.29
+            ],
+            [
+              2.23,
+              260.76
+            ],
+            [
+              2.27,
+              184.06
+            ],
+            [
+              2.33,
+              111.21
+            ],
+            [
+              2.39,
+              49.85
+            ],
+            [
+              2.5,
+              0.0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.156,
+          "length_m": 2.6776,
+          "nose_length_m": 0.242,
+          "crossflow_enabled": true,
+          "drag_model": "constant",
+          "drag_scale": 1.0,
+          "drag_scale_std": null,
+          "surface_roughness_m": 6e-05,
+          "fin_thickness_m": 0.001,
+          "fin_profile": "square",
+          "powered_base_diameter_m": 0.0,
+          "launch_lug_count": 0,
+          "launch_lug_outer_diameter_m": 0.005,
+          "launch_lug_inner_diameter_m": 0.003,
+          "launch_lug_length_m": 0.02,
+          "nose_shape": "conical",
+          "transition_length_m": 0.05,
+          "transition_position_m": 2.6276,
+          "aft_diameter_m": 0.135,
+          "drag_coefficient": 0.43,
+          "fin_count": 3,
+          "fin_root_m": 0.28,
+          "fin_tip_m": 0.125,
+          "fin_span_m": 0.2,
+          "fin_sweep_m": 0.155,
+          "fin_position_m": 2.292,
+          "parts": [
+            {
+              "name": "Published airframe mass (inertia supplied separately)",
+              "mass_kg": 18.226,
+              "position_m": 1.542,
+              "length_m": 0.0,
+              "radius_m": 0.078
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 407.0,
+          "rail_length_m": 2.9644000000000004,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0,
+          "ground_pressure_pa": null,
+          "temperature_offset_k": 0.0,
+          "variable_gravity": false,
+          "rail_tilt_deg": 1.0,
+          "rail_azimuth_deg": 45.0
+        },
+        "wind": {
+          "mode": "table",
+          "speed_m_s": 0.0,
+          "direction_deg": 0.0,
+          "reference_height_m": 10.0,
+          "shear_exponent": 0.14,
+          "table": [
+            [
+              0.0,
+              0.6903430042203006,
+              1.054854459639479
+            ],
+            [
+              46.22833677484982,
+              0.6910533030207027,
+              1.044756884446655
+            ],
+            [
+              263.45915256218257,
+              0.6015479407640268,
+              0.9421265463367783
+            ],
+            [
+              485.57257206376175,
+              0.778655149239018,
+              1.5240254009609833
+            ],
+            [
+              712.3311679413575,
+              1.8973377945295937,
+              2.563500234530586
+            ],
+            [
+              944.6267900388,
+              4.466722728641588,
+              3.44081687872735
+            ],
+            [
+              1182.770953344631,
+              6.4427434627286955,
+              3.2204275316451
+            ],
+            [
+              1427.4532883694442,
+              8.290999780287134,
+              2.5994128678086783
+            ],
+            [
+              1678.7428041026587,
+              9.840247920171768,
+              2.058850202149125
+            ],
+            [
+              1936.8860901799117,
+              10.546527049957591,
+              1.6680982419001371
+            ],
+            [
+              2202.2762270500366,
+              10.435462307732344,
+              1.244347512953551
+            ],
+            [
+              2756.4991504138425,
+              9.18876378962844,
+              0.10296620006346165
+            ],
+            [
+              3344.7677241091683,
+              10.28164929231521,
+              -2.9542265692200265
+            ],
+            [
+              3971.242858493608,
+              13.103657310984294,
+              -6.335566365201247
+            ]
+          ],
+          "gust_enabled": false,
+          "gust_fraction": 0.15,
+          "gust_tau_s": 2.0,
+          "gust_step_s": 0.1,
+          "seed": 12345
+        },
+        "attitude": {
+          "mode": "B",
+          "freeze_speed_m_s": 0.5,
+          "max_step_s": 0.01,
+          "pitch_damping_factor": 1.0,
+          "jet_damping_factor": 1.0,
+          "thrust_tilt_east_deg": 0.0,
+          "thrust_tilt_north_deg": 0.0,
+          "thrust_offset_east_m": 0.0,
+          "thrust_offset_north_m": 0.0
+        },
+        "montecarlo": {},
+        "site_rules": {
+          "name": "通用模型火箭场地示例",
+          "version": 2,
+          "rules": [
+            {
+              "id": "static_margin_warning",
+              "category": "safety",
+              "metric": "rail_exit_static_margin_cal",
+              "operator": "<",
+              "message": "复核离轨静裕度与实称重心",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 1.5,
+              "severity": "warning"
+            },
+            {
+              "id": "static_margin_failure",
+              "category": "safety",
+              "metric": "rail_exit_static_margin_cal",
+              "operator": "<",
+              "message": "复核离轨静裕度与实称重心",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 1.0,
+              "severity": "fail"
+            },
+            {
+              "id": "rail_speed_warning",
+              "category": "safety",
+              "metric": "rail_exit_speed_m_s",
+              "operator": "<",
+              "message": "复核有效导轨长度和离轨速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 15.0,
+              "severity": "warning"
+            },
+            {
+              "id": "rail_speed_failure",
+              "category": "safety",
+              "metric": "rail_exit_speed_m_s",
+              "operator": "<",
+              "message": "复核有效导轨长度和离轨速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 10.0,
+              "severity": "fail"
+            },
+            {
+              "id": "thrust_weight_warning",
+              "category": "safety",
+              "metric": "launch_thrust_weight_ratio",
+              "operator": "<",
+              "message": "复核起飞质量与平均推力",
+              "source": "NAR安全员指南5:1建议及高功率规则3:1要求，按场地选用",
+              "enabled": true,
+              "threshold": 5.0,
+              "severity": "warning"
+            },
+            {
+              "id": "thrust_weight_failure",
+              "category": "safety",
+              "metric": "launch_thrust_weight_ratio",
+              "operator": "<",
+              "message": "复核起飞质量与平均推力",
+              "source": "NAR安全员指南5:1建议及高功率规则3:1要求，按场地选用",
+              "enabled": true,
+              "threshold": 3.0,
+              "severity": "fail"
+            },
+            {
+              "id": "landing_speed_warning",
+              "category": "safety",
+              "metric": "landing_speed_m_s",
+              "operator": ">",
+              "message": "复核回收面积及着陆速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 8.0,
+              "severity": "warning"
+            },
+            {
+              "id": "landing_speed_failure",
+              "category": "safety",
+              "metric": "landing_speed_m_s",
+              "operator": ">",
+              "message": "复核回收面积及着陆速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 12.0,
+              "severity": "fail"
+            },
+            {
+              "id": "landing_energy_warning",
+              "category": "safety",
+              "metric": "landing_energy_j",
+              "operator": ">",
+              "message": "复核着陆动能与回收区域",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 15.0,
+              "severity": "warning"
+            },
+            {
+              "id": "landing_energy_failure",
+              "category": "safety",
+              "metric": "landing_energy_j",
+              "operator": ">",
+              "message": "复核着陆动能与回收区域",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 30.0,
+              "severity": "fail"
+            },
+            {
+              "id": "deployment_speed_warning",
+              "category": "safety",
+              "metric": "deployment_airspeed_m_s",
+              "operator": ">",
+              "message": "复核开伞时机与允许开伞空速",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 20.0,
+              "severity": "warning"
+            },
+            {
+              "id": "deployment_speed_failure",
+              "category": "safety",
+              "metric": "deployment_airspeed_m_s",
+              "operator": ">",
+              "message": "复核开伞时机与允许开伞空速",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 30.0,
+              "severity": "fail"
+            },
+            {
+              "id": "deployment_timing_warning",
+              "category": "safety",
+              "metric": "deployment_apogee_offset_s",
+              "operator": ">",
+              "message": "复核首伞与最高点的时间差",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 2.0,
+              "severity": "warning"
+            },
+            {
+              "id": "deployment_timing_failure",
+              "category": "safety",
+              "metric": "deployment_apogee_offset_s",
+              "operator": ">",
+              "message": "复核首伞与最高点的时间差",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 5.0,
+              "severity": "fail"
+            },
+            {
+              "id": "mach_failure",
+              "category": "scope",
+              "metric": "max_mach",
+              "operator": ">=",
+              "message": "达到保守马赫范围提示线",
+              "source": "保留的模型范围提示；0.8不是由90组差异拟合得到的阈值",
+              "enabled": true,
+              "threshold": 0.8,
+              "severity": "warning"
+            },
+            {
+              "id": "small_angle_scope",
+              "category": "scope",
+              "severity": "warning",
+              "metric": "max_alpha_deg",
+              "operator": ">",
+              "threshold": 10.0,
+              "enabled": true,
+              "message": "超过小攻角近似范围，需独立复核",
+              "source": "模型适用范围提示，不参与误差预警统计"
+            }
+          ],
+          "notice": "安全阈值由场地确认。范围提示不计入误差预警指标；误差预警仅表示与 OpenRocket 的差异风险，不能代替实飞验证。"
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 1.0,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.7853981633974483,
+          "drag_coefficient": 1.0,
+          "inflation_time_s": 0.0,
+          "opening_coefficient": 1.5,
+          "main_replace_drogue": true,
+          "main": {
+            "enabled": false,
+            "mode": "altitude",
+            "delay_s": 0.0,
+            "deploy_altitude_m": 80.0,
+            "area_m2": 0.12,
+            "drag_coefficient": 1.2,
+            "inflation_time_s": 0.5,
+            "opening_coefficient": 1.5
+          }
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-08,
+          "atol": 1e-10,
+          "method": "LSODA",
+          "max_time_s": 600.0
+        }
+      },
+      "source_apogee_samples": 768,
+      "published_inertia_kg_m2": 0.78267
+    },
+    {
+      "case": "ndrt",
+      "model": "legacy",
+      "status": "landed",
+      "measured_apogee_m": 1320.3570240000001,
+      "apogee_m": 1298.2739712509551,
+      "signed_relative_error": -0.016725061742879785,
+      "measured_label": false,
+      "frozen_apogee_notice": false,
+      "score": 0.015625,
+      "features": {
+        "apogee_m": 1298.2739712509551,
+        "max_speed_m_s": 173.13771711380923,
+        "max_mach": 0.5241589513165706,
+        "flight_time_s": 95.87532690597311,
+        "landing_speed_m_s": 7.236820265505497,
+        "landing_vertical_speed_m_s": 4.4672811170454265,
+        "landing_energy_j": 545.8688486281734,
+        "rail_exit_speed_m_s": 13.041395950024942,
+        "deployment_altitude_m": 1293.652393200259,
+        "main_deployment_altitude_m": 167.6399999999999,
+        "opening_load_estimate_n": 11250.91371068797,
+        "max_alpha_deg": 23.549856589024746,
+        "max_alpha_time_s": 0.25325458812454377,
+        "max_alpha_dynamic_pressure_pa": 125.64702866061309,
+        "max_dynamic_pressure_pa": 18371.217372602976,
+        "max_natural_frequency_rad_s": 6.807518993933878,
+        "minimum_static_margin_cal": 4.016381564609385,
+        "minimum_damping_ratio": 0.04912791953447184,
+        "max_rotation_step_period_fraction": 0.010834502980767125,
+        "alpha_over_5_duration_s": 3.309485649029981,
+        "lateral_impulse_proxy_pa_s": 710.0082644196923,
+        "alpha_over_5_all_duration_s": 81.72307325758027,
+        "lateral_impulse_proxy_all_pa_s": 18556.989371355354,
+        "apogee_time_s": 16.69300841313658,
+        "max_alpha_all_deg": 90.0,
+        "liftoff_thrust_weight_ratio": 1.001238294174967,
+        "launch_thrust_weight_ratio": 6.201858892828195,
+        "rail_exit_alpha_deg": 23.549856589024746,
+        "rail_exit_static_margin_cal": 4.0709045664380765,
+        "rail_exit_wind_speed_m_s": 5.684059075431247,
+        "rail_exit_wind_speed_ratio": 0.43584744280541354,
+        "deployment_speed_m_s": 12.59124934434457,
+        "deployment_airspeed_m_s": 23.79614863536264,
+        "deployment_flight_path_angle_deg": -47.1318492704989,
+        "deployment_time_s": 17.69300841313658,
+        "main_deployment_speed_m_s": 28.839961327930318,
+        "main_deployment_airspeed_m_s": 27.294947824677973,
+        "main_deployment_flight_path_angle_deg": -70.91674330742578,
+        "main_deployment_time_s": 59.08416781587837,
+        "deployment_apogee_offset_s": 1.0,
+        "wind_m_s": 5.82359459965147,
+        "rail_length_m": 1.4620000000000002
+      },
+      "project": {
+        "schema_version": 3,
+        "name": "RocketPy public ndrt",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 1.848,
+          "position_m": 3.041,
+          "propellant_position_m": 3.041,
+          "propellant_mass_kg": 2.4749989283874094,
+          "length_m": 0.612,
+          "diameter_m": 0.066,
+          "nozzle_position_m": 3.391,
+          "ejection_delay_s": null,
+          "ejection_delays_s": [],
+          "curve": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.02,
+              100.0
+            ],
+            [
+              0.04,
+              1400.0
+            ],
+            [
+              0.1,
+              1800.0
+            ],
+            [
+              0.2,
+              1500.0
+            ],
+            [
+              0.4,
+              1540.0
+            ],
+            [
+              0.8,
+              1591.0
+            ],
+            [
+              1.1,
+              1641.0
+            ],
+            [
+              2.4,
+              1481.0
+            ],
+            [
+              2.8,
+              1446.0
+            ],
+            [
+              3.0,
+              1500.0
+            ],
+            [
+              3.18,
+              830.0
+            ],
+            [
+              3.35,
+              100.0
+            ],
+            [
+              3.45,
+              0.0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.203,
+          "length_m": 3.391,
+          "nose_length_m": 0.61,
+          "crossflow_enabled": false,
+          "drag_model": "constant",
+          "drag_scale": 1.0,
+          "drag_scale_std": null,
+          "surface_roughness_m": 6e-05,
+          "fin_thickness_m": 0.001,
+          "fin_profile": "square",
+          "powered_base_diameter_m": 0.0,
+          "launch_lug_count": 0,
+          "launch_lug_outer_diameter_m": 0.005,
+          "launch_lug_inner_diameter_m": 0.003,
+          "launch_lug_length_m": 0.02,
+          "nose_shape": "conical",
+          "transition_length_m": 0.127,
+          "transition_position_m": 1.2,
+          "aft_diameter_m": 0.155,
+          "drag_coefficient": 0.44,
+          "fin_count": 4,
+          "fin_root_m": 0.152,
+          "fin_tip_m": 0.0762,
+          "fin_span_m": 0.165,
+          "fin_sweep_m": 0.038093251535717916,
+          "fin_position_m": 3.05,
+          "parts": [
+            {
+              "name": "Published airframe mass (inertia supplied separately)",
+              "mass_kg": 18.998,
+              "position_m": 1.3,
+              "length_m": 0.0,
+              "radius_m": 0.1015
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 206.0,
+          "rail_length_m": 1.4620000000000002,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0,
+          "ground_pressure_pa": null,
+          "temperature_offset_k": 0.0,
+          "variable_gravity": false,
+          "rail_tilt_deg": 0.0,
+          "rail_azimuth_deg": 181.0
+        },
+        "wind": {
+          "mode": "table",
+          "speed_m_s": 0.0,
+          "direction_deg": 0.0,
+          "reference_height_m": 10.0,
+          "shear_exponent": 0.14,
+          "table": [
+            [
+              0.0,
+              2.660414985244,
+              4.995970100549587
+            ],
+            [
+              132.79507081668834,
+              3.897179265257726,
+              6.7956545306646525
+            ],
+            [
+              343.3086170656271,
+              8.03043327811378,
+              7.91475749104815
+            ],
+            [
+              559.7467846981556,
+              11.327883926183338,
+              4.961269681218425
+            ],
+            [
+              783.3257189942476,
+              11.034620638849349,
+              5.484940418493548
+            ],
+            [
+              1012.569381320355,
+              12.508807151466154,
+              6.8494332039975125
+            ],
+            [
+              1247.203972226713,
+              14.60879476367893,
+              6.666737263818866
+            ],
+            [
+              1487.6801336610222,
+              16.197774995111427,
+              4.315386616972152
+            ],
+            [
+              1734.744837003948,
+              16.19781394600788,
+              0.847247147753108
+            ],
+            [
+              1989.055581898644,
+              15.242003125489108,
+              -1.6541510783121727
+            ],
+            [
+              2251.1517668056904,
+              15.038285774623676,
+              -2.1682208765042095
+            ],
+            [
+              2799.715463244241,
+              15.309218764716856,
+              -1.0418040966307751
+            ],
+            [
+              3381.357311757002,
+              15.829670327246893,
+              0.36423355050650474
+            ],
+            [
+              3999.21748485602,
+              17.523589613181045,
+              -0.5196412493864274
+            ]
+          ],
+          "gust_enabled": false,
+          "gust_fraction": 0.15,
+          "gust_tau_s": 2.0,
+          "gust_step_s": 0.1,
+          "seed": 12345
+        },
+        "attitude": {
+          "mode": "B",
+          "freeze_speed_m_s": 0.5,
+          "max_step_s": 0.01,
+          "pitch_damping_factor": 1.0,
+          "jet_damping_factor": 1.0,
+          "thrust_tilt_east_deg": 0.0,
+          "thrust_tilt_north_deg": 0.0,
+          "thrust_offset_east_m": 0.0,
+          "thrust_offset_north_m": 0.0
+        },
+        "montecarlo": {},
+        "site_rules": {
+          "name": "通用模型火箭场地示例",
+          "version": 2,
+          "rules": [
+            {
+              "id": "static_margin_warning",
+              "category": "safety",
+              "metric": "rail_exit_static_margin_cal",
+              "operator": "<",
+              "message": "复核离轨静裕度与实称重心",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 1.5,
+              "severity": "warning"
+            },
+            {
+              "id": "static_margin_failure",
+              "category": "safety",
+              "metric": "rail_exit_static_margin_cal",
+              "operator": "<",
+              "message": "复核离轨静裕度与实称重心",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 1.0,
+              "severity": "fail"
+            },
+            {
+              "id": "rail_speed_warning",
+              "category": "safety",
+              "metric": "rail_exit_speed_m_s",
+              "operator": "<",
+              "message": "复核有效导轨长度和离轨速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 15.0,
+              "severity": "warning"
+            },
+            {
+              "id": "rail_speed_failure",
+              "category": "safety",
+              "metric": "rail_exit_speed_m_s",
+              "operator": "<",
+              "message": "复核有效导轨长度和离轨速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 10.0,
+              "severity": "fail"
+            },
+            {
+              "id": "thrust_weight_warning",
+              "category": "safety",
+              "metric": "launch_thrust_weight_ratio",
+              "operator": "<",
+              "message": "复核起飞质量与平均推力",
+              "source": "NAR安全员指南5:1建议及高功率规则3:1要求，按场地选用",
+              "enabled": true,
+              "threshold": 5.0,
+              "severity": "warning"
+            },
+            {
+              "id": "thrust_weight_failure",
+              "category": "safety",
+              "metric": "launch_thrust_weight_ratio",
+              "operator": "<",
+              "message": "复核起飞质量与平均推力",
+              "source": "NAR安全员指南5:1建议及高功率规则3:1要求，按场地选用",
+              "enabled": true,
+              "threshold": 3.0,
+              "severity": "fail"
+            },
+            {
+              "id": "landing_speed_warning",
+              "category": "safety",
+              "metric": "landing_speed_m_s",
+              "operator": ">",
+              "message": "复核回收面积及着陆速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 8.0,
+              "severity": "warning"
+            },
+            {
+              "id": "landing_speed_failure",
+              "category": "safety",
+              "metric": "landing_speed_m_s",
+              "operator": ">",
+              "message": "复核回收面积及着陆速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 12.0,
+              "severity": "fail"
+            },
+            {
+              "id": "landing_energy_warning",
+              "category": "safety",
+              "metric": "landing_energy_j",
+              "operator": ">",
+              "message": "复核着陆动能与回收区域",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 15.0,
+              "severity": "warning"
+            },
+            {
+              "id": "landing_energy_failure",
+              "category": "safety",
+              "metric": "landing_energy_j",
+              "operator": ">",
+              "message": "复核着陆动能与回收区域",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 30.0,
+              "severity": "fail"
+            },
+            {
+              "id": "deployment_speed_warning",
+              "category": "safety",
+              "metric": "deployment_airspeed_m_s",
+              "operator": ">",
+              "message": "复核开伞时机与允许开伞空速",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 20.0,
+              "severity": "warning"
+            },
+            {
+              "id": "deployment_speed_failure",
+              "category": "safety",
+              "metric": "deployment_airspeed_m_s",
+              "operator": ">",
+              "message": "复核开伞时机与允许开伞空速",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 30.0,
+              "severity": "fail"
+            },
+            {
+              "id": "deployment_timing_warning",
+              "category": "safety",
+              "metric": "deployment_apogee_offset_s",
+              "operator": ">",
+              "message": "复核首伞与最高点的时间差",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 2.0,
+              "severity": "warning"
+            },
+            {
+              "id": "deployment_timing_failure",
+              "category": "safety",
+              "metric": "deployment_apogee_offset_s",
+              "operator": ">",
+              "message": "复核首伞与最高点的时间差",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 5.0,
+              "severity": "fail"
+            },
+            {
+              "id": "mach_failure",
+              "category": "scope",
+              "metric": "max_mach",
+              "operator": ">=",
+              "message": "达到保守马赫范围提示线",
+              "source": "保留的模型范围提示；0.8不是由90组差异拟合得到的阈值",
+              "enabled": true,
+              "threshold": 0.8,
+              "severity": "warning"
+            },
+            {
+              "id": "small_angle_scope",
+              "category": "scope",
+              "severity": "warning",
+              "metric": "max_alpha_deg",
+              "operator": ">",
+              "threshold": 10.0,
+              "enabled": true,
+              "message": "超过小攻角近似范围，需独立复核",
+              "source": "模型适用范围提示，不参与误差预警统计"
+            }
+          ],
+          "notice": "安全阈值由场地确认。范围提示不计入误差预警指标；误差预警仅表示与 OpenRocket 的差异风险，不能代替实飞验证。"
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 1.0,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.43779526194023805,
+          "drag_coefficient": 1.0,
+          "inflation_time_s": 0.0,
+          "opening_coefficient": 1.5,
+          "main_replace_drogue": false,
+          "main": {
+            "enabled": true,
+            "mode": "altitude",
+            "delay_s": 1.0,
+            "deploy_altitude_m": 167.64,
+            "area_m2": 16.052492937808733,
+            "drag_coefficient": 1.0,
+            "inflation_time_s": 0.0,
+            "opening_coefficient": 1.5
+          }
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-08,
+          "atol": 1e-10,
+          "method": "LSODA",
+          "max_time_s": 600.0
+        }
+      },
+      "source_apogee_samples": 1819,
+      "published_inertia_kg_m2": 73.316
+    },
+    {
+      "case": "ndrt",
+      "model": "crossflow",
+      "status": "landed",
+      "measured_apogee_m": 1320.3570240000001,
+      "apogee_m": 1299.225339300573,
+      "signed_relative_error": -0.016004523257966224,
+      "measured_label": false,
+      "frozen_apogee_notice": false,
+      "score": 0.010869565217391304,
+      "features": {
+        "apogee_m": 1299.225339300573,
+        "max_speed_m_s": 173.13774386738396,
+        "max_mach": 0.5240786858184597,
+        "flight_time_s": 95.96056378925047,
+        "landing_speed_m_s": 7.236820265288021,
+        "landing_vertical_speed_m_s": 4.467281117043363,
+        "landing_energy_j": 545.8688485953651,
+        "rail_exit_speed_m_s": 13.041395950024942,
+        "deployment_altitude_m": 1294.730582831505,
+        "main_deployment_altitude_m": 167.64000000000004,
+        "opening_load_estimate_n": 11250.91371442644,
+        "max_alpha_deg": 23.549856589024746,
+        "max_alpha_time_s": 0.25325458812454377,
+        "max_alpha_dynamic_pressure_pa": 125.64702866061309,
+        "max_dynamic_pressure_pa": 18365.52426983168,
+        "max_natural_frequency_rad_s": 6.81981838562695,
+        "minimum_static_margin_cal": 1.5182615352665876,
+        "minimum_damping_ratio": 0.0491254245375377,
+        "max_rotation_step_period_fraction": 0.010854078070616884,
+        "alpha_over_5_duration_s": 3.2867341581555856,
+        "lateral_impulse_proxy_pa_s": 673.9649372194121,
+        "alpha_over_5_all_duration_s": 81.7484965696072,
+        "lateral_impulse_proxy_all_pa_s": 18417.07420070897,
+        "apogee_time_s": 16.730070493512613,
+        "max_alpha_all_deg": 90.0,
+        "liftoff_thrust_weight_ratio": 1.001238294174967,
+        "launch_thrust_weight_ratio": 6.201858892828195,
+        "rail_exit_alpha_deg": 23.549856589024746,
+        "rail_exit_static_margin_cal": 2.1018135909505404,
+        "rail_exit_wind_speed_m_s": 5.684059075431247,
+        "rail_exit_wind_speed_ratio": 0.43584744280541354,
+        "deployment_speed_m_s": 12.15016570332188,
+        "deployment_airspeed_m_s": 23.300136133426754,
+        "deployment_flight_path_angle_deg": -47.78292209032027,
+        "deployment_time_s": 17.730070493512613,
+        "main_deployment_speed_m_s": 28.839961461416614,
+        "main_deployment_airspeed_m_s": 27.2949478292124,
+        "main_deployment_flight_path_angle_deg": -70.91674245912262,
+        "main_deployment_time_s": 59.1694046980889,
+        "deployment_apogee_offset_s": 1.0,
+        "wind_m_s": 5.82359459965147,
+        "rail_length_m": 1.4620000000000002
+      },
+      "project": {
+        "schema_version": 3,
+        "name": "RocketPy public ndrt",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 1.848,
+          "position_m": 3.041,
+          "propellant_position_m": 3.041,
+          "propellant_mass_kg": 2.4749989283874094,
+          "length_m": 0.612,
+          "diameter_m": 0.066,
+          "nozzle_position_m": 3.391,
+          "ejection_delay_s": null,
+          "ejection_delays_s": [],
+          "curve": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.02,
+              100.0
+            ],
+            [
+              0.04,
+              1400.0
+            ],
+            [
+              0.1,
+              1800.0
+            ],
+            [
+              0.2,
+              1500.0
+            ],
+            [
+              0.4,
+              1540.0
+            ],
+            [
+              0.8,
+              1591.0
+            ],
+            [
+              1.1,
+              1641.0
+            ],
+            [
+              2.4,
+              1481.0
+            ],
+            [
+              2.8,
+              1446.0
+            ],
+            [
+              3.0,
+              1500.0
+            ],
+            [
+              3.18,
+              830.0
+            ],
+            [
+              3.35,
+              100.0
+            ],
+            [
+              3.45,
+              0.0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.203,
+          "length_m": 3.391,
+          "nose_length_m": 0.61,
+          "crossflow_enabled": true,
+          "drag_model": "constant",
+          "drag_scale": 1.0,
+          "drag_scale_std": null,
+          "surface_roughness_m": 6e-05,
+          "fin_thickness_m": 0.001,
+          "fin_profile": "square",
+          "powered_base_diameter_m": 0.0,
+          "launch_lug_count": 0,
+          "launch_lug_outer_diameter_m": 0.005,
+          "launch_lug_inner_diameter_m": 0.003,
+          "launch_lug_length_m": 0.02,
+          "nose_shape": "conical",
+          "transition_length_m": 0.127,
+          "transition_position_m": 1.2,
+          "aft_diameter_m": 0.155,
+          "drag_coefficient": 0.44,
+          "fin_count": 4,
+          "fin_root_m": 0.152,
+          "fin_tip_m": 0.0762,
+          "fin_span_m": 0.165,
+          "fin_sweep_m": 0.038093251535717916,
+          "fin_position_m": 3.05,
+          "parts": [
+            {
+              "name": "Published airframe mass (inertia supplied separately)",
+              "mass_kg": 18.998,
+              "position_m": 1.3,
+              "length_m": 0.0,
+              "radius_m": 0.1015
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 206.0,
+          "rail_length_m": 1.4620000000000002,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0,
+          "ground_pressure_pa": null,
+          "temperature_offset_k": 0.0,
+          "variable_gravity": false,
+          "rail_tilt_deg": 0.0,
+          "rail_azimuth_deg": 181.0
+        },
+        "wind": {
+          "mode": "table",
+          "speed_m_s": 0.0,
+          "direction_deg": 0.0,
+          "reference_height_m": 10.0,
+          "shear_exponent": 0.14,
+          "table": [
+            [
+              0.0,
+              2.660414985244,
+              4.995970100549587
+            ],
+            [
+              132.79507081668834,
+              3.897179265257726,
+              6.7956545306646525
+            ],
+            [
+              343.3086170656271,
+              8.03043327811378,
+              7.91475749104815
+            ],
+            [
+              559.7467846981556,
+              11.327883926183338,
+              4.961269681218425
+            ],
+            [
+              783.3257189942476,
+              11.034620638849349,
+              5.484940418493548
+            ],
+            [
+              1012.569381320355,
+              12.508807151466154,
+              6.8494332039975125
+            ],
+            [
+              1247.203972226713,
+              14.60879476367893,
+              6.666737263818866
+            ],
+            [
+              1487.6801336610222,
+              16.197774995111427,
+              4.315386616972152
+            ],
+            [
+              1734.744837003948,
+              16.19781394600788,
+              0.847247147753108
+            ],
+            [
+              1989.055581898644,
+              15.242003125489108,
+              -1.6541510783121727
+            ],
+            [
+              2251.1517668056904,
+              15.038285774623676,
+              -2.1682208765042095
+            ],
+            [
+              2799.715463244241,
+              15.309218764716856,
+              -1.0418040966307751
+            ],
+            [
+              3381.357311757002,
+              15.829670327246893,
+              0.36423355050650474
+            ],
+            [
+              3999.21748485602,
+              17.523589613181045,
+              -0.5196412493864274
+            ]
+          ],
+          "gust_enabled": false,
+          "gust_fraction": 0.15,
+          "gust_tau_s": 2.0,
+          "gust_step_s": 0.1,
+          "seed": 12345
+        },
+        "attitude": {
+          "mode": "B",
+          "freeze_speed_m_s": 0.5,
+          "max_step_s": 0.01,
+          "pitch_damping_factor": 1.0,
+          "jet_damping_factor": 1.0,
+          "thrust_tilt_east_deg": 0.0,
+          "thrust_tilt_north_deg": 0.0,
+          "thrust_offset_east_m": 0.0,
+          "thrust_offset_north_m": 0.0
+        },
+        "montecarlo": {},
+        "site_rules": {
+          "name": "通用模型火箭场地示例",
+          "version": 2,
+          "rules": [
+            {
+              "id": "static_margin_warning",
+              "category": "safety",
+              "metric": "rail_exit_static_margin_cal",
+              "operator": "<",
+              "message": "复核离轨静裕度与实称重心",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 1.5,
+              "severity": "warning"
+            },
+            {
+              "id": "static_margin_failure",
+              "category": "safety",
+              "metric": "rail_exit_static_margin_cal",
+              "operator": "<",
+              "message": "复核离轨静裕度与实称重心",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 1.0,
+              "severity": "fail"
+            },
+            {
+              "id": "rail_speed_warning",
+              "category": "safety",
+              "metric": "rail_exit_speed_m_s",
+              "operator": "<",
+              "message": "复核有效导轨长度和离轨速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 15.0,
+              "severity": "warning"
+            },
+            {
+              "id": "rail_speed_failure",
+              "category": "safety",
+              "metric": "rail_exit_speed_m_s",
+              "operator": "<",
+              "message": "复核有效导轨长度和离轨速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 10.0,
+              "severity": "fail"
+            },
+            {
+              "id": "thrust_weight_warning",
+              "category": "safety",
+              "metric": "launch_thrust_weight_ratio",
+              "operator": "<",
+              "message": "复核起飞质量与平均推力",
+              "source": "NAR安全员指南5:1建议及高功率规则3:1要求，按场地选用",
+              "enabled": true,
+              "threshold": 5.0,
+              "severity": "warning"
+            },
+            {
+              "id": "thrust_weight_failure",
+              "category": "safety",
+              "metric": "launch_thrust_weight_ratio",
+              "operator": "<",
+              "message": "复核起飞质量与平均推力",
+              "source": "NAR安全员指南5:1建议及高功率规则3:1要求，按场地选用",
+              "enabled": true,
+              "threshold": 3.0,
+              "severity": "fail"
+            },
+            {
+              "id": "landing_speed_warning",
+              "category": "safety",
+              "metric": "landing_speed_m_s",
+              "operator": ">",
+              "message": "复核回收面积及着陆速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 8.0,
+              "severity": "warning"
+            },
+            {
+              "id": "landing_speed_failure",
+              "category": "safety",
+              "metric": "landing_speed_m_s",
+              "operator": ">",
+              "message": "复核回收面积及着陆速度",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 12.0,
+              "severity": "fail"
+            },
+            {
+              "id": "landing_energy_warning",
+              "category": "safety",
+              "metric": "landing_energy_j",
+              "operator": ">",
+              "message": "复核着陆动能与回收区域",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 15.0,
+              "severity": "warning"
+            },
+            {
+              "id": "landing_energy_failure",
+              "category": "safety",
+              "metric": "landing_energy_j",
+              "operator": ">",
+              "message": "复核着陆动能与回收区域",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 30.0,
+              "severity": "fail"
+            },
+            {
+              "id": "deployment_speed_warning",
+              "category": "safety",
+              "metric": "deployment_airspeed_m_s",
+              "operator": ">",
+              "message": "复核开伞时机与允许开伞空速",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 20.0,
+              "severity": "warning"
+            },
+            {
+              "id": "deployment_speed_failure",
+              "category": "safety",
+              "metric": "deployment_airspeed_m_s",
+              "operator": ">",
+              "message": "复核开伞时机与允许开伞空速",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 30.0,
+              "severity": "fail"
+            },
+            {
+              "id": "deployment_timing_warning",
+              "category": "safety",
+              "metric": "deployment_apogee_offset_s",
+              "operator": ">",
+              "message": "复核首伞与最高点的时间差",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 2.0,
+              "severity": "warning"
+            },
+            {
+              "id": "deployment_timing_failure",
+              "category": "safety",
+              "metric": "deployment_apogee_offset_s",
+              "operator": ">",
+              "message": "复核首伞与最高点的时间差",
+              "source": "场地可调整的经验示例",
+              "enabled": true,
+              "threshold": 5.0,
+              "severity": "fail"
+            },
+            {
+              "id": "mach_failure",
+              "category": "scope",
+              "metric": "max_mach",
+              "operator": ">=",
+              "message": "达到保守马赫范围提示线",
+              "source": "保留的模型范围提示；0.8不是由90组差异拟合得到的阈值",
+              "enabled": true,
+              "threshold": 0.8,
+              "severity": "warning"
+            },
+            {
+              "id": "small_angle_scope",
+              "category": "scope",
+              "severity": "warning",
+              "metric": "max_alpha_deg",
+              "operator": ">",
+              "threshold": 10.0,
+              "enabled": true,
+              "message": "超过小攻角近似范围，需独立复核",
+              "source": "模型适用范围提示，不参与误差预警统计"
+            }
+          ],
+          "notice": "安全阈值由场地确认。范围提示不计入误差预警指标；误差预警仅表示与 OpenRocket 的差异风险，不能代替实飞验证。"
+        },
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 1.0,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.43779526194023805,
+          "drag_coefficient": 1.0,
+          "inflation_time_s": 0.0,
+          "opening_coefficient": 1.5,
+          "main_replace_drogue": false,
+          "main": {
+            "enabled": true,
+            "mode": "altitude",
+            "delay_s": 1.0,
+            "deploy_altitude_m": 167.64,
+            "area_m2": 16.052492937808733,
+            "drag_coefficient": 1.0,
+            "inflation_time_s": 0.0,
+            "opening_coefficient": 1.5
+          }
+        },
+        "solver": {
+          "output_step_s": 0.05,
+          "max_step_s": 0.04,
+          "rtol": 1e-08,
+          "atol": 1e-10,
+          "method": "LSODA",
+          "max_time_s": 600.0
+        }
+      },
+      "source_apogee_samples": 1819,
+      "published_inertia_kg_m2": 73.316
+    }
+  ],
+  "metrics": {
+    "legacy": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2,
+      "recall": null,
+      "false_positive_rate": 0.0,
+      "precision": null,
+      "recall_wilson95": null,
+      "false_positive_rate_wilson95": [
+        0.0,
+        0.6576197724933469
+      ],
+      "precision_wilson95": null
+    },
+    "crossflow": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2,
+      "recall": null,
+      "false_positive_rate": 0.0,
+      "precision": null,
+      "recall_wilson95": null,
+      "false_positive_rate_wilson95": [
+        0.0,
+        0.6576197724933469
+      ],
+      "precision_wilson95": null
+    }
+  }
+}

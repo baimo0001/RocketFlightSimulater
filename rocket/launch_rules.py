@@ -8,6 +8,8 @@ EMPIRICAL_LIMITS = dict(max_alpha_deg=126.14402244911709,
                         rail_exit_wind_speed_ratio=.41804110801866595,
                         rail_exit_speed_m_s=11.613715042230895)
 METRICS = {
+    'alpha_over_5_duration_s': ('攻角超过5°持续时间（离轨至首伞）', 's'),
+    'lateral_impulse_proxy_pa_s': ('横向冲量代理量（离轨至首伞）', 'Pa·s'),
     'apogee_m': ('最高高度', 'm'),
     'rail_exit_speed_m_s': ('离轨速度', 'm/s'),
     'rail_exit_alpha_deg': ('离轨攻角', '°'),
@@ -34,7 +36,7 @@ METRICS = {
 }
 
 
-def default_profile():
+def legacy_profile():
     def rule(key, metric, comparison, warning, failure, message, category='safety', source='场地可调整的经验示例'):
         return dict(id=key, category=category, metric=metric, operator=comparison,
                     warning=warning, failure=failure, message=message, source=source, enabled=True)
@@ -56,7 +58,7 @@ def default_profile():
         ])
 
 
-def validate_profile(profile):
+def _validate_legacy_profile(profile):
     from .project import ProjectError
     if not isinstance(profile, dict) or not isinstance(profile.get('name'), str) or not profile['name'].strip():
         raise ProjectError('场地档案须包含名称')
@@ -88,6 +90,63 @@ def validate_profile(profile):
     return copy.deepcopy(profile)
 
 
+def migrate_profile(profile):
+    """Keep user safety limits; retire the old in-sample error envelope."""
+    if profile.get('version') != 1:
+        return copy.deepcopy(profile)
+    _validate_legacy_profile(profile)
+    rows=[]
+    for row in profile['rules']:
+        if row['category']=='validity' and row['id'] in ('empirical_angle','empirical_wind_ratio','empirical_rail_speed'):
+            continue
+        for key,severity in (('warning','warning'),('failure','fail')):
+            if row.get(key) is None:
+                continue
+            category='scope' if row['category']=='validity' else row['category']
+            rows.append({k:v for k,v in row.items() if k not in ('warning','failure')} |
+                        dict(id=row['id']+'_'+key,category=category,threshold=row[key],
+                             severity='warning' if category=='scope' else severity))
+    notice='安全阈值由场地确认。范围提示不计入误差预警指标；误差预警仅表示与 OpenRocket 的差异风险，不能代替实飞验证。'
+    if profile['notice']!=legacy_profile()['notice']:notice=profile['notice']+'\n'+notice
+    return dict(name=profile['name'],version=2,rules=rows,notice=notice,
+        migrated_from=copy.deepcopy(profile))
+
+
+def default_profile():
+    result=migrate_profile(legacy_profile())
+    result.pop('migrated_from')
+    result['rules'].append(dict(id='small_angle_scope',category='scope',severity='warning',
+        metric='max_alpha_deg',operator='>',threshold=10.,enabled=True,
+        message='超过小攻角近似范围，需独立复核',source='模型适用范围提示，不参与误差预警统计'))
+    return result
+
+
+def validate_profile(profile):
+    from .project import ProjectError
+    if isinstance(profile,dict) and profile.get('version')==1:
+        return _validate_legacy_profile(profile)
+    if not isinstance(profile,dict) or profile.get('version')!=2 or not isinstance(profile.get('name'),str) or not profile['name'].strip():
+        raise ProjectError('场地档案须包含名称及 version=1 或 2')
+    if not isinstance(profile.get('notice'),str):
+        raise ProjectError('场地档案须包含说明文字 notice')
+    rows=profile.get('rules')
+    if not isinstance(rows,list) or not 0<=len(rows)<=100:
+        raise ProjectError('场地规则须为0～100条')
+    ids=set()
+    for row in rows:
+        if not isinstance(row,dict) or not isinstance(row.get('id'),str) or not row['id'].strip() or row['id'] in ids:
+            raise ProjectError('规则标识须为不重复的文字')
+        ids.add(row['id'])
+        if row.get('metric') not in METRICS or row.get('operator') not in OPERATORS or row.get('category') not in ('scope','safety'):
+            raise ProjectError('场地规则指标、比较符或类别无效；误差预警由冻结的 rules_v2.json 提供')
+        if row.get('severity') not in ('warning','fail') or not isinstance(row.get('enabled'),bool) or not isinstance(row.get('message'),str):
+            raise ProjectError('规则须包含提示/越界等级、启用状态和文案')
+        value=row.get('threshold')
+        if isinstance(value,bool) or not isinstance(value,(float,int)) or not math.isfinite(value):
+            raise ProjectError('规则阈值须为有限数值')
+    return copy.deepcopy(profile)
+
+
 def validate_calibration_envelope(saved):
     from .project import ProjectError
     if not isinstance(saved, dict):
@@ -113,16 +172,20 @@ def evaluate_rules(summary, profile, status='landed'):
             severity = 'unavailable'
         else:
             compare = OPERATORS[rule['operator']]
-            for level, key in (('fail', 'failure'), ('warning', 'warning')):
-                if rule.get(key) is not None and compare(value, rule[key]):
-                    severity, threshold = level, rule[key]
-                    break
+            if profile['version']==2:
+                if compare(value,rule['threshold']):
+                    severity,threshold=rule['severity'],rule['threshold']
+            else:
+                for level, key in (('fail', 'failure'), ('warning', 'warning')):
+                    if rule.get(key) is not None and compare(value, rule[key]):
+                        severity, threshold = level, rule[key]
+                        break
         results.append(dict(id=rule['id'], category=rule['category'], metric=rule['metric'],
                             operator=rule['operator'], value=value, severity=severity,
                             threshold=threshold, message=rule['message']))
     # A flight which never leaves the guide cannot acquire a usable flight envelope.
     if summary.get('rail_exit_speed_m_s') is None:
-        results.append(dict(id='no_rail_exit', category='validity', metric='rail_exit_speed_m_s',
+        results.append(dict(id='no_rail_exit', category='scope' if profile['version']==2 else 'validity', metric='rail_exit_speed_m_s',
                             value=None, severity='fail', threshold=None, operator='<', message='未取得离轨事件'))
     if status not in ('rail_exit', 'apogee', 'landed'):
         results.append(dict(id='incomplete_flight', category='safety', metric='landing_speed_m_s',
@@ -140,9 +203,9 @@ def calibration_extrapolation(summary, saved):
         return []
     envelope = saved.get('flight_envelope')
     if not envelope:
-        return [dict(id='calibration_envelope_missing', category='validity', metric='max_mach', value=None,
+        return [dict(id='calibration_envelope_missing', category='scope', metric='max_mach', value=None,
                      severity='warning', threshold=None, message='旧标定缺少飞行包络，重新标定后可检查外推')]
-    return [dict(id='calibration_extrapolation_'+key, category='validity', metric=key,
+    return [dict(id='calibration_extrapolation_'+key, category='scope', metric=key,
                  value=summary[key], severity='warning', threshold=limit,
                  message='超过标定飞行包络：'+METRICS.get(key, ('最高高度', 'm'))[0])
             for key, limit in envelope.items() if summary.get(key) is not None and summary[key] > limit*(1+1e-6)+1e-8]
@@ -150,10 +213,18 @@ def calibration_extrapolation(summary, saved):
 
 def rule_lines(assessment):
     lines = ['场地规则 · '+assessment['profile_name'], assessment['profile_notice']]
-    labels = {'pass': '通过', 'warning': '警告', 'fail': '不通过', 'unavailable': '未取得'}
+    labels = {'pass': '通过', 'warning': '提示', 'fail': '越界', 'unavailable': '未取得'}
+    categories={'scope':'适用范围','safety':'安全','error_warning':'误差预警'}
+    rank={'unavailable':0,'pass':1,'warning':2,'fail':3}
+    strongest={}
     for row in assessment['rules']:
-        label, unit = METRICS.get(row['metric'], (row['metric'], ''))
+        key=(row['category'],row['metric'],row['message'])
+        if key not in strongest or rank[row['severity']]>rank[strongest[key]['severity']]:strongest[key]=row
+    for row in strongest.values():
+        labels_by_metric={**METRICS,'error_score_apogee_label':('最高点差异预警分数',''),
+                          'error_score_landing_label':('落点距离差异预警分数','')}
+        label, unit = labels_by_metric.get(row['metric'], (row['metric'], ''))
         value = '未取得' if row['value'] is None else f"{row['value']:.4g} {unit}".strip()
         threshold = '' if row.get('threshold') is None else f"，触发 {row.get('operator', '>')} {row['threshold']:.4g}"
-        lines.append(f"{labels[row['severity']]} · {label} {value}{threshold} · {row['message']}")
+        lines.append(f"{categories.get(row['category'],row['category'])} · {labels[row['severity']]} · {label} {value}{threshold} · {row['message']}")
     return lines

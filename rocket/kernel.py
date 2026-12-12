@@ -10,6 +10,7 @@ from .models import build_models
 from .recovery import RecoverySystem
 from .project import ProjectError, without_source_fields
 from .dynamics import FlightDynamics, unit
+from .diagnostic_features import exposure_integrals
 
 _LSODA_LOCK=threading.RLock()  # ODEPACK's Fortran state is not reentrant across GUI threads.
 
@@ -71,6 +72,7 @@ def integrate_flight(project,motor,environment=None,cancel=None,models=None,
     peak_height=max(0.,float(state[2]));peak_speed=peak_mach=opening_load=max_alpha=0.;nfev=0
     alpha_time=alpha_q=None
     max_frequency=max_period_fraction=max_q=max_alpha_all=0.;minimum_damping=math.inf
+    alpha_duration = impulse_proxy = alpha_duration_all = impulse_proxy_all = 0.
     if lift is None:
         status='no_liftoff';t=min(end,motor.duration);warnings.append('推力未克服重量，未起飞、未离轨。')
     elif lift>=end:status='truncated';t=end
@@ -140,6 +142,12 @@ def integrate_flight(project,motor,environment=None,cancel=None,models=None,
                 if rotational:max_period_fraction=max(max_period_fraction,max(np.diff(sol.t),default=0.)*frequency/(2*math.pi))
                 break
             max_q=max(max_q,max(d['q'] for d in details))
+            duration, impulse = exposure_integrals(times, [d['alpha'] for d in details], [d['q'] for d in details])
+            alpha_duration_all += duration
+            impulse_proxy_all += impulse
+            if not on_rail and not deployments:
+                alpha_duration += duration
+                impulse_proxy += impulse
             max_alpha_all=max(max_alpha_all,max((math.degrees(d['alpha']) for d in details
                 if d['speed']>p['attitude']['freeze_speed_m_s']),default=0.))
             if not deployments:
@@ -217,6 +225,8 @@ def integrate_flight(project,motor,environment=None,cancel=None,models=None,
         minimum_static_margin_cal=minimum_margin,
         minimum_damping_ratio=minimum_damping if math.isfinite(minimum_damping) else None,
         max_rotation_step_period_fraction=max_period_fraction)
+    summary.update(alpha_over_5_duration_s=alpha_duration, lateral_impulse_proxy_pa_s=impulse_proxy,
+                   alpha_over_5_all_duration_s=alpha_duration_all, lateral_impulse_proxy_all_pa_s=impulse_proxy_all)
     gravity=getattr(models.atmosphere,'gravity',lambda h:9.80665)(launch['altitude_m'])
     summary.update(apogee_time_s=apogee,max_alpha_all_deg=max_alpha_all,
         liftoff_thrust_weight_ratio=(motor.at(lift)[0]*dynamics.tf/dynamics.mass.at(lift).mass_kg/gravity if lift is not None and gravity>0 else None),

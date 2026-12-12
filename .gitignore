@@ -6,7 +6,12 @@ venv/
 build/
 dist/
 release/
-/validation/
+/validation/*
+!/validation/rules_v2/
+/validation/rules_v2/*.partial.json
+/validation/rules_v2/reference_runs/
+/validation/rules_v2/reference_classes/
+/validation/rules_v2/example/
 NebulaRocket.spec
 *.log
 *.tmp

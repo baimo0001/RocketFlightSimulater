@@ -62,8 +62,8 @@ def generate(directory):
                 thrust_error_pct=1.,mass_error_pct=.5,density_error_pct=1.,rail_error_deg=.2)
     (directory/'dispersion.json').write_text(json.dumps(config,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     diagnostic=copy.deepcopy(p)
-    diagnostic['name']='强风短导轨：越界标记演示'
-    diagnostic['notes']='合成诊断案例，故意采用1 m导轨与8 m/s风；用于观察越界点和筛选偏差。'
+    diagnostic['name']='强风短导轨：预警标记演示'
+    diagnostic['notes']='合成诊断案例，故意采用1 m导轨与8 m/s风；用于观察提示与剔除的区别。'
     diagnostic['body']['drag_scale']=known_k
     diagnostic['launch']['rail_length_m']=1.
     diagnostic['wind']['speed_m_s']=8.

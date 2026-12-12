@@ -624,6 +624,7 @@ class App:
                   style='Subtitle.TLabel',wraplength=360).pack(anchor='w',padx=12,pady=(3,10))
         aero=self._group(form,'阻力模型与全局标定倍率')
         self._field(aero,'body.drag_model','阻力模式',choices={'constant':'常数阻力系数','geometry':'按几何与速度估算'})
+        self._field(aero,'body.crossflow_enabled','横流附加力与力矩（验证中的可选模型）',boolean=True)
         self._field(aero,'body.drag_scale','全局倍率 k')
         self._field(aero,'body.drag_scale_std','k 标准差（未估计可留空）',optional=True)
         self._field(aero,'body.surface_roughness_m','表面粗糙度 / μm',1e6)
@@ -1111,7 +1112,7 @@ class App:
             self.project = p; self.draw_schematic()
             flight=integrate_flight(p,m,retain_samples=False,stop_at_rail_exit=True)
             diagnostic=flight['assessment']
-            warning=bool(diagnostic['model_flags'] or diagnostic['launch_flags'])
+            warning=bool(diagnostic['model_flags'] or diagnostic['launch_flags'] or diagnostic.get('scope_flags') or diagnostic.get('error_flags'))
             self.status.set('发射条件检查完成 · '+('有提示，需复核' if warning else '未触发筛查提示'))
             text='仅检查至离轨；完整飞行最大攻角和马赫数请运行仿真。\n\n'+'\n'.join(
                 line for line in flight_lines(flight['summary'],diagnostic)
@@ -1234,6 +1235,8 @@ class App:
         assessment=flight['assessment']
         self.results_banner.set(STATUS_LABELS[flight['status']] +
             (' · 模型越界，仅作诊断' if not assessment['model_valid'] else ' · 未触发模型越界项')+
+            (' · 误差预警' if assessment.get('error_flags') else '')+
+            (' · 适用范围提示' if assessment.get('scope_flags') else '')+
             (' · 发射条件需复核' if assessment['launch_flags'] else ''))
         for key, variable in self.result_metrics.items():
             value = flight['summary'][key]
@@ -1244,7 +1247,7 @@ class App:
         text = summary_text(result, include_overview=False)
         self.result_text.insert('1.0', text)
         for number, line in enumerate(text.splitlines(), 1):
-            if '【超限】' in line or '【需复核】' in line or line.startswith(('警告 ·','不通过 ·')):
+            if '【超限】' in line or '【需复核】' in line or ' · 提示 · ' in line or ' · 越界 · ' in line or line.startswith(('警告 ·','不通过 ·')):
                 self.result_text.tag_add('diagnostic_warning', f'{number}.0', f'{number}.end')
         self.result_text.yview_moveto(0)
         self.result_text.configure(state='disabled')

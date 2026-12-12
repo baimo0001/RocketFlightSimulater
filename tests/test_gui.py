@@ -19,11 +19,12 @@ class GuiTests(unittest.TestCase):
         p=wind_project(2.,8.);p['attitude']['mode']='B'
         self.app.load_into_form(p)
         self.app.apply_result(run_project(p))
-        self.assertIn('模型越界',self.app.results_banner.get())
+        self.assertIn('误差预警',self.app.results_banner.get())
+        self.assertTrue(self.app.result['flight']['assessment']['model_valid'])
         text=self.app.result_text.get('1.0','end')
         self.assertRegex(text,r'离轨攻角：34\.56')
-        self.assertRegex(text,r'警告 · 离轨速度 11\.61')
-        self.assertIn('不通过 · 离轨风速/地速',text)
+        self.assertRegex(text,r'安全 · 提示 · 离轨速度 11\.61')
+        self.assertIn('误差预警 · 提示 · 落点距离差异预警分数',text)
         self.assertTrue(self.app.result_text.tag_ranges('diagnostic_warning'))
         with patch('rocket.gui.messagebox.showwarning') as warning:
             self.app.check()

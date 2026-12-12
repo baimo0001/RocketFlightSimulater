@@ -1,0 +1,2134 @@
+{
+  "schema": 1,
+  "kind": "convergence_subset",
+  "reference": "OpenRocket 23.09",
+  "jar_sha256": "65cc0ab68a536fc33fc02a84c416725523a82745e100356efd9ff890b43bfcd0",
+  "source_sha256": "a06cc6f8bf9cf7635fb855bf9560a71f7764479e512961b1c5016655a7a9479c",
+  "labels": {
+    "apogee": "abs(app-ref) > 0.05*ref, ref > 0",
+    "landing": "abs(app-ref) > max(5 metres, 0.10*abs(ref))"
+  },
+  "rows": [
+    {
+      "id": "baseline_wind_2_matched",
+      "configuration": "baseline",
+      "wind_m_s": 2.0,
+      "drag_mode": "matched",
+      "project": {
+        "schema_version": 3,
+        "name": "baseline",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "length_m": 0.1,
+          "diameter_m": 0.024,
+          "nozzle_position_m": null,
+          "ejection_delay_s": null,
+          "ejection_delays_s": [],
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_model": "constant",
+          "drag_scale": 1.0,
+          "drag_scale_std": null,
+          "surface_roughness_m": 6e-05,
+          "fin_thickness_m": 0.001,
+          "fin_profile": "square",
+          "powered_base_diameter_m": 0.0,
+          "launch_lug_count": 0,
+          "launch_lug_outer_diameter_m": 0.005,
+          "launch_lug_inner_diameter_m": 0.003,
+          "launch_lug_length_m": 0.02,
+          "nose_shape": "conical",
+          "transition_length_m": 0.0,
+          "transition_position_m": null,
+          "aft_diameter_m": null,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "前部配重",
+              "mass_kg": 0.0839882573596178,
+              "position_m": 0.05,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            },
+            {
+              "name": "后部配重",
+              "mass_kg": 0.09601174264038219,
+              "position_m": 0.8,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0,
+          "ground_pressure_pa": null,
+          "temperature_offset_k": 0.0,
+          "variable_gravity": false,
+          "rail_tilt_deg": 0.0,
+          "rail_azimuth_deg": 0.0
+        },
+        "wind": {
+          "mode": "constant",
+          "speed_m_s": 2.0,
+          "direction_deg": 0.0,
+          "reference_height_m": 10.0,
+          "shear_exponent": 0.14,
+          "table": [],
+          "gust_enabled": false,
+          "gust_fraction": 0.15,
+          "gust_tau_s": 2.0,
+          "gust_step_s": 0.1,
+          "seed": 12345
+        },
+        "attitude": {
+          "mode": "B",
+          "freeze_speed_m_s": 0.5,
+          "max_step_s": 0.01,
+          "pitch_damping_factor": 1.0,
+          "jet_damping_factor": 1.0,
+          "thrust_tilt_east_deg": 0.0,
+          "thrust_tilt_north_deg": 0.0,
+          "thrust_offset_east_m": 0.0,
+          "thrust_offset_north_m": 0.0
+        },
+        "montecarlo": {},
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2,
+          "inflation_time_s": 0.0,
+          "opening_coefficient": 1.5,
+          "main_replace_drogue": true,
+          "main": {
+            "enabled": false,
+            "mode": "altitude",
+            "delay_s": 0.0,
+            "deploy_altitude_m": 80.0,
+            "area_m2": 0.12,
+            "drag_coefficient": 1.2,
+            "inflation_time_s": 0.5,
+            "opening_coefficient": 1.5
+          }
+        },
+        "solver": {
+          "output_step_s": 0.02,
+          "max_step_s": 0.04,
+          "rtol": 1e-08,
+          "atol": 1e-10,
+          "method": "LSODA",
+          "max_time_s": 600.0
+        }
+      },
+      "reference": {
+        "apogee_m": 244.592777115,
+        "max_ascent_speed_m_s": 77.7789706083,
+        "initial_mass_kg": 0.244999953586,
+        "initial_cg_m": 0.529627741845,
+        "cp_m": 0.629537927159,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 11.6327501278,
+        "flight_time_s": 56.5768396032,
+        "east_m": 0.000980480613512,
+        "north_m": -72.0391990656,
+        "distance_m": 72.0391990722,
+        "max_mach": 0.229832826525,
+        "effective_rail_m": 1.0,
+        "initial_inertia_kg_m2": 0.0296352109612,
+        "initial_time_s": 0.0004
+      },
+      "project_sha256": "ff875764481cf681ac7b123a7e3eab50a027e04f572b684794ef44b024e2c68c",
+      "matched_input_checks": {
+        "mass": true,
+        "cg": true,
+        "inertia": true,
+        "impulse": true,
+        "effective_rail": true
+      }
+    },
+    {
+      "id": "baseline_wind_8_matched",
+      "configuration": "baseline",
+      "wind_m_s": 8.0,
+      "drag_mode": "matched",
+      "project": {
+        "schema_version": 3,
+        "name": "baseline",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "length_m": 0.1,
+          "diameter_m": 0.024,
+          "nozzle_position_m": null,
+          "ejection_delay_s": null,
+          "ejection_delays_s": [],
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_model": "constant",
+          "drag_scale": 1.0,
+          "drag_scale_std": null,
+          "surface_roughness_m": 6e-05,
+          "fin_thickness_m": 0.001,
+          "fin_profile": "square",
+          "powered_base_diameter_m": 0.0,
+          "launch_lug_count": 0,
+          "launch_lug_outer_diameter_m": 0.005,
+          "launch_lug_inner_diameter_m": 0.003,
+          "launch_lug_length_m": 0.02,
+          "nose_shape": "conical",
+          "transition_length_m": 0.0,
+          "transition_position_m": null,
+          "aft_diameter_m": null,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "前部配重",
+              "mass_kg": 0.0839882573596178,
+              "position_m": 0.05,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            },
+            {
+              "name": "后部配重",
+              "mass_kg": 0.09601174264038219,
+              "position_m": 0.8,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0,
+          "ground_pressure_pa": null,
+          "temperature_offset_k": 0.0,
+          "variable_gravity": false,
+          "rail_tilt_deg": 0.0,
+          "rail_azimuth_deg": 0.0
+        },
+        "wind": {
+          "mode": "constant",
+          "speed_m_s": 8.0,
+          "direction_deg": 0.0,
+          "reference_height_m": 10.0,
+          "shear_exponent": 0.14,
+          "table": [],
+          "gust_enabled": false,
+          "gust_fraction": 0.15,
+          "gust_tau_s": 2.0,
+          "gust_step_s": 0.1,
+          "seed": 12345
+        },
+        "attitude": {
+          "mode": "B",
+          "freeze_speed_m_s": 0.5,
+          "max_step_s": 0.01,
+          "pitch_damping_factor": 1.0,
+          "jet_damping_factor": 1.0,
+          "thrust_tilt_east_deg": 0.0,
+          "thrust_tilt_north_deg": 0.0,
+          "thrust_offset_east_m": 0.0,
+          "thrust_offset_north_m": 0.0
+        },
+        "montecarlo": {},
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2,
+          "inflation_time_s": 0.0,
+          "opening_coefficient": 1.5,
+          "main_replace_drogue": true,
+          "main": {
+            "enabled": false,
+            "mode": "altitude",
+            "delay_s": 0.0,
+            "deploy_altitude_m": 80.0,
+            "area_m2": 0.12,
+            "drag_coefficient": 1.2,
+            "inflation_time_s": 0.5,
+            "opening_coefficient": 1.5
+          }
+        },
+        "solver": {
+          "output_step_s": 0.02,
+          "max_step_s": 0.04,
+          "rtol": 1e-08,
+          "atol": 1e-10,
+          "method": "LSODA",
+          "max_time_s": 600.0
+        }
+      },
+      "reference": {
+        "apogee_m": 231.596341412,
+        "max_ascent_speed_m_s": 75.1524988399,
+        "initial_mass_kg": 0.244999953586,
+        "initial_cg_m": 0.529627741845,
+        "cp_m": 0.629537927159,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 11.6309707741,
+        "flight_time_s": 53.921593518,
+        "east_m": 0.00111187390937,
+        "north_m": -310.450927446,
+        "distance_m": 310.450927448,
+        "max_mach": 0.231312696787,
+        "effective_rail_m": 1.0,
+        "initial_inertia_kg_m2": 0.0296352109612,
+        "initial_time_s": 0.0004
+      },
+      "project_sha256": "8126959713fb51cf3aa253121f686a6bbb803266409782821b3307b8906e34be",
+      "matched_input_checks": {
+        "mass": true,
+        "cg": true,
+        "inertia": true,
+        "impulse": true,
+        "effective_rail": true
+      }
+    },
+    {
+      "id": "wide_body_wind_2_matched",
+      "configuration": "wide_body",
+      "wind_m_s": 2.0,
+      "drag_mode": "matched",
+      "project": {
+        "schema_version": 3,
+        "name": "wide_body",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "length_m": 0.1,
+          "diameter_m": 0.024,
+          "nozzle_position_m": null,
+          "ejection_delay_s": null,
+          "ejection_delays_s": [],
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.07,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_model": "constant",
+          "drag_scale": 1.0,
+          "drag_scale_std": null,
+          "surface_roughness_m": 6e-05,
+          "fin_thickness_m": 0.001,
+          "fin_profile": "square",
+          "powered_base_diameter_m": 0.0,
+          "launch_lug_count": 0,
+          "launch_lug_outer_diameter_m": 0.005,
+          "launch_lug_inner_diameter_m": 0.003,
+          "launch_lug_length_m": 0.02,
+          "nose_shape": "conical",
+          "transition_length_m": 0.0,
+          "transition_position_m": null,
+          "aft_diameter_m": null,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "前部配重",
+              "mass_kg": 0.11361941977572956,
+              "position_m": 0.05,
+              "length_m": 0.04,
+              "radius_m": 0.035
+            },
+            {
+              "name": "后部配重",
+              "mass_kg": 0.06638058022427043,
+              "position_m": 0.8,
+              "length_m": 0.04,
+              "radius_m": 0.035
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0,
+          "ground_pressure_pa": null,
+          "temperature_offset_k": 0.0,
+          "variable_gravity": false,
+          "rail_tilt_deg": 0.0,
+          "rail_azimuth_deg": 0.0
+        },
+        "wind": {
+          "mode": "constant",
+          "speed_m_s": 2.0,
+          "direction_deg": 0.0,
+          "reference_height_m": 10.0,
+          "shear_exponent": 0.14,
+          "table": [],
+          "gust_enabled": false,
+          "gust_fraction": 0.15,
+          "gust_tau_s": 2.0,
+          "gust_step_s": 0.1,
+          "seed": 12345
+        },
+        "attitude": {
+          "mode": "B",
+          "freeze_speed_m_s": 0.5,
+          "max_step_s": 0.01,
+          "pitch_damping_factor": 1.0,
+          "jet_damping_factor": 1.0,
+          "thrust_tilt_east_deg": 0.0,
+          "thrust_tilt_north_deg": 0.0,
+          "thrust_offset_east_m": 0.0,
+          "thrust_offset_north_m": 0.0
+        },
+        "montecarlo": {},
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2,
+          "inflation_time_s": 0.0,
+          "opening_coefficient": 1.5,
+          "main_replace_drogue": true,
+          "main": {
+            "enabled": false,
+            "mode": "altitude",
+            "delay_s": 0.0,
+            "deploy_altitude_m": 80.0,
+            "area_m2": 0.12,
+            "drag_coefficient": 1.2,
+            "inflation_time_s": 0.5,
+            "opening_coefficient": 1.5
+          }
+        },
+        "solver": {
+          "output_step_s": 0.02,
+          "max_step_s": 0.04,
+          "rtol": 1e-08,
+          "atol": 1e-10,
+          "method": "LSODA",
+          "max_time_s": 600.0
+        }
+      },
+      "reference": {
+        "apogee_m": 182.96577161,
+        "max_ascent_speed_m_s": 71.0390875936,
+        "initial_mass_kg": 0.244999953586,
+        "initial_cg_m": 0.438920084612,
+        "cp_m": 0.578839227768,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 11.6122625471,
+        "flight_time_s": 43.1135566059,
+        "east_m": -0.00147391503037,
+        "north_m": -52.9695448662,
+        "distance_m": 52.9695448867,
+        "max_mach": 0.210229844564,
+        "effective_rail_m": 1.0,
+        "initial_inertia_kg_m2": 0.0323237433861,
+        "initial_time_s": 0.0004
+      },
+      "project_sha256": "fe4571c2dd5e288e8354aa2909203c10923a323a99ac649c6034c4729a0aace8",
+      "matched_input_checks": {
+        "mass": true,
+        "cg": true,
+        "inertia": true,
+        "impulse": true,
+        "effective_rail": true
+      }
+    },
+    {
+      "id": "wide_body_wind_8_matched",
+      "configuration": "wide_body",
+      "wind_m_s": 8.0,
+      "drag_mode": "matched",
+      "project": {
+        "schema_version": 3,
+        "name": "wide_body",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "length_m": 0.1,
+          "diameter_m": 0.024,
+          "nozzle_position_m": null,
+          "ejection_delay_s": null,
+          "ejection_delays_s": [],
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.07,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_model": "constant",
+          "drag_scale": 1.0,
+          "drag_scale_std": null,
+          "surface_roughness_m": 6e-05,
+          "fin_thickness_m": 0.001,
+          "fin_profile": "square",
+          "powered_base_diameter_m": 0.0,
+          "launch_lug_count": 0,
+          "launch_lug_outer_diameter_m": 0.005,
+          "launch_lug_inner_diameter_m": 0.003,
+          "launch_lug_length_m": 0.02,
+          "nose_shape": "conical",
+          "transition_length_m": 0.0,
+          "transition_position_m": null,
+          "aft_diameter_m": null,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "前部配重",
+              "mass_kg": 0.11361941977572956,
+              "position_m": 0.05,
+              "length_m": 0.04,
+              "radius_m": 0.035
+            },
+            {
+              "name": "后部配重",
+              "mass_kg": 0.06638058022427043,
+              "position_m": 0.8,
+              "length_m": 0.04,
+              "radius_m": 0.035
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0,
+          "ground_pressure_pa": null,
+          "temperature_offset_k": 0.0,
+          "variable_gravity": false,
+          "rail_tilt_deg": 0.0,
+          "rail_azimuth_deg": 0.0
+        },
+        "wind": {
+          "mode": "constant",
+          "speed_m_s": 8.0,
+          "direction_deg": 0.0,
+          "reference_height_m": 10.0,
+          "shear_exponent": 0.14,
+          "table": [],
+          "gust_enabled": false,
+          "gust_fraction": 0.15,
+          "gust_tau_s": 2.0,
+          "gust_step_s": 0.1,
+          "seed": 12345
+        },
+        "attitude": {
+          "mode": "B",
+          "freeze_speed_m_s": 0.5,
+          "max_step_s": 0.01,
+          "pitch_damping_factor": 1.0,
+          "jet_damping_factor": 1.0,
+          "thrust_tilt_east_deg": 0.0,
+          "thrust_tilt_north_deg": 0.0,
+          "thrust_offset_east_m": 0.0,
+          "thrust_offset_north_m": 0.0
+        },
+        "montecarlo": {},
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2,
+          "inflation_time_s": 0.0,
+          "opening_coefficient": 1.5,
+          "main_replace_drogue": true,
+          "main": {
+            "enabled": false,
+            "mode": "altitude",
+            "delay_s": 0.0,
+            "deploy_altitude_m": 80.0,
+            "area_m2": 0.12,
+            "drag_coefficient": 1.2,
+            "inflation_time_s": 0.5,
+            "opening_coefficient": 1.5
+          }
+        },
+        "solver": {
+          "output_step_s": 0.02,
+          "max_step_s": 0.04,
+          "rtol": 1e-08,
+          "atol": 1e-10,
+          "method": "LSODA",
+          "max_time_s": 600.0
+        }
+      },
+      "reference": {
+        "apogee_m": 166.256682686,
+        "max_ascent_speed_m_s": 66.6203541393,
+        "initial_mass_kg": 0.244999953586,
+        "initial_cg_m": 0.438920084612,
+        "cp_m": 0.578839227768,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 11.6095890545,
+        "flight_time_s": 39.5978261718,
+        "east_m": -0.0012594405407,
+        "north_m": -207.200228064,
+        "distance_m": 207.200228068,
+        "max_mach": 0.21226443825,
+        "effective_rail_m": 1.0,
+        "initial_inertia_kg_m2": 0.0323237433861,
+        "initial_time_s": 0.0004
+      },
+      "project_sha256": "392300807053b4991c2d3b0d06071e296fda71badd2c51657d49862501a91335",
+      "matched_input_checks": {
+        "mass": true,
+        "cg": true,
+        "inertia": true,
+        "impulse": true,
+        "effective_rail": true
+      }
+    },
+    {
+      "id": "no_rail_wind_2_matched",
+      "configuration": "no_rail",
+      "wind_m_s": 2.0,
+      "drag_mode": "matched",
+      "project": {
+        "schema_version": 3,
+        "name": "no_rail",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "length_m": 0.1,
+          "diameter_m": 0.024,
+          "nozzle_position_m": null,
+          "ejection_delay_s": null,
+          "ejection_delays_s": [],
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_model": "constant",
+          "drag_scale": 1.0,
+          "drag_scale_std": null,
+          "surface_roughness_m": 6e-05,
+          "fin_thickness_m": 0.001,
+          "fin_profile": "square",
+          "powered_base_diameter_m": 0.0,
+          "launch_lug_count": 0,
+          "launch_lug_outer_diameter_m": 0.005,
+          "launch_lug_inner_diameter_m": 0.003,
+          "launch_lug_length_m": 0.02,
+          "nose_shape": "conical",
+          "transition_length_m": 0.0,
+          "transition_position_m": null,
+          "aft_diameter_m": null,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "前部配重",
+              "mass_kg": 0.0839882573596178,
+              "position_m": 0.05,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            },
+            {
+              "name": "后部配重",
+              "mass_kg": 0.09601174264038219,
+              "position_m": 0.8,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 0.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0,
+          "ground_pressure_pa": null,
+          "temperature_offset_k": 0.0,
+          "variable_gravity": false,
+          "rail_tilt_deg": 0.0,
+          "rail_azimuth_deg": 0.0
+        },
+        "wind": {
+          "mode": "constant",
+          "speed_m_s": 2.0,
+          "direction_deg": 0.0,
+          "reference_height_m": 10.0,
+          "shear_exponent": 0.14,
+          "table": [],
+          "gust_enabled": false,
+          "gust_fraction": 0.15,
+          "gust_tau_s": 2.0,
+          "gust_step_s": 0.1,
+          "seed": 12345
+        },
+        "attitude": {
+          "mode": "B",
+          "freeze_speed_m_s": 0.5,
+          "max_step_s": 0.01,
+          "pitch_damping_factor": 1.0,
+          "jet_damping_factor": 1.0,
+          "thrust_tilt_east_deg": 0.0,
+          "thrust_tilt_north_deg": 0.0,
+          "thrust_offset_east_m": 0.0,
+          "thrust_offset_north_m": 0.0
+        },
+        "montecarlo": {},
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2,
+          "inflation_time_s": 0.0,
+          "opening_coefficient": 1.5,
+          "main_replace_drogue": true,
+          "main": {
+            "enabled": false,
+            "mode": "altitude",
+            "delay_s": 0.0,
+            "deploy_altitude_m": 80.0,
+            "area_m2": 0.12,
+            "drag_coefficient": 1.2,
+            "inflation_time_s": 0.5,
+            "opening_coefficient": 1.5
+          }
+        },
+        "solver": {
+          "output_step_s": 0.02,
+          "max_step_s": 0.04,
+          "rtol": 1e-08,
+          "atol": 1e-10,
+          "method": "LSODA",
+          "max_time_s": 600.0
+        }
+      },
+      "reference": {
+        "apogee_m": 244.286066654,
+        "max_ascent_speed_m_s": 77.7127277448,
+        "initial_mass_kg": 0.244999953586,
+        "initial_cg_m": 0.529627741845,
+        "cp_m": 0.629537927159,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 1.48995109421,
+        "flight_time_s": 56.538268827,
+        "east_m": 0.000520675107134,
+        "north_m": -67.9444228052,
+        "distance_m": 67.9444228072,
+        "max_mach": 0.229880861325,
+        "effective_rail_m": 0.0,
+        "initial_inertia_kg_m2": 0.0296352109612,
+        "initial_time_s": 0.0004
+      },
+      "project_sha256": "b5d735fd4577ffdba8d65400d8eb0ff4fd61112cd1caa7f5e7f5b74f3abc5402",
+      "matched_input_checks": {
+        "mass": true,
+        "cg": true,
+        "inertia": true,
+        "impulse": true,
+        "effective_rail": true
+      }
+    },
+    {
+      "id": "no_rail_wind_8_matched",
+      "configuration": "no_rail",
+      "wind_m_s": 8.0,
+      "drag_mode": "matched",
+      "project": {
+        "schema_version": 3,
+        "name": "no_rail",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "length_m": 0.1,
+          "diameter_m": 0.024,
+          "nozzle_position_m": null,
+          "ejection_delay_s": null,
+          "ejection_delays_s": [],
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_model": "constant",
+          "drag_scale": 1.0,
+          "drag_scale_std": null,
+          "surface_roughness_m": 6e-05,
+          "fin_thickness_m": 0.001,
+          "fin_profile": "square",
+          "powered_base_diameter_m": 0.0,
+          "launch_lug_count": 0,
+          "launch_lug_outer_diameter_m": 0.005,
+          "launch_lug_inner_diameter_m": 0.003,
+          "launch_lug_length_m": 0.02,
+          "nose_shape": "conical",
+          "transition_length_m": 0.0,
+          "transition_position_m": null,
+          "aft_diameter_m": null,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "前部配重",
+              "mass_kg": 0.0839882573596178,
+              "position_m": 0.05,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            },
+            {
+              "name": "后部配重",
+              "mass_kg": 0.09601174264038219,
+              "position_m": 0.8,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 0.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0,
+          "ground_pressure_pa": null,
+          "temperature_offset_k": 0.0,
+          "variable_gravity": false,
+          "rail_tilt_deg": 0.0,
+          "rail_azimuth_deg": 0.0
+        },
+        "wind": {
+          "mode": "constant",
+          "speed_m_s": 8.0,
+          "direction_deg": 0.0,
+          "reference_height_m": 10.0,
+          "shear_exponent": 0.14,
+          "table": [],
+          "gust_enabled": false,
+          "gust_fraction": 0.15,
+          "gust_tau_s": 2.0,
+          "gust_step_s": 0.1,
+          "seed": 12345
+        },
+        "attitude": {
+          "mode": "B",
+          "freeze_speed_m_s": 0.5,
+          "max_step_s": 0.01,
+          "pitch_damping_factor": 1.0,
+          "jet_damping_factor": 1.0,
+          "thrust_tilt_east_deg": 0.0,
+          "thrust_tilt_north_deg": 0.0,
+          "thrust_offset_east_m": 0.0,
+          "thrust_offset_north_m": 0.0
+        },
+        "montecarlo": {},
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2,
+          "inflation_time_s": 0.0,
+          "opening_coefficient": 1.5,
+          "main_replace_drogue": true,
+          "main": {
+            "enabled": false,
+            "mode": "altitude",
+            "delay_s": 0.0,
+            "deploy_altitude_m": 80.0,
+            "area_m2": 0.12,
+            "drag_coefficient": 1.2,
+            "inflation_time_s": 0.5,
+            "opening_coefficient": 1.5
+          }
+        },
+        "solver": {
+          "output_step_s": 0.02,
+          "max_step_s": 0.04,
+          "rtol": 1e-08,
+          "atol": 1e-10,
+          "method": "LSODA",
+          "max_time_s": 600.0
+        }
+      },
+      "reference": {
+        "apogee_m": 235.033260077,
+        "max_ascent_speed_m_s": 75.8310243706,
+        "initial_mass_kg": 0.244999953586,
+        "initial_cg_m": 0.529627741845,
+        "cp_m": 0.629537927159,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 1.49129775522,
+        "flight_time_s": 54.6651749525,
+        "east_m": 0.000957039303864,
+        "north_m": -330.85425416,
+        "distance_m": 330.854254162,
+        "max_mach": 0.230788020727,
+        "effective_rail_m": 0.0,
+        "initial_inertia_kg_m2": 0.0296352109612,
+        "initial_time_s": 0.0004
+      },
+      "project_sha256": "675960f478642204a520e4ab14299f09fe3a3537cec58c7157ac94febb2e3399",
+      "matched_input_checks": {
+        "mass": true,
+        "cg": true,
+        "inertia": true,
+        "impulse": true,
+        "effective_rail": true
+      }
+    },
+    {
+      "id": "middle_contraction_wind_2_matched",
+      "configuration": "middle_contraction",
+      "wind_m_s": 2.0,
+      "drag_mode": "matched",
+      "project": {
+        "schema_version": 3,
+        "name": "middle_contraction",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "length_m": 0.1,
+          "diameter_m": 0.024,
+          "nozzle_position_m": null,
+          "ejection_delay_s": null,
+          "ejection_delays_s": [],
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_model": "constant",
+          "drag_scale": 1.0,
+          "drag_scale_std": null,
+          "surface_roughness_m": 6e-05,
+          "fin_thickness_m": 0.001,
+          "fin_profile": "square",
+          "powered_base_diameter_m": 0.0,
+          "launch_lug_count": 0,
+          "launch_lug_outer_diameter_m": 0.005,
+          "launch_lug_inner_diameter_m": 0.003,
+          "launch_lug_length_m": 0.02,
+          "nose_shape": "conical",
+          "transition_length_m": 0.1,
+          "transition_position_m": 0.4,
+          "aft_diameter_m": 0.035,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "前部配重",
+              "mass_kg": 0.08078973321636464,
+              "position_m": 0.05,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            },
+            {
+              "name": "后部配重",
+              "mass_kg": 0.09921026678363536,
+              "position_m": 0.8,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0,
+          "ground_pressure_pa": null,
+          "temperature_offset_k": 0.0,
+          "variable_gravity": false,
+          "rail_tilt_deg": 0.0,
+          "rail_azimuth_deg": 0.0
+        },
+        "wind": {
+          "mode": "constant",
+          "speed_m_s": 2.0,
+          "direction_deg": 0.0,
+          "reference_height_m": 10.0,
+          "shear_exponent": 0.14,
+          "table": [],
+          "gust_enabled": false,
+          "gust_fraction": 0.15,
+          "gust_tau_s": 2.0,
+          "gust_step_s": 0.1,
+          "seed": 12345
+        },
+        "attitude": {
+          "mode": "B",
+          "freeze_speed_m_s": 0.5,
+          "max_step_s": 0.01,
+          "pitch_damping_factor": 1.0,
+          "jet_damping_factor": 1.0,
+          "thrust_tilt_east_deg": 0.0,
+          "thrust_tilt_north_deg": 0.0,
+          "thrust_offset_east_m": 0.0,
+          "thrust_offset_north_m": 0.0
+        },
+        "montecarlo": {},
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2,
+          "inflation_time_s": 0.0,
+          "opening_coefficient": 1.5,
+          "main_replace_drogue": true,
+          "main": {
+            "enabled": false,
+            "mode": "altitude",
+            "delay_s": 0.0,
+            "deploy_altitude_m": 80.0,
+            "area_m2": 0.12,
+            "drag_coefficient": 1.2,
+            "inflation_time_s": 0.5,
+            "opening_coefficient": 1.5
+          }
+        },
+        "solver": {
+          "output_step_s": 0.02,
+          "max_step_s": 0.04,
+          "rtol": 1e-08,
+          "atol": 1e-10,
+          "method": "LSODA",
+          "max_time_s": 600.0
+        }
+      },
+      "reference": {
+        "apogee_m": 244.683011116,
+        "max_ascent_speed_m_s": 77.8050081125,
+        "initial_mass_kg": 0.244999953586,
+        "initial_cg_m": 0.539419144138,
+        "cp_m": 0.639323343203,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 11.6327501278,
+        "flight_time_s": 56.5772779813,
+        "east_m": 2.64022294616e-05,
+        "north_m": -73.2888901666,
+        "distance_m": 73.2888901666,
+        "max_mach": 0.229825239383,
+        "effective_rail_m": 1.0,
+        "initial_inertia_kg_m2": 0.0291097408962,
+        "initial_time_s": 0.0004
+      },
+      "project_sha256": "7887322ac716cf3ab520122951aeed059e8ea6089a0f9c978c2ac12f5241db81",
+      "matched_input_checks": {
+        "mass": true,
+        "cg": true,
+        "inertia": true,
+        "impulse": true,
+        "effective_rail": true
+      }
+    },
+    {
+      "id": "middle_contraction_wind_8_matched",
+      "configuration": "middle_contraction",
+      "wind_m_s": 8.0,
+      "drag_mode": "matched",
+      "project": {
+        "schema_version": 3,
+        "name": "middle_contraction",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.025,
+          "length_m": 0.1,
+          "diameter_m": 0.024,
+          "nozzle_position_m": null,
+          "ejection_delay_s": null,
+          "ejection_delays_s": [],
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.05,
+              22
+            ],
+            [
+              0.15,
+              18
+            ],
+            [
+              1.3,
+              16
+            ],
+            [
+              1.5,
+              0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_model": "constant",
+          "drag_scale": 1.0,
+          "drag_scale_std": null,
+          "surface_roughness_m": 6e-05,
+          "fin_thickness_m": 0.001,
+          "fin_profile": "square",
+          "powered_base_diameter_m": 0.0,
+          "launch_lug_count": 0,
+          "launch_lug_outer_diameter_m": 0.005,
+          "launch_lug_inner_diameter_m": 0.003,
+          "launch_lug_length_m": 0.02,
+          "nose_shape": "conical",
+          "transition_length_m": 0.1,
+          "transition_position_m": 0.4,
+          "aft_diameter_m": 0.035,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "前部配重",
+              "mass_kg": 0.08078973321636464,
+              "position_m": 0.05,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            },
+            {
+              "name": "后部配重",
+              "mass_kg": 0.09921026678363536,
+              "position_m": 0.8,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0,
+          "ground_pressure_pa": null,
+          "temperature_offset_k": 0.0,
+          "variable_gravity": false,
+          "rail_tilt_deg": 0.0,
+          "rail_azimuth_deg": 0.0
+        },
+        "wind": {
+          "mode": "constant",
+          "speed_m_s": 8.0,
+          "direction_deg": 0.0,
+          "reference_height_m": 10.0,
+          "shear_exponent": 0.14,
+          "table": [],
+          "gust_enabled": false,
+          "gust_fraction": 0.15,
+          "gust_tau_s": 2.0,
+          "gust_step_s": 0.1,
+          "seed": 12345
+        },
+        "attitude": {
+          "mode": "B",
+          "freeze_speed_m_s": 0.5,
+          "max_step_s": 0.01,
+          "pitch_damping_factor": 1.0,
+          "jet_damping_factor": 1.0,
+          "thrust_tilt_east_deg": 0.0,
+          "thrust_tilt_north_deg": 0.0,
+          "thrust_offset_east_m": 0.0,
+          "thrust_offset_north_m": 0.0
+        },
+        "montecarlo": {},
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2,
+          "inflation_time_s": 0.0,
+          "opening_coefficient": 1.5,
+          "main_replace_drogue": true,
+          "main": {
+            "enabled": false,
+            "mode": "altitude",
+            "delay_s": 0.0,
+            "deploy_altitude_m": 80.0,
+            "area_m2": 0.12,
+            "drag_coefficient": 1.2,
+            "inflation_time_s": 0.5,
+            "opening_coefficient": 1.5
+          }
+        },
+        "solver": {
+          "output_step_s": 0.02,
+          "max_step_s": 0.04,
+          "rtol": 1e-08,
+          "atol": 1e-10,
+          "method": "LSODA",
+          "max_time_s": 600.0
+        }
+      },
+      "reference": {
+        "apogee_m": 235.193870201,
+        "max_ascent_speed_m_s": 75.9003394802,
+        "initial_mass_kg": 0.244999953586,
+        "initial_cg_m": 0.539419144138,
+        "cp_m": 0.639323343203,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 11.6309707741,
+        "flight_time_s": 54.6980417097,
+        "east_m": -3.9761254122e-05,
+        "north_m": -330.987456077,
+        "distance_m": 330.987456077,
+        "max_mach": 0.230877609622,
+        "effective_rail_m": 1.0,
+        "initial_inertia_kg_m2": 0.0291097408962,
+        "initial_time_s": 0.0004
+      },
+      "project_sha256": "6dbe318cd36113aaf2c731d483892bfb333de3175e803a060a8cfd6379c08d50",
+      "matched_input_checks": {
+        "mass": true,
+        "cg": true,
+        "inertia": true,
+        "impulse": true,
+        "effective_rail": true
+      }
+    },
+    {
+      "id": "near_mach_082_wind_2_matched",
+      "configuration": "near_mach_082",
+      "wind_m_s": 2.0,
+      "drag_mode": "matched",
+      "project": {
+        "schema_version": 3,
+        "name": "near_mach_082",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.06,
+          "length_m": 0.1,
+          "diameter_m": 0.024,
+          "nozzle_position_m": null,
+          "ejection_delay_s": null,
+          "ejection_delays_s": [],
+          "curve": [
+            [
+              0,
+              0.0
+            ],
+            [
+              0.05,
+              110.36246179649088
+            ],
+            [
+              0.15,
+              90.29655965167436
+            ],
+            [
+              1.3,
+              80.26360857926609
+            ],
+            [
+              1.5,
+              0.0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_model": "constant",
+          "drag_scale": 1.0,
+          "drag_scale_std": null,
+          "surface_roughness_m": 6e-05,
+          "fin_thickness_m": 0.001,
+          "fin_profile": "square",
+          "powered_base_diameter_m": 0.0,
+          "launch_lug_count": 0,
+          "launch_lug_outer_diameter_m": 0.005,
+          "launch_lug_inner_diameter_m": 0.003,
+          "launch_lug_length_m": 0.02,
+          "nose_shape": "conical",
+          "transition_length_m": 0.0,
+          "transition_position_m": null,
+          "aft_diameter_m": null,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "前部配重",
+              "mass_kg": 0.09427229412527748,
+              "position_m": 0.05,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            },
+            {
+              "name": "后部配重",
+              "mass_kg": 0.08572770587472252,
+              "position_m": 0.8,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0,
+          "ground_pressure_pa": null,
+          "temperature_offset_k": 0.0,
+          "variable_gravity": false,
+          "rail_tilt_deg": 0.0,
+          "rail_azimuth_deg": 0.0
+        },
+        "wind": {
+          "mode": "constant",
+          "speed_m_s": 2.0,
+          "direction_deg": 0.0,
+          "reference_height_m": 10.0,
+          "shear_exponent": 0.14,
+          "table": [],
+          "gust_enabled": false,
+          "gust_fraction": 0.15,
+          "gust_tau_s": 2.0,
+          "gust_step_s": 0.1,
+          "seed": 12345
+        },
+        "attitude": {
+          "mode": "B",
+          "freeze_speed_m_s": 0.5,
+          "max_step_s": 0.01,
+          "pitch_damping_factor": 1.0,
+          "jet_damping_factor": 1.0,
+          "thrust_tilt_east_deg": 0.0,
+          "thrust_tilt_north_deg": 0.0,
+          "thrust_offset_east_m": 0.0,
+          "thrust_offset_north_m": 0.0
+        },
+        "montecarlo": {},
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2,
+          "inflation_time_s": 0.0,
+          "opening_coefficient": 1.5,
+          "main_replace_drogue": true,
+          "main": {
+            "enabled": false,
+            "mode": "altitude",
+            "delay_s": 0.0,
+            "deploy_altitude_m": 80.0,
+            "area_m2": 0.12,
+            "drag_coefficient": 1.2,
+            "inflation_time_s": 0.5,
+            "opening_coefficient": 1.5
+          }
+        },
+        "solver": {
+          "output_step_s": 0.02,
+          "max_step_s": 0.04,
+          "rtol": 1e-08,
+          "atol": 1e-10,
+          "method": "LSODA",
+          "max_time_s": 600.0
+        }
+      },
+      "reference": {
+        "apogee_m": 891.519564362,
+        "max_ascent_speed_m_s": 305.780466854,
+        "initial_mass_kg": 0.279999888608,
+        "initial_cg_m": 0.529627695922,
+        "cp_m": 0.629537927159,
+        "total_impulse_ns": 118.890470208,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 26.7428587979,
+        "flight_time_s": 186.779219968,
+        "east_m": 0.00282796278968,
+        "north_m": -326.508822487,
+        "distance_m": 326.508822499,
+        "max_mach": 0.901599757614,
+        "effective_rail_m": 1.0,
+        "initial_inertia_kg_m2": 0.0329806253549,
+        "initial_time_s": 0.0004
+      },
+      "project_sha256": "86a9d3e10b69040214a63f0d7d368052c233e28183f0ddd02c0df2a67797a547",
+      "matched_input_checks": {
+        "mass": true,
+        "cg": true,
+        "inertia": true,
+        "impulse": true,
+        "effective_rail": true
+      }
+    },
+    {
+      "id": "near_mach_082_wind_8_matched",
+      "configuration": "near_mach_082",
+      "wind_m_s": 8.0,
+      "drag_mode": "matched",
+      "project": {
+        "schema_version": 3,
+        "name": "near_mach_082",
+        "notes": "只供演示用。",
+        "motor": {
+          "mode": "curve",
+          "dry_mass_kg": 0.04,
+          "position_m": 0.75,
+          "propellant_position_m": 0.75,
+          "propellant_mass_kg": 0.06,
+          "length_m": 0.1,
+          "diameter_m": 0.024,
+          "nozzle_position_m": null,
+          "ejection_delay_s": null,
+          "ejection_delays_s": [],
+          "curve": [
+            [
+              0,
+              0.0
+            ],
+            [
+              0.05,
+              110.36246179649088
+            ],
+            [
+              0.15,
+              90.29655965167436
+            ],
+            [
+              1.3,
+              80.26360857926609
+            ],
+            [
+              1.5,
+              0.0
+            ]
+          ],
+          "grain": {
+            "outer_diameter_m": 0.03,
+            "inner_diameter_m": 0.012,
+            "length_m": 0.05,
+            "count": 1,
+            "density_kg_m3": 1500.0,
+            "burn_inner": true,
+            "burn_outer": false,
+            "burn_ends": false
+          },
+          "chamber_diameter_m": 0.032,
+          "chamber_length_m": 0.06,
+          "throat_diameter_m": 0.004,
+          "expansion_ratio": 1.0,
+          "burn_a_mm_s": 2.0,
+          "burn_n": 0.3,
+          "pressure_min_mpa": 0.15,
+          "pressure_max_mpa": 5.0,
+          "cstar_m_s": 1000.0,
+          "gamma": 1.2,
+          "nozzle_efficiency": 0.9,
+          "ambient_pressure_pa": 101325.0
+        },
+        "body": {
+          "diameter_m": 0.05,
+          "length_m": 0.85,
+          "nose_length_m": 0.18,
+          "drag_model": "constant",
+          "drag_scale": 1.0,
+          "drag_scale_std": null,
+          "surface_roughness_m": 6e-05,
+          "fin_thickness_m": 0.001,
+          "fin_profile": "square",
+          "powered_base_diameter_m": 0.0,
+          "launch_lug_count": 0,
+          "launch_lug_outer_diameter_m": 0.005,
+          "launch_lug_inner_diameter_m": 0.003,
+          "launch_lug_length_m": 0.02,
+          "nose_shape": "conical",
+          "transition_length_m": 0.0,
+          "transition_position_m": null,
+          "aft_diameter_m": null,
+          "drag_coefficient": 0.5,
+          "fin_count": 3,
+          "fin_root_m": 0.15,
+          "fin_tip_m": 0.07,
+          "fin_span_m": 0.07,
+          "fin_sweep_m": 0.06,
+          "fin_position_m": 0.65,
+          "parts": [
+            {
+              "name": "前部配重",
+              "mass_kg": 0.09427229412527748,
+              "position_m": 0.05,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            },
+            {
+              "name": "后部配重",
+              "mass_kg": 0.08572770587472252,
+              "position_m": 0.8,
+              "length_m": 0.04,
+              "radius_m": 0.025
+            }
+          ]
+        },
+        "structure": {
+          "pressure_pa": null,
+          "diameter_m": 0.032,
+          "thickness_m": 0.001,
+          "length_m": 0.06,
+          "density_kg_m3": 2700.0,
+          "allowable_stress_pa": 50000000.0,
+          "safety_factor": 2.0,
+          "bolt_count": 4,
+          "bolt_effective_area_m2": 8e-06,
+          "bolt_allowable_pa": 60000000.0
+        },
+        "launch": {
+          "altitude_m": 0.0,
+          "rail_length_m": 1.0,
+          "temperature_k": 288.15,
+          "sea_level_pressure_pa": 101325.0,
+          "ground_pressure_pa": null,
+          "temperature_offset_k": 0.0,
+          "variable_gravity": false,
+          "rail_tilt_deg": 0.0,
+          "rail_azimuth_deg": 0.0
+        },
+        "wind": {
+          "mode": "constant",
+          "speed_m_s": 8.0,
+          "direction_deg": 0.0,
+          "reference_height_m": 10.0,
+          "shear_exponent": 0.14,
+          "table": [],
+          "gust_enabled": false,
+          "gust_fraction": 0.15,
+          "gust_tau_s": 2.0,
+          "gust_step_s": 0.1,
+          "seed": 12345
+        },
+        "attitude": {
+          "mode": "B",
+          "freeze_speed_m_s": 0.5,
+          "max_step_s": 0.01,
+          "pitch_damping_factor": 1.0,
+          "jet_damping_factor": 1.0,
+          "thrust_tilt_east_deg": 0.0,
+          "thrust_tilt_north_deg": 0.0,
+          "thrust_offset_east_m": 0.0,
+          "thrust_offset_north_m": 0.0
+        },
+        "montecarlo": {},
+        "recovery": {
+          "mode": "apogee",
+          "delay_s": 0.5,
+          "deploy_altitude_m": 80.0,
+          "area_m2": 0.12,
+          "drag_coefficient": 1.2,
+          "inflation_time_s": 0.0,
+          "opening_coefficient": 1.5,
+          "main_replace_drogue": true,
+          "main": {
+            "enabled": false,
+            "mode": "altitude",
+            "delay_s": 0.0,
+            "deploy_altitude_m": 80.0,
+            "area_m2": 0.12,
+            "drag_coefficient": 1.2,
+            "inflation_time_s": 0.5,
+            "opening_coefficient": 1.5
+          }
+        },
+        "solver": {
+          "output_step_s": 0.02,
+          "max_step_s": 0.04,
+          "rtol": 1e-08,
+          "atol": 1e-10,
+          "method": "LSODA",
+          "max_time_s": 600.0
+        }
+      },
+      "reference": {
+        "apogee_m": 879.695535127,
+        "max_ascent_speed_m_s": 302.772865534,
+        "initial_mass_kg": 0.279999888608,
+        "initial_cg_m": 0.529627695922,
+        "cp_m": 0.629537927159,
+        "total_impulse_ns": 118.890470208,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 26.7305114175,
+        "flight_time_s": 184.619581509,
+        "east_m": 0.00230953991145,
+        "north_m": -1302.01568412,
+        "distance_m": 1302.01568412,
+        "max_mach": 0.901869288737,
+        "effective_rail_m": 1.0,
+        "initial_inertia_kg_m2": 0.0329806253549,
+        "initial_time_s": 0.0004
+      },
+      "project_sha256": "3c09639b23417c8268d5af36b2b5686a8ed1c3be36bcf691ca8ca77f5866f644",
+      "matched_input_checks": {
+        "mass": true,
+        "cg": true,
+        "inertia": true,
+        "impulse": true,
+        "effective_rail": true
+      }
+    }
+  ],
+  "sha256": "25109dbed1a74e89bec766bdc14fd49381af537b17d044092721b6c55e2df069"
+}

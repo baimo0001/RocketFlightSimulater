@@ -1,0 +1,155 @@
+{
+  "finite_angle": {
+    "B": {
+      "count": 90,
+      "metrics": {
+        "apogee_relative_error": {
+          "median_before": 0.005958847900478774,
+          "median_after": 0.002487401940236184,
+          "median_decreased": true,
+          "largest_regression_percentage_points": 0.2606186393678427,
+          "regressions_over_one_point": []
+        },
+        "landing_normalized_error": {
+          "median_before": 0.04277383025241601,
+          "median_after": 0.030066876947943702,
+          "median_decreased": true,
+          "largest_regression_percentage_points": 3.790578203559426,
+          "regressions_over_one_point": [
+            {
+              "id": "baseline_wind_2_geometry",
+              "before": 0.011601113935474968,
+              "after": 0.03932998994686258
+            },
+            {
+              "id": "baseline_wind_2_matched",
+              "before": 0.01196487104433295,
+              "after": 0.04138082697964128
+            },
+            {
+              "id": "ellipsoid_wind_2_geometry",
+              "before": 0.01026517042110679,
+              "after": 0.044480613189026644
+            },
+            {
+              "id": "ellipsoid_wind_2_matched",
+              "before": 0.01068999105792274,
+              "after": 0.04703296930947968
+            },
+            {
+              "id": "four_fins_wind_2_geometry",
+              "before": 0.012694379437840683,
+              "after": 0.04131822624485837
+            },
+            {
+              "id": "four_fins_wind_2_matched",
+              "before": 0.012311115764898616,
+              "after": 0.043791681404185864
+            },
+            {
+              "id": "long_nose_wind_2_geometry",
+              "before": 0.010344817855554156,
+              "after": 0.032362433386194066
+            },
+            {
+              "id": "long_nose_wind_2_matched",
+              "before": 0.010757712287625785,
+              "after": 0.03388279613631454
+            },
+            {
+              "id": "long_rail_wind_2_geometry",
+              "before": 0.018978343246901192,
+              "after": 0.02946704551266799
+            },
+            {
+              "id": "long_rail_wind_2_matched",
+              "before": 0.019435638416737382,
+              "after": 0.03095198456778186
+            },
+            {
+              "id": "long_rail_wind_5_geometry",
+              "before": 0.00916759413493878,
+              "after": 0.026435116658027304
+            },
+            {
+              "id": "long_rail_wind_5_matched",
+              "before": 0.009116875104021305,
+              "after": 0.027089742147020913
+            },
+            {
+              "id": "middle_contraction_wind_2_geometry",
+              "before": 0.0001620975212540472,
+              "after": 0.037591345228796
+            },
+            {
+              "id": "middle_contraction_wind_2_matched",
+              "before": 0.0008154441571849916,
+              "after": 0.038721226192779255
+            },
+            {
+              "id": "parabolic_wind_2_geometry",
+              "before": 0.011002390834606997,
+              "after": 0.042460307497480934
+            },
+            {
+              "id": "parabolic_wind_2_matched",
+              "before": 0.011465096576602423,
+              "after": 0.044770370486074185
+            },
+            {
+              "id": "short_nose_wind_2_geometry",
+              "before": 0.012119707165766977,
+              "after": 0.04368087729451936
+            },
+            {
+              "id": "short_nose_wind_2_matched",
+              "before": 0.012314106246117552,
+              "after": 0.04654737205561965
+            },
+            {
+              "id": "slender_body_wind_2_geometry",
+              "before": 0.010412105330550744,
+              "after": 0.029070914447678387
+            },
+            {
+              "id": "slender_body_wind_2_matched",
+              "before": 0.012421841386503294,
+              "after": 0.0312766107932301
+            },
+            {
+              "id": "tail_contraction_wind_2_geometry",
+              "before": 0.011233579156213959,
+              "after": 0.03687541763984627
+            },
+            {
+              "id": "tail_contraction_wind_2_matched",
+              "before": 0.012100016954185654,
+              "after": 0.038473179298366966
+            },
+            {
+              "id": "two_lugs_wind_2_geometry",
+              "before": 0.008677821329243522,
+              "after": 0.036094420218367694
+            },
+            {
+              "id": "two_lugs_wind_2_matched",
+              "before": 0.01196487104433295,
+              "after": 0.04138082697964128
+            },
+            {
+              "id": "wide_body_wind_5_geometry",
+              "before": 0.031496165896456846,
+              "after": 0.05135436105701169
+            },
+            {
+              "id": "wide_body_wind_5_matched",
+              "before": 0.03162116876243434,
+              "after": 0.05134164017166974
+            }
+          ]
+        }
+      },
+      "passed": false
+    }
+  }
+}

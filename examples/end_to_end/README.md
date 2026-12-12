@@ -9,7 +9,7 @@
 | `thrust_si.csv` | 同一记录处理后的标准SI推力曲线，可直接导入 |
 | `altimeter_A.csv`、`altimeter_B.csv` | 秒、米高度记录，含0.08 m标准差噪声和一个+600 m气压尖峰 |
 | `dispersion.json` | 48次、种子7701、B档、平均风速0.5 m/s的入门设置 |
-| `diagnostic_project.json`、`diagnostic_dispersion.json` | 单独的1 m导轨、8 m/s风越界演示，故意保留诊断落点 |
+| `diagnostic_project.json`、`diagnostic_dispersion.json` | 单独的1 m导轨、8 m/s风预警演示，保留提示及全部落点 |
 | `leave_one_out.json` | 对应项目和记录的双向留一清单，B次增加10 g载荷 |
 | `metadata.json` | 已知k=1.3、生成种子、输入单位和生成条件 |
 
@@ -33,7 +33,7 @@
 python -m tools.run_example --output validation/end-to-end --trials 48 --workers 2 --with-holdout --with-diagnostic
 ```
 
-命令实际调用应用的CSV导入、标定、报告和多进程散布入口。输出 `summary.json`、`calibration/project.json`、高度叠图 `calibration/calibration.png`、入门散布报告 `dispersion/report.html`、独立越界报告 `diagnostic/report.html` 和双向留一结果 `holdout/leave_one_out.json`；不需要越界演示时省略 `--with-diagnostic`。
+命令实际调用应用的CSV导入、标定、报告和多进程散布入口。输出 `summary.json`、`calibration/project.json`、高度叠图 `calibration/calibration.png`、入门散布报告 `dispersion/report.html`、独立预警报告 `diagnostic/report.html` 和双向留一结果 `holdout/leave_one_out.json`；不需要预警演示时省略 `--with-diagnostic`。
 
 只运行标定时可用：
 
@@ -57,16 +57,10 @@ python -m tools.generate_example_data --output validation/regenerated-example
 
 数据由生产求解器生成，因此反推k和留一结果只检查流程、自洽性及噪声处理。独立方程、解析解和扩展构型对照见[验证指南](../../docs/VALIDATION.md)。生成的B记录使用不同载荷与独立噪声，留一清单保留各自项目，避免把质量变化误当成阻力变化。
 
-## 当前源码的验收结果
+## 当前研究分支的验收结果
 
-已知k=1.3，反推为1.299112930；双向留一的上升段RMSE为0.08145 m和0.08931 m。入门案例48次均落地，20个有效落点、28个标定包络外推诊断点，有效比例41.7%，可正常画出椭圆；离轨速度19.56～19.84 m/s，开伞前最大攻角4.40～8.55°。28个诊断点来自推力、质量、密度等抽样造成的标定包络外推，不能为凑满有效样本而隐藏这些提示。
+已知k=1.3，反推为1.299112930。48次全部数值落地并保留在筛选椭圆内，有效比例100%，满足示例≥80%的要求。范围和标定外推提示仍显示；误差越界只有通过精度门槛后才允许剔除，本次没有规则通过。因此100%有效表示统计纳入资格，不代表100%准确。
 
-有效样本95%椭圆实际只覆盖全部数值落点的85.4%；报告同时显示全部48点的95%椭圆、100%坐标范围和最远距离，避免把筛选后的椭圆当成整体范围。逐项结果见[示例验收快照](../../docs/validation/public-example-summary.json)。
+报告同时显示筛选样本与全部数值落点95%椭圆；当前二者重合，对48点的实际覆盖率均为95.8%。完整数值范围与风险区频数仍显示。新快照见[example_summary.json](../../validation/rules_v2/example_summary.json)；原20/48、85.4%覆盖率快照仍保留，属于旧规则历史结果。
 
-独立越界案例48次均落地且均被标出。可在界面中另开 `diagnostic_project.json`、载入 `diagnostic_dispersion.json`，也可直接运行：
-
-```sh
-python app.py --project examples/end_to_end/diagnostic_project.json --monte-carlo 48 --workers 2 --mc-config examples/end_to_end/diagnostic_dispersion.json --export validation/diagnostic-example
-```
-
-v1.6.0安装包中仍是旧的1 m导轨、3 m/s散布示例，曾得到0个有效点；本页参数和验收数值对应后续源码更新。当前判定口径见[有效性规则](../../docs/VALIDITY.md)，旧版10°筛查与现行90组对照规则有所不同。
+强风短导轨演示48次均出现提示，但均保留；它演示提示与剔除的区别。参数没有为了让预警成绩达标而改变。全部分类成绩和未通过门槛见[验收报告](../../docs/ERROR_WARNINGS_V2.md)。已发布v1.6.0安装包仍采用旧版筛查，本页新结果只适用于研究分支源码。
