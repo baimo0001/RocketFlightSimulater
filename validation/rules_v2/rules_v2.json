@@ -1,0 +1,777 @@
+{
+  "version": 2,
+  "features": [
+    "wind_m_s",
+    "rail_length_m",
+    "rail_exit_speed_m_s",
+    "rail_exit_alpha_deg",
+    "max_alpha_all_deg",
+    "max_alpha_deg",
+    "rail_exit_wind_speed_ratio",
+    "minimum_static_margin_cal",
+    "max_mach",
+    "max_dynamic_pressure_pa",
+    "alpha_over_5_duration_s",
+    "lateral_impulse_proxy_pa_s"
+  ],
+  "feature_version": "accepted-midpoint-linear-crossing-v1",
+  "dataset_sha256": "1242c7f2f17b340068fcac9c630b69206e4051cce0a20cc2c8c59efbadbe0227",
+  "inputs_sha256": "0800273d600ba439a31e1f7744b6b7cabdb4fce0636987017b3a0085e7f15298",
+  "physics": {
+    "aerodynamics.py": "fd347cf0b5e53a2e0af9d750766f61e3ec2285cda2b41dcde88cbff7e57a90fb",
+    "crossflow.py": "e935700826455a264a15fcf35378dd6a3ffb24bdcd66a44708fbf68db9c04b06",
+    "dynamics.py": "575755f9aaf99e545efd673aca86bf5d9d2539bc87b34e03fadf4d75674119ae",
+    "kernel.py": "e177ca7c1253f5badcf55e8dac7873e7f8dcba2763c92cc3d05b86d113e19ef7",
+    "diagnostic_features.py": "363dc7e2aaa3eb48c0dd1a91c20ebd7b5b155231a61cd09dc463a7bf271c49da",
+    "motor.py": "a34820c3f2f63e05d3fec150b01205ee0d8c19bc55c741d1aaae6b25705a9f04",
+    "mass.py": "83cab52eb260b8d591b87d190cf3c4e3bdb92c8af8ccd2f97469f233c34afc96",
+    "attitude.py": "12ef63ee36081b43bdfb7fde46500393017e9e4d83e9887e114191a9bf54fb5c",
+    "wind.py": "fe643923e5983941eab4e7c3441ed24c682b0e859af0cd592ce5094ef2e8dd69",
+    "atmosphere.py": "e7db32102239201739c88ba4442958cd67de75c7781434ac6b5e13ba7ce8aa85",
+    "recovery.py": "112411da046b762974c17c32177b5ebe4691ebc2bf892be0ea372ad33305cb63",
+    "geometry.py": "8e1a0da48cec6eacc3268dfddd852b9249dfdd36d5ef90808ab71120a82ff193"
+  },
+  "estimator": "CART depth=2, min_leaf=5; Laplace leaf score; nested LOCO thresholds",
+  "models": {
+    "legacy": {
+      "attitude": "B",
+      "outputs": {
+        "apogee_label": {
+          "medians": {
+            "wind_m_s": 5.0,
+            "rail_length_m": 1.0,
+            "rail_exit_speed_m_s": 11.621791507429792,
+            "rail_exit_alpha_deg": 23.278645140377375,
+            "max_alpha_all_deg": 90.0,
+            "max_alpha_deg": 34.57747452979806,
+            "rail_exit_wind_speed_ratio": 0.4302262690570131,
+            "minimum_static_margin_cal": 1.9999999999999996,
+            "max_mach": 0.22992023293847041,
+            "max_dynamic_pressure_pa": 3722.646801526308,
+            "alpha_over_5_duration_s": 0.897017853659127,
+            "lateral_impulse_proxy_pa_s": 46.10106861583403
+          },
+          "tree": {
+            "n": 90,
+            "positives": 13,
+            "score": 0.15217391304347827,
+            "feature": "rail_exit_alpha_deg",
+            "threshold": 28.925901784025427,
+            "left": {
+              "n": 62,
+              "positives": 0,
+              "score": 0.015625
+            },
+            "right": {
+              "n": 28,
+              "positives": 13,
+              "score": 0.4666666666666667,
+              "feature": "minimum_static_margin_cal",
+              "threshold": 1.9999999999999984,
+              "left": {
+                "n": 6,
+                "positives": 6,
+                "score": 0.875
+              },
+              "right": {
+                "n": 22,
+                "positives": 7,
+                "score": 0.3333333333333333
+              }
+            }
+          },
+          "depth": 2,
+          "minimum_leaf": 5,
+          "label": "apogee_label",
+          "thresholds": {
+            "operating": 0.125,
+            "notice": 0.125,
+            "exceeded": 0.5454545454545454
+          },
+          "exclusion_enabled": false,
+          "exclusion_basis": "nested leave-one-configuration-out precision >= 0.90",
+          "positives": 13,
+          "positive_configurations": [
+            "ellipsoid",
+            "four_fins",
+            "middle_contraction",
+            "no_rail",
+            "parabolic",
+            "short_nose",
+            "slender_body",
+            "two_lugs"
+          ],
+          "notice_target_met": false,
+          "nested_metrics": {
+            "operating": {
+              "tp": 11,
+              "fp": 21,
+              "fn": 2,
+              "tn": 56,
+              "recall": 0.8461538461538461,
+              "false_positive_rate": 0.2727272727272727,
+              "precision": 0.34375,
+              "recall_wilson95": [
+                0.5776536898051745,
+                0.9567418216419186
+              ],
+              "false_positive_rate_wilson95": [
+                0.18584490792429903,
+                0.38120892174953463
+              ],
+              "precision_wilson95": [
+                0.20410437924433172,
+                0.5168891202103778
+              ]
+            },
+            "notice": {
+              "tp": 11,
+              "fp": 21,
+              "fn": 2,
+              "tn": 56,
+              "recall": 0.8461538461538461,
+              "false_positive_rate": 0.2727272727272727,
+              "precision": 0.34375,
+              "recall_wilson95": [
+                0.5776536898051745,
+                0.9567418216419186
+              ],
+              "false_positive_rate_wilson95": [
+                0.18584490792429903,
+                0.38120892174953463
+              ],
+              "precision_wilson95": [
+                0.20410437924433172,
+                0.5168891202103778
+              ]
+            },
+            "exceeded": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 13,
+              "tn": 77,
+              "recall": 0.0,
+              "false_positive_rate": 0.0,
+              "precision": null,
+              "recall_wilson95": [
+                0.0,
+                0.22809537235419838
+              ],
+              "false_positive_rate_wilson95": [
+                0.0,
+                0.04751842528243408
+              ],
+              "precision_wilson95": null
+            }
+          },
+          "category": "error_warning",
+          "levels": {
+            "notice": {
+              "severity": "warning",
+              "target_recall": 0.98
+            },
+            "exceeded": {
+              "severity": "fail",
+              "target_precision": 0.9
+            }
+          },
+          "paths": [
+            {
+              "conditions": [
+                {
+                  "feature": "rail_exit_alpha_deg",
+                  "operator": "<=",
+                  "threshold": 28.925901784025427
+                }
+              ],
+              "score": 0.015625,
+              "n": 62,
+              "positives": 0
+            },
+            {
+              "conditions": [
+                {
+                  "feature": "rail_exit_alpha_deg",
+                  "operator": ">",
+                  "threshold": 28.925901784025427
+                },
+                {
+                  "feature": "minimum_static_margin_cal",
+                  "operator": "<=",
+                  "threshold": 1.9999999999999984
+                }
+              ],
+              "score": 0.875,
+              "n": 6,
+              "positives": 6
+            },
+            {
+              "conditions": [
+                {
+                  "feature": "rail_exit_alpha_deg",
+                  "operator": ">",
+                  "threshold": 28.925901784025427
+                },
+                {
+                  "feature": "minimum_static_margin_cal",
+                  "operator": ">",
+                  "threshold": 1.9999999999999984
+                }
+              ],
+              "score": 0.3333333333333333,
+              "n": 22,
+              "positives": 7
+            }
+          ]
+        },
+        "landing_label": {
+          "medians": {
+            "wind_m_s": 5.0,
+            "rail_length_m": 1.0,
+            "rail_exit_speed_m_s": 11.621791507429792,
+            "rail_exit_alpha_deg": 23.278645140377375,
+            "max_alpha_all_deg": 90.0,
+            "max_alpha_deg": 34.57747452979806,
+            "rail_exit_wind_speed_ratio": 0.4302262690570131,
+            "minimum_static_margin_cal": 1.9999999999999996,
+            "max_mach": 0.22992023293847041,
+            "max_dynamic_pressure_pa": 3722.646801526308,
+            "alpha_over_5_duration_s": 0.897017853659127,
+            "lateral_impulse_proxy_pa_s": 46.10106861583403
+          },
+          "tree": {
+            "n": 90,
+            "positives": 24,
+            "score": 0.2717391304347826,
+            "feature": "rail_exit_alpha_deg",
+            "threshold": 28.925901784025427,
+            "left": {
+              "n": 62,
+              "positives": 0,
+              "score": 0.015625
+            },
+            "right": {
+              "n": 28,
+              "positives": 24,
+              "score": 0.8333333333333334,
+              "feature": "lateral_impulse_proxy_pa_s",
+              "threshold": 51.121598249215616,
+              "left": {
+                "n": 6,
+                "positives": 2,
+                "score": 0.375
+              },
+              "right": {
+                "n": 22,
+                "positives": 22,
+                "score": 0.9583333333333334
+              }
+            }
+          },
+          "depth": 2,
+          "minimum_leaf": 5,
+          "label": "landing_label",
+          "thresholds": {
+            "operating": 0.375,
+            "notice": 0.375,
+            "exceeded": 0.9545454545454546
+          },
+          "exclusion_enabled": false,
+          "exclusion_basis": "nested leave-one-configuration-out precision >= 0.90",
+          "positives": 24,
+          "positive_configurations": [
+            "baseline",
+            "ellipsoid",
+            "four_fins",
+            "long_nose",
+            "middle_contraction",
+            "no_rail",
+            "parabolic",
+            "short_nose",
+            "slender_body",
+            "tail_contraction",
+            "two_lugs"
+          ],
+          "notice_target_met": false,
+          "nested_metrics": {
+            "operating": {
+              "tp": 22,
+              "fp": 4,
+              "fn": 2,
+              "tn": 62,
+              "recall": 0.9166666666666666,
+              "false_positive_rate": 0.06060606060606061,
+              "precision": 0.8461538461538461,
+              "recall_wilson95": [
+                0.741511978067893,
+                0.9768411847029567
+              ],
+              "false_positive_rate_wilson95": [
+                0.023818614832318334,
+                0.14572908678564217
+              ],
+              "precision_wilson95": [
+                0.6646880067178652,
+                0.9384996627642165
+              ]
+            },
+            "notice": {
+              "tp": 22,
+              "fp": 4,
+              "fn": 2,
+              "tn": 62,
+              "recall": 0.9166666666666666,
+              "false_positive_rate": 0.06060606060606061,
+              "precision": 0.8461538461538461,
+              "recall_wilson95": [
+                0.741511978067893,
+                0.9768411847029567
+              ],
+              "false_positive_rate_wilson95": [
+                0.023818614832318334,
+                0.14572908678564217
+              ],
+              "precision_wilson95": [
+                0.6646880067178652,
+                0.9384996627642165
+              ]
+            },
+            "exceeded": {
+              "tp": 4,
+              "fp": 4,
+              "fn": 20,
+              "tn": 62,
+              "recall": 0.16666666666666666,
+              "false_positive_rate": 0.06060606060606061,
+              "precision": 0.5,
+              "recall_wilson95": [
+                0.06678676328632951,
+                0.3585307064969906
+              ],
+              "false_positive_rate_wilson95": [
+                0.023818614832318334,
+                0.14572908678564217
+              ],
+              "precision_wilson95": [
+                0.21521606221387757,
+                0.7847839377861224
+              ]
+            }
+          },
+          "category": "error_warning",
+          "levels": {
+            "notice": {
+              "severity": "warning",
+              "target_recall": 0.98
+            },
+            "exceeded": {
+              "severity": "fail",
+              "target_precision": 0.9
+            }
+          },
+          "paths": [
+            {
+              "conditions": [
+                {
+                  "feature": "rail_exit_alpha_deg",
+                  "operator": "<=",
+                  "threshold": 28.925901784025427
+                }
+              ],
+              "score": 0.015625,
+              "n": 62,
+              "positives": 0
+            },
+            {
+              "conditions": [
+                {
+                  "feature": "rail_exit_alpha_deg",
+                  "operator": ">",
+                  "threshold": 28.925901784025427
+                },
+                {
+                  "feature": "lateral_impulse_proxy_pa_s",
+                  "operator": "<=",
+                  "threshold": 51.121598249215616
+                }
+              ],
+              "score": 0.375,
+              "n": 6,
+              "positives": 2
+            },
+            {
+              "conditions": [
+                {
+                  "feature": "rail_exit_alpha_deg",
+                  "operator": ">",
+                  "threshold": 28.925901784025427
+                },
+                {
+                  "feature": "lateral_impulse_proxy_pa_s",
+                  "operator": ">",
+                  "threshold": 51.121598249215616
+                }
+              ],
+              "score": 0.9583333333333334,
+              "n": 22,
+              "positives": 22
+            }
+          ]
+        }
+      },
+      "training_bounds": {
+        "wind_m_s": [
+          2.0,
+          8.0
+        ],
+        "rail_length_m": [
+          0.0,
+          3.0
+        ],
+        "rail_exit_speed_m_s": [
+          0.0,
+          26.680201403948324
+        ],
+        "rail_exit_alpha_deg": [
+          4.286985575833289,
+          90.0
+        ],
+        "max_alpha_all_deg": [
+          90.0,
+          139.64854883277349
+        ],
+        "max_alpha_deg": [
+          14.216944828523452,
+          126.14402244911709
+        ],
+        "rail_exit_wind_speed_ratio": [
+          0.07496195286232082,
+          0.6905467472607483
+        ],
+        "minimum_static_margin_cal": [
+          1.9999999999999962,
+          2.0
+        ],
+        "max_mach": [
+          0.21029788945465447,
+          0.9022056019174914
+        ],
+        "max_dynamic_pressure_pa": [
+          3116.123599689159,
+          56093.322936496224
+        ],
+        "alpha_over_5_duration_s": [
+          0.1791198972753252,
+          1.4945188826539044
+        ],
+        "lateral_impulse_proxy_pa_s": [
+          19.28322109370349,
+          74.46771773238882
+        ]
+      }
+    },
+    "crossflow": {
+      "attitude": "B",
+      "outputs": {
+        "apogee_label": {
+          "medians": {
+            "wind_m_s": 5.0,
+            "rail_length_m": 1.0,
+            "rail_exit_speed_m_s": 11.621791507429792,
+            "rail_exit_alpha_deg": 23.278645140377375,
+            "max_alpha_all_deg": 90.0,
+            "max_alpha_deg": 34.57747452979806,
+            "rail_exit_wind_speed_ratio": 0.4302262690570131,
+            "minimum_static_margin_cal": 0.3968022006766292,
+            "max_mach": 0.22989746651621124,
+            "max_dynamic_pressure_pa": 3721.8920984595075,
+            "alpha_over_5_duration_s": 1.2226981651608784,
+            "lateral_impulse_proxy_pa_s": 44.043103158705584
+          },
+          "tree": {
+            "n": 90,
+            "positives": 0,
+            "score": 0.010869565217391304
+          },
+          "depth": 2,
+          "minimum_leaf": 5,
+          "label": "apogee_label",
+          "thresholds": {
+            "operating": null,
+            "notice": null,
+            "exceeded": null
+          },
+          "exclusion_enabled": false,
+          "exclusion_basis": "nested leave-one-configuration-out precision >= 0.90",
+          "positives": 0,
+          "positive_configurations": [],
+          "notice_target_met": false,
+          "nested_metrics": {
+            "operating": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "recall": null,
+              "false_positive_rate": 0.0,
+              "precision": null,
+              "recall_wilson95": null,
+              "false_positive_rate_wilson95": [
+                0.0,
+                0.04093562556432678
+              ],
+              "precision_wilson95": null
+            },
+            "notice": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "recall": null,
+              "false_positive_rate": 0.0,
+              "precision": null,
+              "recall_wilson95": null,
+              "false_positive_rate_wilson95": [
+                0.0,
+                0.04093562556432678
+              ],
+              "precision_wilson95": null
+            },
+            "exceeded": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "recall": null,
+              "false_positive_rate": 0.0,
+              "precision": null,
+              "recall_wilson95": null,
+              "false_positive_rate_wilson95": [
+                0.0,
+                0.04093562556432678
+              ],
+              "precision_wilson95": null
+            }
+          },
+          "category": "error_warning",
+          "levels": {
+            "notice": {
+              "severity": "warning",
+              "target_recall": 0.98
+            },
+            "exceeded": {
+              "severity": "fail",
+              "target_precision": 0.9
+            }
+          },
+          "paths": [
+            {
+              "conditions": [],
+              "score": 0.010869565217391304,
+              "n": 90,
+              "positives": 0
+            }
+          ]
+        },
+        "landing_label": {
+          "medians": {
+            "wind_m_s": 5.0,
+            "rail_length_m": 1.0,
+            "rail_exit_speed_m_s": 11.621791507429792,
+            "rail_exit_alpha_deg": 23.278645140377375,
+            "max_alpha_all_deg": 90.0,
+            "max_alpha_deg": 34.57747452979806,
+            "rail_exit_wind_speed_ratio": 0.4302262690570131,
+            "minimum_static_margin_cal": 0.3968022006766292,
+            "max_mach": 0.22989746651621124,
+            "max_dynamic_pressure_pa": 3721.8920984595075,
+            "alpha_over_5_duration_s": 1.2226981651608784,
+            "lateral_impulse_proxy_pa_s": 44.043103158705584
+          },
+          "tree": {
+            "n": 90,
+            "positives": 2,
+            "score": 0.03260869565217391,
+            "feature": "rail_length_m",
+            "threshold": 0.5,
+            "left": {
+              "n": 6,
+              "positives": 2,
+              "score": 0.375
+            },
+            "right": {
+              "n": 84,
+              "positives": 0,
+              "score": 0.011627906976744186
+            }
+          },
+          "depth": 2,
+          "minimum_leaf": 5,
+          "label": "landing_label",
+          "thresholds": {
+            "operating": 0.011627906976744186,
+            "notice": 0.011627906976744186,
+            "exceeded": null
+          },
+          "exclusion_enabled": false,
+          "exclusion_basis": "nested leave-one-configuration-out precision >= 0.90",
+          "positives": 2,
+          "positive_configurations": [
+            "no_rail"
+          ],
+          "notice_target_met": false,
+          "nested_metrics": {
+            "operating": {
+              "tp": 0,
+              "fp": 84,
+              "fn": 2,
+              "tn": 4,
+              "recall": 0.0,
+              "false_positive_rate": 0.9545454545454546,
+              "precision": 0.0,
+              "recall_wilson95": [
+                0.0,
+                0.6576197724933469
+              ],
+              "false_positive_rate_wilson95": [
+                0.8888825522678235,
+                0.9821837507640928
+              ],
+              "precision_wilson95": [
+                0.0,
+                0.04373172841465989
+              ]
+            },
+            "notice": {
+              "tp": 0,
+              "fp": 84,
+              "fn": 2,
+              "tn": 4,
+              "recall": 0.0,
+              "false_positive_rate": 0.9545454545454546,
+              "precision": 0.0,
+              "recall_wilson95": [
+                0.0,
+                0.6576197724933469
+              ],
+              "false_positive_rate_wilson95": [
+                0.8888825522678235,
+                0.9821837507640928
+              ],
+              "precision_wilson95": [
+                0.0,
+                0.04373172841465989
+              ]
+            },
+            "exceeded": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "tn": 88,
+              "recall": 0.0,
+              "false_positive_rate": 0.0,
+              "precision": null,
+              "recall_wilson95": [
+                0.0,
+                0.6576197724933469
+              ],
+              "false_positive_rate_wilson95": [
+                0.0,
+                0.0418270666648922
+              ],
+              "precision_wilson95": null
+            }
+          },
+          "category": "error_warning",
+          "levels": {
+            "notice": {
+              "severity": "warning",
+              "target_recall": 0.98
+            },
+            "exceeded": {
+              "severity": "fail",
+              "target_precision": 0.9
+            }
+          },
+          "paths": [
+            {
+              "conditions": [
+                {
+                  "feature": "rail_length_m",
+                  "operator": "<=",
+                  "threshold": 0.5
+                }
+              ],
+              "score": 0.375,
+              "n": 6,
+              "positives": 2
+            },
+            {
+              "conditions": [
+                {
+                  "feature": "rail_length_m",
+                  "operator": ">",
+                  "threshold": 0.5
+                }
+              ],
+              "score": 0.011627906976744186,
+              "n": 84,
+              "positives": 0
+            }
+          ]
+        }
+      },
+      "training_bounds": {
+        "wind_m_s": [
+          2.0,
+          8.0
+        ],
+        "rail_length_m": [
+          0.0,
+          3.0
+        ],
+        "rail_exit_speed_m_s": [
+          0.0,
+          26.680201403948324
+        ],
+        "rail_exit_alpha_deg": [
+          4.286985575833289,
+          90.0
+        ],
+        "max_alpha_all_deg": [
+          90.0,
+          141.01879060095862
+        ],
+        "max_alpha_deg": [
+          14.216944828523452,
+          131.05851045924578
+        ],
+        "rail_exit_wind_speed_ratio": [
+          0.07496195286232082,
+          0.6905467472607483
+        ],
+        "minimum_static_margin_cal": [
+          -0.12793538111745273,
+          1.1588901462724421
+        ],
+        "max_mach": [
+          0.21029178336096546,
+          0.9021587179919032
+        ],
+        "max_dynamic_pressure_pa": [
+          3115.940528810186,
+          56084.83730413741
+        ],
+        "alpha_over_5_duration_s": [
+          0.16383527248325244,
+          1.4950165376596058
+        ],
+        "lateral_impulse_proxy_pa_s": [
+          17.884369635406575,
+          70.29169546288696
+        ]
+      }
+    }
+  },
+  "sha256": "9afb82edee61bfce07210c8d047255e05b313d933ee84c9a3033a70ae41a409e"
+}

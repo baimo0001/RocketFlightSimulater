@@ -1,0 +1,3341 @@
+{
+  "kind": "one-shot prospective validation",
+  "rules_sha256": "9afb82edee61bfce07210c8d047255e05b313d933ee84c9a3033a70ae41a409e",
+  "dataset_sha256": "72dd8a14d2e6591e0987ede95229351ff558398a47dd9c741ad9d737ae108ce7",
+  "count": 30,
+  "models": {
+    "legacy": {
+      "outputs": {
+        "apogee_label": {
+          "metrics": {
+            "operating": {
+              "tp": 2,
+              "fp": 8,
+              "fn": 1,
+              "tn": 19,
+              "recall": 0.6666666666666666,
+              "false_positive_rate": 0.2962962962962963,
+              "precision": 0.2,
+              "recall_wilson95": [
+                0.2076596008020477,
+                0.9385080552796037
+              ],
+              "false_positive_rate_wilson95": [
+                0.1585304046977976,
+                0.4848068296414814
+              ],
+              "precision_wilson95": [
+                0.05668215145437519,
+                0.5098375284633583
+              ],
+              "cluster_bootstrap95": {
+                "recall": {
+                  "interval95": [
+                    0.0,
+                    1.0
+                  ],
+                  "defined_replicates": 1923,
+                  "total_replicates": 2000
+                },
+                "false_positive_rate": {
+                  "interval95": [
+                    0.13043478260869565,
+                    0.48148148148148145
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                },
+                "precision": {
+                  "interval95": [
+                    0.0,
+                    0.5
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                }
+              },
+              "predictions": [
+                {
+                  "id": "prospective_01",
+                  "configuration": "prospective_01",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_02",
+                  "configuration": "prospective_02",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_03",
+                  "configuration": "prospective_03",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_04",
+                  "configuration": "prospective_04",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_05",
+                  "configuration": "prospective_05",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.3333333333333333
+                },
+                {
+                  "id": "prospective_06",
+                  "configuration": "prospective_06",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_07",
+                  "configuration": "prospective_07",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_08",
+                  "configuration": "prospective_08",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.3333333333333333
+                },
+                {
+                  "id": "prospective_09",
+                  "configuration": "prospective_09",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_10",
+                  "configuration": "prospective_10",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_11",
+                  "configuration": "prospective_11",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_12",
+                  "configuration": "prospective_12",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_13",
+                  "configuration": "prospective_13",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_14",
+                  "configuration": "prospective_14",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_15",
+                  "configuration": "prospective_15",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_16",
+                  "configuration": "prospective_16",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_17",
+                  "configuration": "prospective_17",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_18",
+                  "configuration": "prospective_18",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_19",
+                  "configuration": "prospective_19",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_20",
+                  "configuration": "prospective_20",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_21",
+                  "configuration": "prospective_21",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_22",
+                  "configuration": "prospective_22",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_23",
+                  "configuration": "prospective_23",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_24",
+                  "configuration": "prospective_24",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_25",
+                  "configuration": "prospective_25",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.3333333333333333
+                },
+                {
+                  "id": "prospective_26",
+                  "configuration": "prospective_26",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_27",
+                  "configuration": "prospective_27",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_28",
+                  "configuration": "prospective_28",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_29",
+                  "configuration": "prospective_29",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_30",
+                  "configuration": "prospective_30",
+                  "label": true,
+                  "prediction": false,
+                  "score": 0.015625
+                }
+              ]
+            },
+            "notice": {
+              "tp": 2,
+              "fp": 8,
+              "fn": 1,
+              "tn": 19,
+              "recall": 0.6666666666666666,
+              "false_positive_rate": 0.2962962962962963,
+              "precision": 0.2,
+              "recall_wilson95": [
+                0.2076596008020477,
+                0.9385080552796037
+              ],
+              "false_positive_rate_wilson95": [
+                0.1585304046977976,
+                0.4848068296414814
+              ],
+              "precision_wilson95": [
+                0.05668215145437519,
+                0.5098375284633583
+              ],
+              "cluster_bootstrap95": {
+                "recall": {
+                  "interval95": [
+                    0.0,
+                    1.0
+                  ],
+                  "defined_replicates": 1923,
+                  "total_replicates": 2000
+                },
+                "false_positive_rate": {
+                  "interval95": [
+                    0.13043478260869565,
+                    0.48148148148148145
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                },
+                "precision": {
+                  "interval95": [
+                    0.0,
+                    0.5
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                }
+              },
+              "predictions": [
+                {
+                  "id": "prospective_01",
+                  "configuration": "prospective_01",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_02",
+                  "configuration": "prospective_02",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_03",
+                  "configuration": "prospective_03",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_04",
+                  "configuration": "prospective_04",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_05",
+                  "configuration": "prospective_05",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.3333333333333333
+                },
+                {
+                  "id": "prospective_06",
+                  "configuration": "prospective_06",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_07",
+                  "configuration": "prospective_07",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_08",
+                  "configuration": "prospective_08",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.3333333333333333
+                },
+                {
+                  "id": "prospective_09",
+                  "configuration": "prospective_09",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_10",
+                  "configuration": "prospective_10",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_11",
+                  "configuration": "prospective_11",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_12",
+                  "configuration": "prospective_12",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_13",
+                  "configuration": "prospective_13",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_14",
+                  "configuration": "prospective_14",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_15",
+                  "configuration": "prospective_15",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_16",
+                  "configuration": "prospective_16",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_17",
+                  "configuration": "prospective_17",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_18",
+                  "configuration": "prospective_18",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_19",
+                  "configuration": "prospective_19",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_20",
+                  "configuration": "prospective_20",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_21",
+                  "configuration": "prospective_21",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_22",
+                  "configuration": "prospective_22",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_23",
+                  "configuration": "prospective_23",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_24",
+                  "configuration": "prospective_24",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_25",
+                  "configuration": "prospective_25",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.3333333333333333
+                },
+                {
+                  "id": "prospective_26",
+                  "configuration": "prospective_26",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_27",
+                  "configuration": "prospective_27",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_28",
+                  "configuration": "prospective_28",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_29",
+                  "configuration": "prospective_29",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_30",
+                  "configuration": "prospective_30",
+                  "label": true,
+                  "prediction": false,
+                  "score": 0.015625
+                }
+              ]
+            },
+            "exceeded": {
+              "tp": 2,
+              "fp": 5,
+              "fn": 1,
+              "tn": 22,
+              "recall": 0.6666666666666666,
+              "false_positive_rate": 0.18518518518518517,
+              "precision": 0.2857142857142857,
+              "recall_wilson95": [
+                0.2076596008020477,
+                0.9385080552796037
+              ],
+              "false_positive_rate_wilson95": [
+                0.08180707142976529,
+                0.3669868361854843
+              ],
+              "precision_wilson95": [
+                0.08221892400405678,
+                0.6410655481673808
+              ],
+              "cluster_bootstrap95": {
+                "recall": {
+                  "interval95": [
+                    0.0,
+                    1.0
+                  ],
+                  "defined_replicates": 1923,
+                  "total_replicates": 2000
+                },
+                "false_positive_rate": {
+                  "interval95": [
+                    0.06613636363636366,
+                    0.3448275862068966
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                },
+                "precision": {
+                  "interval95": [
+                    0.0,
+                    0.6666666666666666
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                }
+              },
+              "predictions": [
+                {
+                  "id": "prospective_01",
+                  "configuration": "prospective_01",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_02",
+                  "configuration": "prospective_02",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_03",
+                  "configuration": "prospective_03",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_04",
+                  "configuration": "prospective_04",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_05",
+                  "configuration": "prospective_05",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.3333333333333333
+                },
+                {
+                  "id": "prospective_06",
+                  "configuration": "prospective_06",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_07",
+                  "configuration": "prospective_07",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_08",
+                  "configuration": "prospective_08",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.3333333333333333
+                },
+                {
+                  "id": "prospective_09",
+                  "configuration": "prospective_09",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_10",
+                  "configuration": "prospective_10",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_11",
+                  "configuration": "prospective_11",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_12",
+                  "configuration": "prospective_12",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_13",
+                  "configuration": "prospective_13",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_14",
+                  "configuration": "prospective_14",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_15",
+                  "configuration": "prospective_15",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_16",
+                  "configuration": "prospective_16",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_17",
+                  "configuration": "prospective_17",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_18",
+                  "configuration": "prospective_18",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_19",
+                  "configuration": "prospective_19",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_20",
+                  "configuration": "prospective_20",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_21",
+                  "configuration": "prospective_21",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_22",
+                  "configuration": "prospective_22",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_23",
+                  "configuration": "prospective_23",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_24",
+                  "configuration": "prospective_24",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_25",
+                  "configuration": "prospective_25",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.3333333333333333
+                },
+                {
+                  "id": "prospective_26",
+                  "configuration": "prospective_26",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_27",
+                  "configuration": "prospective_27",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_28",
+                  "configuration": "prospective_28",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.875
+                },
+                {
+                  "id": "prospective_29",
+                  "configuration": "prospective_29",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_30",
+                  "configuration": "prospective_30",
+                  "label": true,
+                  "prediction": false,
+                  "score": 0.015625
+                }
+              ]
+            }
+          },
+          "score_roc": {
+            "auc": 0.7222222222222222,
+            "points": [
+              {
+                "threshold": 0.8750000000000001,
+                "tpr": 0.0,
+                "fpr": 0.0
+              },
+              {
+                "threshold": 0.875,
+                "tpr": 0.6666666666666666,
+                "fpr": 0.18518518518518517
+              },
+              {
+                "threshold": 0.3333333333333333,
+                "tpr": 0.6666666666666666,
+                "fpr": 0.2962962962962963
+              },
+              {
+                "threshold": 0.015625,
+                "tpr": 1.0,
+                "fpr": 1.0
+              }
+            ],
+            "positives": 3,
+            "negatives": 27
+          },
+          "deployed_exclusion_enabled": false
+        },
+        "landing_label": {
+          "metrics": {
+            "operating": {
+              "tp": 4,
+              "fp": 6,
+              "fn": 2,
+              "tn": 18,
+              "recall": 0.6666666666666666,
+              "false_positive_rate": 0.25,
+              "precision": 0.4,
+              "recall_wilson95": [
+                0.299993315138392,
+                0.9032285888942195
+              ],
+              "false_positive_rate_wilson95": [
+                0.11999366228595004,
+                0.44899444005154004
+              ],
+              "precision_wilson95": [
+                0.16818032970623614,
+                0.6873262302663417
+              ],
+              "cluster_bootstrap95": {
+                "recall": {
+                  "interval95": [
+                    0.25,
+                    1.0
+                  ],
+                  "defined_replicates": 1997,
+                  "total_replicates": 2000
+                },
+                "false_positive_rate": {
+                  "interval95": [
+                    0.08333333333333333,
+                    0.44
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                },
+                "precision": {
+                  "interval95": [
+                    0.1,
+                    0.75
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                }
+              },
+              "predictions": [
+                {
+                  "id": "prospective_01",
+                  "configuration": "prospective_01",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_02",
+                  "configuration": "prospective_02",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_03",
+                  "configuration": "prospective_03",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_04",
+                  "configuration": "prospective_04",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_05",
+                  "configuration": "prospective_05",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_06",
+                  "configuration": "prospective_06",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_07",
+                  "configuration": "prospective_07",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_08",
+                  "configuration": "prospective_08",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_09",
+                  "configuration": "prospective_09",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_10",
+                  "configuration": "prospective_10",
+                  "label": true,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_11",
+                  "configuration": "prospective_11",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_12",
+                  "configuration": "prospective_12",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_13",
+                  "configuration": "prospective_13",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_14",
+                  "configuration": "prospective_14",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_15",
+                  "configuration": "prospective_15",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_16",
+                  "configuration": "prospective_16",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_17",
+                  "configuration": "prospective_17",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_18",
+                  "configuration": "prospective_18",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_19",
+                  "configuration": "prospective_19",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_20",
+                  "configuration": "prospective_20",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_21",
+                  "configuration": "prospective_21",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_22",
+                  "configuration": "prospective_22",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_23",
+                  "configuration": "prospective_23",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_24",
+                  "configuration": "prospective_24",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_25",
+                  "configuration": "prospective_25",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_26",
+                  "configuration": "prospective_26",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_27",
+                  "configuration": "prospective_27",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_28",
+                  "configuration": "prospective_28",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_29",
+                  "configuration": "prospective_29",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_30",
+                  "configuration": "prospective_30",
+                  "label": true,
+                  "prediction": false,
+                  "score": 0.015625
+                }
+              ]
+            },
+            "notice": {
+              "tp": 4,
+              "fp": 6,
+              "fn": 2,
+              "tn": 18,
+              "recall": 0.6666666666666666,
+              "false_positive_rate": 0.25,
+              "precision": 0.4,
+              "recall_wilson95": [
+                0.299993315138392,
+                0.9032285888942195
+              ],
+              "false_positive_rate_wilson95": [
+                0.11999366228595004,
+                0.44899444005154004
+              ],
+              "precision_wilson95": [
+                0.16818032970623614,
+                0.6873262302663417
+              ],
+              "cluster_bootstrap95": {
+                "recall": {
+                  "interval95": [
+                    0.25,
+                    1.0
+                  ],
+                  "defined_replicates": 1997,
+                  "total_replicates": 2000
+                },
+                "false_positive_rate": {
+                  "interval95": [
+                    0.08333333333333333,
+                    0.44
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                },
+                "precision": {
+                  "interval95": [
+                    0.1,
+                    0.75
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                }
+              },
+              "predictions": [
+                {
+                  "id": "prospective_01",
+                  "configuration": "prospective_01",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_02",
+                  "configuration": "prospective_02",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_03",
+                  "configuration": "prospective_03",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_04",
+                  "configuration": "prospective_04",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_05",
+                  "configuration": "prospective_05",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_06",
+                  "configuration": "prospective_06",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_07",
+                  "configuration": "prospective_07",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_08",
+                  "configuration": "prospective_08",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_09",
+                  "configuration": "prospective_09",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_10",
+                  "configuration": "prospective_10",
+                  "label": true,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_11",
+                  "configuration": "prospective_11",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_12",
+                  "configuration": "prospective_12",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_13",
+                  "configuration": "prospective_13",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_14",
+                  "configuration": "prospective_14",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_15",
+                  "configuration": "prospective_15",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_16",
+                  "configuration": "prospective_16",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_17",
+                  "configuration": "prospective_17",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_18",
+                  "configuration": "prospective_18",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_19",
+                  "configuration": "prospective_19",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_20",
+                  "configuration": "prospective_20",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_21",
+                  "configuration": "prospective_21",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_22",
+                  "configuration": "prospective_22",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_23",
+                  "configuration": "prospective_23",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_24",
+                  "configuration": "prospective_24",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_25",
+                  "configuration": "prospective_25",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_26",
+                  "configuration": "prospective_26",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_27",
+                  "configuration": "prospective_27",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_28",
+                  "configuration": "prospective_28",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_29",
+                  "configuration": "prospective_29",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_30",
+                  "configuration": "prospective_30",
+                  "label": true,
+                  "prediction": false,
+                  "score": 0.015625
+                }
+              ]
+            },
+            "exceeded": {
+              "tp": 4,
+              "fp": 2,
+              "fn": 2,
+              "tn": 22,
+              "recall": 0.6666666666666666,
+              "false_positive_rate": 0.08333333333333333,
+              "precision": 0.6666666666666666,
+              "recall_wilson95": [
+                0.299993315138392,
+                0.9032285888942195
+              ],
+              "false_positive_rate_wilson95": [
+                0.023158815297043306,
+                0.25848802193210685
+              ],
+              "precision_wilson95": [
+                0.299993315138392,
+                0.9032285888942195
+              ],
+              "cluster_bootstrap95": {
+                "recall": {
+                  "interval95": [
+                    0.25,
+                    1.0
+                  ],
+                  "defined_replicates": 1997,
+                  "total_replicates": 2000
+                },
+                "false_positive_rate": {
+                  "interval95": [
+                    0.0,
+                    0.20833333333333334
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                },
+                "precision": {
+                  "interval95": [
+                    0.25,
+                    1.0
+                  ],
+                  "defined_replicates": 1998,
+                  "total_replicates": 2000
+                }
+              },
+              "predictions": [
+                {
+                  "id": "prospective_01",
+                  "configuration": "prospective_01",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_02",
+                  "configuration": "prospective_02",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_03",
+                  "configuration": "prospective_03",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_04",
+                  "configuration": "prospective_04",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_05",
+                  "configuration": "prospective_05",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_06",
+                  "configuration": "prospective_06",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_07",
+                  "configuration": "prospective_07",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_08",
+                  "configuration": "prospective_08",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_09",
+                  "configuration": "prospective_09",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_10",
+                  "configuration": "prospective_10",
+                  "label": true,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_11",
+                  "configuration": "prospective_11",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_12",
+                  "configuration": "prospective_12",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_13",
+                  "configuration": "prospective_13",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_14",
+                  "configuration": "prospective_14",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_15",
+                  "configuration": "prospective_15",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_16",
+                  "configuration": "prospective_16",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_17",
+                  "configuration": "prospective_17",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_18",
+                  "configuration": "prospective_18",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_19",
+                  "configuration": "prospective_19",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_20",
+                  "configuration": "prospective_20",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_21",
+                  "configuration": "prospective_21",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_22",
+                  "configuration": "prospective_22",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_23",
+                  "configuration": "prospective_23",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_24",
+                  "configuration": "prospective_24",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_25",
+                  "configuration": "prospective_25",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_26",
+                  "configuration": "prospective_26",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.9583333333333334
+                },
+                {
+                  "id": "prospective_27",
+                  "configuration": "prospective_27",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_28",
+                  "configuration": "prospective_28",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_29",
+                  "configuration": "prospective_29",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.015625
+                },
+                {
+                  "id": "prospective_30",
+                  "configuration": "prospective_30",
+                  "label": true,
+                  "prediction": false,
+                  "score": 0.015625
+                }
+              ]
+            }
+          },
+          "score_roc": {
+            "auc": 0.7638888888888888,
+            "points": [
+              {
+                "threshold": 0.9583333333333335,
+                "tpr": 0.0,
+                "fpr": 0.0
+              },
+              {
+                "threshold": 0.9583333333333334,
+                "tpr": 0.6666666666666666,
+                "fpr": 0.08333333333333333
+              },
+              {
+                "threshold": 0.375,
+                "tpr": 0.6666666666666666,
+                "fpr": 0.25
+              },
+              {
+                "threshold": 0.015625,
+                "tpr": 1.0,
+                "fpr": 1.0
+              }
+            ],
+            "positives": 6,
+            "negatives": 24
+          },
+          "deployed_exclusion_enabled": false
+        }
+      },
+      "any_output": {
+        "operating": {
+          "tp": 4,
+          "fp": 6,
+          "fn": 2,
+          "tn": 18,
+          "recall": 0.6666666666666666,
+          "false_positive_rate": 0.25,
+          "precision": 0.4,
+          "recall_wilson95": [
+            0.299993315138392,
+            0.9032285888942195
+          ],
+          "false_positive_rate_wilson95": [
+            0.11999366228595004,
+            0.44899444005154004
+          ],
+          "precision_wilson95": [
+            0.16818032970623614,
+            0.6873262302663417
+          ]
+        },
+        "notice": {
+          "tp": 4,
+          "fp": 6,
+          "fn": 2,
+          "tn": 18,
+          "recall": 0.6666666666666666,
+          "false_positive_rate": 0.25,
+          "precision": 0.4,
+          "recall_wilson95": [
+            0.299993315138392,
+            0.9032285888942195
+          ],
+          "false_positive_rate_wilson95": [
+            0.11999366228595004,
+            0.44899444005154004
+          ],
+          "precision_wilson95": [
+            0.16818032970623614,
+            0.6873262302663417
+          ]
+        },
+        "exceeded": {
+          "tp": 4,
+          "fp": 5,
+          "fn": 2,
+          "tn": 19,
+          "recall": 0.6666666666666666,
+          "false_positive_rate": 0.20833333333333334,
+          "precision": 0.4444444444444444,
+          "recall_wilson95": [
+            0.299993315138392,
+            0.9032285888942195
+          ],
+          "false_positive_rate_wilson95": [
+            0.09244825352851857,
+            0.40470453253188665
+          ],
+          "precision_wilson95": [
+            0.18877852109766452,
+            0.733348706504507
+          ]
+        }
+      }
+    },
+    "crossflow": {
+      "outputs": {
+        "apogee_label": {
+          "metrics": {
+            "operating": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 29,
+              "recall": 0.0,
+              "false_positive_rate": 0.0,
+              "precision": null,
+              "recall_wilson95": [
+                0.0,
+                0.7934506856227626
+              ],
+              "false_positive_rate_wilson95": [
+                0.0,
+                0.11696979849974075
+              ],
+              "precision_wilson95": null,
+              "cluster_bootstrap95": {
+                "recall": {
+                  "interval95": [
+                    0.0,
+                    0.0
+                  ],
+                  "defined_replicates": 1287,
+                  "total_replicates": 2000
+                },
+                "false_positive_rate": {
+                  "interval95": [
+                    0.0,
+                    0.0
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                },
+                "precision": {
+                  "interval95": null,
+                  "defined_replicates": 0,
+                  "total_replicates": 2000
+                }
+              },
+              "predictions": [
+                {
+                  "id": "prospective_01",
+                  "configuration": "prospective_01",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_02",
+                  "configuration": "prospective_02",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_03",
+                  "configuration": "prospective_03",
+                  "label": true,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_04",
+                  "configuration": "prospective_04",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_05",
+                  "configuration": "prospective_05",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_06",
+                  "configuration": "prospective_06",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_07",
+                  "configuration": "prospective_07",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_08",
+                  "configuration": "prospective_08",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_09",
+                  "configuration": "prospective_09",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_10",
+                  "configuration": "prospective_10",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_11",
+                  "configuration": "prospective_11",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_12",
+                  "configuration": "prospective_12",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_13",
+                  "configuration": "prospective_13",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_14",
+                  "configuration": "prospective_14",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_15",
+                  "configuration": "prospective_15",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_16",
+                  "configuration": "prospective_16",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_17",
+                  "configuration": "prospective_17",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_18",
+                  "configuration": "prospective_18",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_19",
+                  "configuration": "prospective_19",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_20",
+                  "configuration": "prospective_20",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_21",
+                  "configuration": "prospective_21",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_22",
+                  "configuration": "prospective_22",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_23",
+                  "configuration": "prospective_23",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_24",
+                  "configuration": "prospective_24",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_25",
+                  "configuration": "prospective_25",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_26",
+                  "configuration": "prospective_26",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_27",
+                  "configuration": "prospective_27",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_28",
+                  "configuration": "prospective_28",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_29",
+                  "configuration": "prospective_29",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_30",
+                  "configuration": "prospective_30",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                }
+              ]
+            },
+            "notice": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 29,
+              "recall": 0.0,
+              "false_positive_rate": 0.0,
+              "precision": null,
+              "recall_wilson95": [
+                0.0,
+                0.7934506856227626
+              ],
+              "false_positive_rate_wilson95": [
+                0.0,
+                0.11696979849974075
+              ],
+              "precision_wilson95": null,
+              "cluster_bootstrap95": {
+                "recall": {
+                  "interval95": [
+                    0.0,
+                    0.0
+                  ],
+                  "defined_replicates": 1287,
+                  "total_replicates": 2000
+                },
+                "false_positive_rate": {
+                  "interval95": [
+                    0.0,
+                    0.0
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                },
+                "precision": {
+                  "interval95": null,
+                  "defined_replicates": 0,
+                  "total_replicates": 2000
+                }
+              },
+              "predictions": [
+                {
+                  "id": "prospective_01",
+                  "configuration": "prospective_01",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_02",
+                  "configuration": "prospective_02",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_03",
+                  "configuration": "prospective_03",
+                  "label": true,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_04",
+                  "configuration": "prospective_04",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_05",
+                  "configuration": "prospective_05",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_06",
+                  "configuration": "prospective_06",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_07",
+                  "configuration": "prospective_07",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_08",
+                  "configuration": "prospective_08",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_09",
+                  "configuration": "prospective_09",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_10",
+                  "configuration": "prospective_10",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_11",
+                  "configuration": "prospective_11",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_12",
+                  "configuration": "prospective_12",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_13",
+                  "configuration": "prospective_13",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_14",
+                  "configuration": "prospective_14",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_15",
+                  "configuration": "prospective_15",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_16",
+                  "configuration": "prospective_16",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_17",
+                  "configuration": "prospective_17",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_18",
+                  "configuration": "prospective_18",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_19",
+                  "configuration": "prospective_19",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_20",
+                  "configuration": "prospective_20",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_21",
+                  "configuration": "prospective_21",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_22",
+                  "configuration": "prospective_22",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_23",
+                  "configuration": "prospective_23",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_24",
+                  "configuration": "prospective_24",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_25",
+                  "configuration": "prospective_25",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_26",
+                  "configuration": "prospective_26",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_27",
+                  "configuration": "prospective_27",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_28",
+                  "configuration": "prospective_28",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_29",
+                  "configuration": "prospective_29",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_30",
+                  "configuration": "prospective_30",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                }
+              ]
+            },
+            "exceeded": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 29,
+              "recall": 0.0,
+              "false_positive_rate": 0.0,
+              "precision": null,
+              "recall_wilson95": [
+                0.0,
+                0.7934506856227626
+              ],
+              "false_positive_rate_wilson95": [
+                0.0,
+                0.11696979849974075
+              ],
+              "precision_wilson95": null,
+              "cluster_bootstrap95": {
+                "recall": {
+                  "interval95": [
+                    0.0,
+                    0.0
+                  ],
+                  "defined_replicates": 1287,
+                  "total_replicates": 2000
+                },
+                "false_positive_rate": {
+                  "interval95": [
+                    0.0,
+                    0.0
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                },
+                "precision": {
+                  "interval95": null,
+                  "defined_replicates": 0,
+                  "total_replicates": 2000
+                }
+              },
+              "predictions": [
+                {
+                  "id": "prospective_01",
+                  "configuration": "prospective_01",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_02",
+                  "configuration": "prospective_02",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_03",
+                  "configuration": "prospective_03",
+                  "label": true,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_04",
+                  "configuration": "prospective_04",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_05",
+                  "configuration": "prospective_05",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_06",
+                  "configuration": "prospective_06",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_07",
+                  "configuration": "prospective_07",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_08",
+                  "configuration": "prospective_08",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_09",
+                  "configuration": "prospective_09",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_10",
+                  "configuration": "prospective_10",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_11",
+                  "configuration": "prospective_11",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_12",
+                  "configuration": "prospective_12",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_13",
+                  "configuration": "prospective_13",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_14",
+                  "configuration": "prospective_14",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_15",
+                  "configuration": "prospective_15",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_16",
+                  "configuration": "prospective_16",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_17",
+                  "configuration": "prospective_17",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_18",
+                  "configuration": "prospective_18",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_19",
+                  "configuration": "prospective_19",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_20",
+                  "configuration": "prospective_20",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_21",
+                  "configuration": "prospective_21",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_22",
+                  "configuration": "prospective_22",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_23",
+                  "configuration": "prospective_23",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_24",
+                  "configuration": "prospective_24",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_25",
+                  "configuration": "prospective_25",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_26",
+                  "configuration": "prospective_26",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_27",
+                  "configuration": "prospective_27",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_28",
+                  "configuration": "prospective_28",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_29",
+                  "configuration": "prospective_29",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                },
+                {
+                  "id": "prospective_30",
+                  "configuration": "prospective_30",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.010869565217391304
+                }
+              ]
+            }
+          },
+          "score_roc": {
+            "auc": 0.5,
+            "points": [
+              {
+                "threshold": 0.010869565217391306,
+                "tpr": 0.0,
+                "fpr": 0.0
+              },
+              {
+                "threshold": 0.010869565217391304,
+                "tpr": 1.0,
+                "fpr": 1.0
+              }
+            ],
+            "positives": 1,
+            "negatives": 29
+          },
+          "deployed_exclusion_enabled": false
+        },
+        "landing_label": {
+          "metrics": {
+            "operating": {
+              "tp": 1,
+              "fp": 29,
+              "fn": 0,
+              "tn": 0,
+              "recall": 1.0,
+              "false_positive_rate": 1.0,
+              "precision": 0.03333333333333333,
+              "recall_wilson95": [
+                0.20654931437723745,
+                1.0
+              ],
+              "false_positive_rate_wilson95": [
+                0.8830302015002593,
+                1.0
+              ],
+              "precision_wilson95": [
+                0.005908590381612455,
+                0.16670390991409173
+              ],
+              "cluster_bootstrap95": {
+                "recall": {
+                  "interval95": [
+                    1.0,
+                    1.0
+                  ],
+                  "defined_replicates": 1279,
+                  "total_replicates": 2000
+                },
+                "false_positive_rate": {
+                  "interval95": [
+                    1.0,
+                    1.0
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                },
+                "precision": {
+                  "interval95": [
+                    0.0,
+                    0.1
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                }
+              },
+              "predictions": [
+                {
+                  "id": "prospective_01",
+                  "configuration": "prospective_01",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_02",
+                  "configuration": "prospective_02",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_03",
+                  "configuration": "prospective_03",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_04",
+                  "configuration": "prospective_04",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_05",
+                  "configuration": "prospective_05",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_06",
+                  "configuration": "prospective_06",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_07",
+                  "configuration": "prospective_07",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_08",
+                  "configuration": "prospective_08",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_09",
+                  "configuration": "prospective_09",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_10",
+                  "configuration": "prospective_10",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_11",
+                  "configuration": "prospective_11",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_12",
+                  "configuration": "prospective_12",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_13",
+                  "configuration": "prospective_13",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_14",
+                  "configuration": "prospective_14",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_15",
+                  "configuration": "prospective_15",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_16",
+                  "configuration": "prospective_16",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_17",
+                  "configuration": "prospective_17",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_18",
+                  "configuration": "prospective_18",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_19",
+                  "configuration": "prospective_19",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_20",
+                  "configuration": "prospective_20",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_21",
+                  "configuration": "prospective_21",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_22",
+                  "configuration": "prospective_22",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_23",
+                  "configuration": "prospective_23",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_24",
+                  "configuration": "prospective_24",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_25",
+                  "configuration": "prospective_25",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_26",
+                  "configuration": "prospective_26",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_27",
+                  "configuration": "prospective_27",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_28",
+                  "configuration": "prospective_28",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_29",
+                  "configuration": "prospective_29",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_30",
+                  "configuration": "prospective_30",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                }
+              ]
+            },
+            "notice": {
+              "tp": 1,
+              "fp": 29,
+              "fn": 0,
+              "tn": 0,
+              "recall": 1.0,
+              "false_positive_rate": 1.0,
+              "precision": 0.03333333333333333,
+              "recall_wilson95": [
+                0.20654931437723745,
+                1.0
+              ],
+              "false_positive_rate_wilson95": [
+                0.8830302015002593,
+                1.0
+              ],
+              "precision_wilson95": [
+                0.005908590381612455,
+                0.16670390991409173
+              ],
+              "cluster_bootstrap95": {
+                "recall": {
+                  "interval95": [
+                    1.0,
+                    1.0
+                  ],
+                  "defined_replicates": 1279,
+                  "total_replicates": 2000
+                },
+                "false_positive_rate": {
+                  "interval95": [
+                    1.0,
+                    1.0
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                },
+                "precision": {
+                  "interval95": [
+                    0.0,
+                    0.1
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                }
+              },
+              "predictions": [
+                {
+                  "id": "prospective_01",
+                  "configuration": "prospective_01",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_02",
+                  "configuration": "prospective_02",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_03",
+                  "configuration": "prospective_03",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_04",
+                  "configuration": "prospective_04",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_05",
+                  "configuration": "prospective_05",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_06",
+                  "configuration": "prospective_06",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_07",
+                  "configuration": "prospective_07",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_08",
+                  "configuration": "prospective_08",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_09",
+                  "configuration": "prospective_09",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_10",
+                  "configuration": "prospective_10",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_11",
+                  "configuration": "prospective_11",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_12",
+                  "configuration": "prospective_12",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_13",
+                  "configuration": "prospective_13",
+                  "label": true,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_14",
+                  "configuration": "prospective_14",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_15",
+                  "configuration": "prospective_15",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_16",
+                  "configuration": "prospective_16",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_17",
+                  "configuration": "prospective_17",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_18",
+                  "configuration": "prospective_18",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_19",
+                  "configuration": "prospective_19",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_20",
+                  "configuration": "prospective_20",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_21",
+                  "configuration": "prospective_21",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_22",
+                  "configuration": "prospective_22",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_23",
+                  "configuration": "prospective_23",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_24",
+                  "configuration": "prospective_24",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_25",
+                  "configuration": "prospective_25",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_26",
+                  "configuration": "prospective_26",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_27",
+                  "configuration": "prospective_27",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_28",
+                  "configuration": "prospective_28",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_29",
+                  "configuration": "prospective_29",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_30",
+                  "configuration": "prospective_30",
+                  "label": false,
+                  "prediction": true,
+                  "score": 0.011627906976744186
+                }
+              ]
+            },
+            "exceeded": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 29,
+              "recall": 0.0,
+              "false_positive_rate": 0.0,
+              "precision": null,
+              "recall_wilson95": [
+                0.0,
+                0.7934506856227626
+              ],
+              "false_positive_rate_wilson95": [
+                0.0,
+                0.11696979849974075
+              ],
+              "precision_wilson95": null,
+              "cluster_bootstrap95": {
+                "recall": {
+                  "interval95": [
+                    0.0,
+                    0.0
+                  ],
+                  "defined_replicates": 1279,
+                  "total_replicates": 2000
+                },
+                "false_positive_rate": {
+                  "interval95": [
+                    0.0,
+                    0.0
+                  ],
+                  "defined_replicates": 2000,
+                  "total_replicates": 2000
+                },
+                "precision": {
+                  "interval95": null,
+                  "defined_replicates": 0,
+                  "total_replicates": 2000
+                }
+              },
+              "predictions": [
+                {
+                  "id": "prospective_01",
+                  "configuration": "prospective_01",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_02",
+                  "configuration": "prospective_02",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_03",
+                  "configuration": "prospective_03",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_04",
+                  "configuration": "prospective_04",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_05",
+                  "configuration": "prospective_05",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_06",
+                  "configuration": "prospective_06",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_07",
+                  "configuration": "prospective_07",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_08",
+                  "configuration": "prospective_08",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_09",
+                  "configuration": "prospective_09",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_10",
+                  "configuration": "prospective_10",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_11",
+                  "configuration": "prospective_11",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_12",
+                  "configuration": "prospective_12",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_13",
+                  "configuration": "prospective_13",
+                  "label": true,
+                  "prediction": false,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_14",
+                  "configuration": "prospective_14",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_15",
+                  "configuration": "prospective_15",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_16",
+                  "configuration": "prospective_16",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_17",
+                  "configuration": "prospective_17",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_18",
+                  "configuration": "prospective_18",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_19",
+                  "configuration": "prospective_19",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_20",
+                  "configuration": "prospective_20",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_21",
+                  "configuration": "prospective_21",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_22",
+                  "configuration": "prospective_22",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_23",
+                  "configuration": "prospective_23",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_24",
+                  "configuration": "prospective_24",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_25",
+                  "configuration": "prospective_25",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_26",
+                  "configuration": "prospective_26",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.375
+                },
+                {
+                  "id": "prospective_27",
+                  "configuration": "prospective_27",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_28",
+                  "configuration": "prospective_28",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_29",
+                  "configuration": "prospective_29",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                },
+                {
+                  "id": "prospective_30",
+                  "configuration": "prospective_30",
+                  "label": false,
+                  "prediction": false,
+                  "score": 0.011627906976744186
+                }
+              ]
+            }
+          },
+          "score_roc": {
+            "auc": 0.8448275862068966,
+            "points": [
+              {
+                "threshold": 0.37500000000000006,
+                "tpr": 0.0,
+                "fpr": 0.0
+              },
+              {
+                "threshold": 0.375,
+                "tpr": 1.0,
+                "fpr": 0.3103448275862069
+              },
+              {
+                "threshold": 0.011627906976744186,
+                "tpr": 1.0,
+                "fpr": 1.0
+              }
+            ],
+            "positives": 1,
+            "negatives": 29
+          },
+          "deployed_exclusion_enabled": false
+        }
+      },
+      "any_output": {
+        "operating": {
+          "tp": 2,
+          "fp": 28,
+          "fn": 0,
+          "tn": 0,
+          "recall": 1.0,
+          "false_positive_rate": 1.0,
+          "precision": 0.06666666666666667,
+          "recall_wilson95": [
+            0.34238022750665303,
+            1.0
+          ],
+          "false_positive_rate_wilson95": [
+            0.8793566952341543,
+            0.9999999999999998
+          ],
+          "precision_wilson95": [
+            0.018477023791270378,
+            0.2132345836261692
+          ]
+        },
+        "notice": {
+          "tp": 2,
+          "fp": 28,
+          "fn": 0,
+          "tn": 0,
+          "recall": 1.0,
+          "false_positive_rate": 1.0,
+          "precision": 0.06666666666666667,
+          "recall_wilson95": [
+            0.34238022750665303,
+            1.0
+          ],
+          "false_positive_rate_wilson95": [
+            0.8793566952341543,
+            0.9999999999999998
+          ],
+          "precision_wilson95": [
+            0.018477023791270378,
+            0.2132345836261692
+          ]
+        },
+        "exceeded": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "tn": 28,
+          "recall": 0.0,
+          "false_positive_rate": 0.0,
+          "precision": null,
+          "recall_wilson95": [
+            0.0,
+            0.6576197724933469
+          ],
+          "false_positive_rate_wilson95": [
+            1.3877787807814457e-17,
+            0.12064330476584563
+          ],
+          "precision_wilson95": null
+        }
+      }
+    }
+  },
+  "sha256": "194d32311a1c7081d76fbe9fc8d36da4b0648dacfe33d3885422b795c150c4f8"
+}

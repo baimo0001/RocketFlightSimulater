@@ -83,6 +83,10 @@ class FlightDynamics:
             mass.mass_flow_kg_s,nozzle,
             settings['pitch_damping_factor'],settings['jet_damping_factor'])
         natural=rotation.natural_frequency_rad_s
+        if hasattr(models.aerodynamics, 'normal_stiffness_components'):
+            tangent = models.aerodynamics.normal_stiffness_components(mach, reynolds, alpha)
+            stiffness = q*self.area*sum(gradient*(position-mass.cg_m) for gradient, position in tangent)
+            natural = max(natural, math.sqrt(abs(stiffness)/mass.inertia_kg_m2))
         if not on_rail and not deployed:
             if self.mode=='B':
                 dae,dan,dau=wn*au-wu*an,wu*ae-we*au,we*an-wn*ae

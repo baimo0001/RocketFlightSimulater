@@ -62,7 +62,9 @@ _TRIAL_COLUMNS = (
     'deployment_speed_m_s','deployment_airspeed_m_s','deployment_flight_path_angle_deg',
     'main_deployment_speed_m_s','main_deployment_airspeed_m_s','main_deployment_flight_path_angle_deg',
     'deployment_apogee_offset_s',
-    'model_flags','launch_flags',
+    'alpha_over_5_duration_s','lateral_impulse_proxy_pa_s',
+    'alpha_over_5_all_duration_s','lateral_impulse_proxy_all_pa_s',
+    'model_flags','launch_flags','scope_flags','error_flags',
 )
 _COLOR = "#087f8c"
 _ACCENT = "#b27626"

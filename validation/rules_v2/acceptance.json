@@ -1,0 +1,15 @@
+{
+  "crossflow_adoption_passed": false,
+  "prospective_warning_targets_passed": false,
+  "enable_crossflow_by_default": false,
+  "release_1_7_0": false,
+  "convergence_relative_differences": {
+    "apogee_m": 1.567771460879853e-07,
+    "distance_m": 1.8179638274059582e-07,
+    "alpha_over_5_duration_s": 1.9157357194932167e-05,
+    "lateral_impulse_proxy_pa_s": 0.0002538727965039323
+  },
+  "max_rotation_step_over_period": 0.04950000000424302,
+  "tutorial_valid_fraction": 1.0,
+  "rules_sha256": "9afb82edee61bfce07210c8d047255e05b313d933ee84c9a3033a70ae41a409e"
+}

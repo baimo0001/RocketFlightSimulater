@@ -1,0 +1,22 @@
+{
+  "data_kind": "synthetic",
+  "fitted_k": 1.29911293,
+  "expected_k": 1.3,
+  "k_absolute_difference": 0.0008870700000001008,
+  "calibrated_project": "calibration/project.json",
+  "overlay": "calibration/calibration.png",
+  "dispersion_report": "dispersion/report.html",
+  "trials_completed": 48,
+  "valid_landings": 48,
+  "diagnostic_landings": 0,
+  "numerical_landings": 48,
+  "raw_thrust_points": 351,
+  "valid_fraction": 1.0,
+  "diagnostic_case": {
+    "report": "diagnostic/report.html",
+    "numerical_landings": 48,
+    "valid_landings": 48,
+    "invalid_model": 0,
+    "warned": 48
+  }
+}

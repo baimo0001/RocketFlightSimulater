@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import numpy as np
-from rocket.launch_rules import default_profile, evaluate_rules
+from rocket.launch_rules import legacy_profile as default_profile, evaluate_rules
 
 
 def _diagnostic_case(task):

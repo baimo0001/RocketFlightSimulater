@@ -13,6 +13,7 @@ from .geometry import body_radius, contraction, nose_cp, body_wetted_area
 
 
 AERO_DEFAULTS = {
+    'crossflow_enabled': False,  # Opt-in until the paired adoption gate passes.
     'drag_model': 'constant',  # Missing fields in a schema-1 file retain its old physics.
     'drag_scale': 1.,
     'drag_scale_std': None,
@@ -263,7 +264,11 @@ class GeometryDrag(ConstantDrag):
 
 
 def Aerodynamics(project):
-    return GeometryDrag(project) if project['body'].get('drag_model', 'constant') == 'geometry' else ConstantDrag(project)
+    base = GeometryDrag(project) if project['body'].get('drag_model', 'constant') == 'geometry' else ConstantDrag(project)
+    if project['body'].get('crossflow_enabled', False):
+        from .crossflow import BodyLift
+        return BodyLift(base, project['body'])
+    return base
 
 
 def aerodynamic_curve(project, max_mach=2., points=201, powered=False):

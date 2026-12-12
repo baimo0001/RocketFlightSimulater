@@ -1,0 +1,31 @@
+{
+  "rules_sha256": "9afb82edee61bfce07210c8d047255e05b313d933ee84c9a3033a70ae41a409e",
+  "prospective_sha256": "194d32311a1c7081d76fbe9fc8d36da4b0648dacfe33d3885422b795c150c4f8",
+  "models": {
+    "legacy": {
+      "apogee_label": {
+        "enabled": false,
+        "prospective_precision": 0.2857142857142857,
+        "basis": "Both nested LOCO and frozen prospective precision >= 0.90"
+      },
+      "landing_label": {
+        "enabled": false,
+        "prospective_precision": 0.6666666666666666,
+        "basis": "Both nested LOCO and frozen prospective precision >= 0.90"
+      }
+    },
+    "crossflow": {
+      "apogee_label": {
+        "enabled": false,
+        "prospective_precision": null,
+        "basis": "Both nested LOCO and frozen prospective precision >= 0.90"
+      },
+      "landing_label": {
+        "enabled": false,
+        "prospective_precision": null,
+        "basis": "Both nested LOCO and frozen prospective precision >= 0.90"
+      }
+    }
+  },
+  "sha256": "8a9b95bddbc1baf0904af70a5fd3a6024f0bb71c31516268c3b9fefa91fcaa4d"
+}

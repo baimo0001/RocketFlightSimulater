@@ -1,0 +1,28 @@
+{
+  "python": "3.13.17",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "matplotlib": "3.10.3",
+  "full_suite": {
+    "command": "python -m tools.ci_tests",
+    "exit_code": 0,
+    "tests": 208,
+    "skipped": 2
+  },
+  "subsequent_checks": [
+    "8 launch-rule migration tests passed",
+    "1 rule-editor GUI test passed"
+  ],
+  "numerical_matrix": {
+    "command": "python validate_matrix.py",
+    "cases": 16,
+    "result": "passed"
+  },
+  "grouped_regeneration": {
+    "command": "python -m tools.check_rules_baseline --workers 4",
+    "cases": 180,
+    "result": "passed"
+  },
+  "prospective_integrity": "re-evaluated unchanged frozen rules; fingerprint checks passed",
+  "meaning": "Software regression and numerical checks only; model adoption and warning-accuracy targets failed."
+}

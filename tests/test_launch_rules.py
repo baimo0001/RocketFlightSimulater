@@ -5,14 +5,14 @@ from pathlib import Path
 import tempfile
 import unittest
 from rocket.launch_rules import (METRICS, default_profile, evaluate_rules, validate_profile,
-                                 calibration_envelope, calibration_extrapolation)
+                                 calibration_envelope, calibration_extrapolation, legacy_profile, migrate_profile)
 from rocket.project import ProjectError, default_project, save_project, load_project, validate_project
 
 
 class LaunchRulesTests(unittest.TestCase):
     def test_comparator_boundaries_and_warning_failure_order(self):
         for comparison, expected in [('<','pass'), ('<=','warning'), ('>','pass'), ('>=','warning')]:
-            profile=default_profile(); row=profile['rules'][0]
+            profile=legacy_profile(); row=profile['rules'][0]
             row.update(operator=comparison,warning=10.,failure=5. if comparison[0]=='<' else 15.)
             profile['rules']=[row];validate_profile(profile)
             self.assertEqual(evaluate_rules({row['metric']:10.,'rail_exit_speed_m_s':20.},profile)[0]['severity'],expected)
@@ -22,17 +22,39 @@ class LaunchRulesTests(unittest.TestCase):
             with self.assertRaises(ProjectError):validate_profile(profile)
 
     def test_profile_validation_persistence_and_legacy_migration(self):
-        p=default_project();p['site_rules']['name']='试验场甲';p['site_rules']['rules'][1]['warning']=18.
+        p=default_project();p['site_rules']['name']='试验场甲';p['site_rules']['rules'][1]['threshold']=18.
         with tempfile.TemporaryDirectory() as directory:
             target=Path(directory)/'p.json';save_project(p,target)
             self.assertEqual(load_project(target)['site_rules'],p['site_rules'])
             del p['site_rules'];target.write_text(json.dumps(p))
             self.assertEqual(load_project(target)['site_rules'],default_profile())
-        for key,value in [('metric','unknown'),('operator','!='),('warning',float('nan')),('enabled',1),('id','')]:
+        for key,value in [('metric','unknown'),('operator','!='),('threshold',float('nan')),('enabled',1),('id',''),('category','error_warning'),('severity','unknown')]:
             profile=default_profile();profile['rules'][0][key]=value
             with self.subTest(key=key),self.assertRaises(ProjectError):validate_profile(profile)
         profile=default_profile();profile['rules'].append(copy.deepcopy(profile['rules'][0]))
         with self.assertRaises(ProjectError):validate_profile(profile)
+
+    def test_scope_and_safety_v2_boundary_and_old_limits_migrate(self):
+        profile=default_profile()
+        for rule in profile['rules']:
+            single={**profile,'rules':[rule]}
+            for delta in (-1e-5,0.,1e-5):
+                value=rule['threshold']+delta
+                result=evaluate_rules({rule['metric']:value,'rail_exit_speed_m_s':value if rule['metric']=='rail_exit_speed_m_s' else 20.},single)[0]
+                from rocket.launch_rules import OPERATORS
+                self.assertEqual(result['severity'],rule['severity'] if OPERATORS[rule['operator']](value,rule['threshold']) else 'pass')
+        legacy=legacy_profile();legacy['rules'][1]['warning']=18.
+        migrated=migrate_profile(legacy)
+        self.assertEqual(next(r['threshold'] for r in migrated['rules'] if r['id']=='rail_speed_warning'),18.)
+        self.assertFalse(any(r['id'].startswith('empirical_') for r in migrated['rules']))
+        self.assertTrue(all(r['severity']=='warning' for r in migrated['rules'] if r['category']=='scope'))
+        legacy['notice']='自定义场地说明'
+        legacy['rules'][0]['id']='empirical_custom_safety'
+        migrated=migrate_profile(legacy)
+        self.assertTrue(migrated['notice'].startswith('自定义场地说明'))
+        self.assertTrue(any(r['id']=='empirical_custom_safety_warning' for r in migrated['rules']))
+        legacy=legacy_profile();legacy['rules']=[legacy['rules'][-1]]
+        self.assertEqual(validate_profile(migrate_profile(legacy))['rules'],[])
 
     def test_missing_events_and_calibration_extrapolation_are_visible(self):
         rows=evaluate_rules({},default_profile(),status='no_liftoff')

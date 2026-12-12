@@ -1,2 +1,7 @@
 # ORK fixtures may be XML or ZIP; preserve native export bytes for SHA-256 checks.
 tests/fixtures/ork/*.ork -text
+validation/rules_v2/*.json linguist-generated=true
+validation/rules_v2/*.csv linguist-generated=true
+# Keep upstream records byte-stable, including the motor files' original spaces.
+validation/rules_v2/public_sources/* -text
+validation/rules_v2/public_sources/*.eng whitespace=-blank-at-eol

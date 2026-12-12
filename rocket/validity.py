@@ -45,24 +45,29 @@ FLAG_LABELS.update({row['id']:row['message'] for row in default_profile()['rules
 
 def assess(summary, status, attitude_mode, altitude_exceeded=False, project=None):
     """The same declarative rules drive single-flight UI, CSV and MC eligibility."""
-    from .launch_rules import evaluate_rules, calibration_extrapolation
-    profile = project['site_rules'] if project is not None else default_profile()
+    from .launch_rules import evaluate_rules, calibration_extrapolation, migrate_profile
+    from .error_warnings import evaluate_error_warnings
+    profile = migrate_profile(project['site_rules']) if project is not None else default_profile()
     rules = evaluate_rules(summary, profile, status)
     rules += calibration_extrapolation(summary, (project or {}).get('flight_calibration'))
+    rules += evaluate_error_warnings(summary,project,status,attitude_mode)
     if altitude_exceeded:
-        rules.append(dict(id='altitude_range_exceeded', category='validity', metric='apogee_m',
+        rules.append(dict(id='altitude_range_exceeded', category='scope', metric='apogee_m',
                           value=summary.get('apogee_m'), severity='fail', threshold=None,
                           message='超出大气高度范围'))
     margin = summary.get('minimum_static_margin_cal')
     if margin is not None and margin <= 0:
-        rules.append(dict(id='nonpositive_static_margin', category='validity', metric='minimum_static_margin_cal',
+        rules.append(dict(id='nonpositive_static_margin', category='safety', metric='minimum_static_margin_cal',
                           value=margin, severity='fail', threshold=0., operator='<=', message='最小静稳定裕度非正'))
     active = [r for r in rules if r['severity'] in ('warning', 'fail')]
-    model_flags = [r['id'] for r in active if r['category']=='validity']
+    model_flags = [r['id'] for r in active if r['category'] in ('scope','error_warning') and r['severity']=='fail']
+    scope_flags = [r['id'] for r in active if r['category']=='scope']
+    error_flags = [r['id'] for r in active if r['category']=='error_warning']
     launch_flags = [r['id'] for r in active if r['category']=='safety']
     safety_pass = not any(r['category']=='safety' and r['severity']=='fail' for r in rules)
     return dict(model_valid=not model_flags, safety_pass=safety_pass,
                 overall_pass=not model_flags and safety_pass, model_flags=model_flags, launch_flags=launch_flags,
+                scope_flags=scope_flags,error_flags=error_flags,
                 rules=rules, profile_name=profile['name'], profile_notice=profile['notice'],
                 attitude_mode=attitude_mode)
 
@@ -114,10 +119,10 @@ def flight_lines(summary, assessment):
 def summarize_diagnostics(rows):
     """Count every computed trial, including extrapolated/non-landed trials."""
     computed = [r for r in rows if r.get('assessment')]
-    counts = {kind: {} for kind in ('model_flags', 'launch_flags')}
+    counts = {kind: {} for kind in ('model_flags', 'launch_flags','scope_flags','error_flags')}
     for row in computed:
         for kind in counts:
-            for flag in row['assessment'][kind]:
+            for flag in row['assessment'].get(kind,[]):
                 counts[kind][flag] = counts[kind].get(flag, 0)+1
     ranges = {}
     for key, _, _ in METRICS:
@@ -143,11 +148,11 @@ def dispersion_lines(diagnostic):
         r = diagnostic['ranges'][key]
         value = '未取得' if not r['count'] else f"{r['minimum']:.4g} 至 {r['maximum']:.4g} {unit}（{r['count']}次）"
         lines.append(f'{label}：{value}')
-    for kind, label in (('model_flags','模型范围'),('launch_flags','发射条件')):
+    for kind, label in (('model_flags','剔除原因'),('scope_flags','适用范围'),('error_flags','误差预警'),('launch_flags','发射条件')):
         for flag, count in sorted(diagnostic[kind].items()):
             message=diagnostic.get('flag_labels',{}).get(flag,FLAG_LABELS.get(flag,flag))
             lines.append(f'{label} · {message}：{count}次')
     if diagnostic['simplified_attitude']:
         lines.append(f"{diagnostic['simplified_attitude']}次采用简化姿态，攻角记录不能验证姿态稳定；用B档复核。")
     note=diagnostic.get('profile_notice') or SCREENING_NOTE
-    return lines+['场地规则档案：'+diagnostic.get('profile_name',''), '各提示可重叠；越界样本保留于逐次CSV/JSON和诊断落点，不计入有效样本椭圆。', note]
+    return lines+['场地规则档案：'+diagnostic.get('profile_name',''), '各提示可重叠；范围与安全提示不计入误差预警指标。提示级别保留在筛选椭圆；误差越界须经精度门槛验证后才剔除。全部数值落点另绘椭圆。', note]

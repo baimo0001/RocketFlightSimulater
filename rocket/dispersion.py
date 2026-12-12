@@ -249,7 +249,7 @@ def _run_trial(index, environment):
         assessment=flight['assessment']
         return dict(index=index, inputs=environment, valid=bool(flight['status'] == 'landed'
                     and assessment['model_valid']),error=None,model_flags=assessment['model_flags'],
-                    launch_flags=assessment['launch_flags'],assessment=assessment,
+                    launch_flags=assessment['launch_flags'],scope_flags=assessment['scope_flags'],error_flags=assessment['error_flags'],assessment=assessment,
                     **{key:value for key,value in flight.items() if key not in ('assessment','status','warnings','valid_subsonic','statically_stable')},
                     status=flight['status'],warnings=flight['warnings'])
     except Exception as error:

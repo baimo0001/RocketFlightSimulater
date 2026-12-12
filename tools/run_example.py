@@ -40,8 +40,8 @@ def run_example(output,trials=48,workers=2,with_holdout=False,with_diagnostic=Fa
                  raw_thrust_points=len(fitted['project']['motor']['measurement']['raw_samples']))
     if trials_result['completed']!=trials or summary['numerical_landings']!=trials:
         raise AssertionError('Synthetic dispersion did not complete numerically; inspect trial errors')
-    if not summary['valid_landings'] or trials_result['summary']['ellipse'] is None:
-        raise AssertionError('Tutorial produced no eligible landings; inspect the example inputs and rules')
+    if summary['valid_landings']/trials < .8 or trials_result['summary']['ellipse'] is None:
+        raise AssertionError('Tutorial eligible fraction below 80%; inspect the example inputs and rules')
     summary['valid_fraction']=trials_result['summary']['selection']['valid_fraction_completed']
     if with_diagnostic:
         run('diagnostic',['--project',DATA/'diagnostic_project.json','--monte-carlo',trials,'--workers',workers,
@@ -49,9 +49,10 @@ def run_example(output,trials=48,workers=2,with_holdout=False,with_diagnostic=Fa
         diagnostic=json.loads((output/'diagnostic/result.json').read_text(encoding='utf-8'))
         summary['diagnostic_case']=dict(report='diagnostic/report.html',
             numerical_landings=diagnostic['summary']['all_landings']['count'],
-            **{k:diagnostic['summary']['counts'][k] for k in ('valid_landings','invalid_model')})
-        if diagnostic['summary']['all_landings']['count']!=trials or diagnostic['summary']['counts']['invalid_model']!=trials:
-            raise AssertionError('Dedicated diagnostic case no longer demonstrates flagged numerical landings')
+            **{k:diagnostic['summary']['counts'][k] for k in ('valid_landings','invalid_model')},
+            warned=sum(bool(r['assessment'].get('error_flags') or r['assessment'].get('scope_flags') or r['assessment'].get('launch_flags')) for r in diagnostic['trials']))
+        if diagnostic['summary']['all_landings']['count']!=trials or summary['diagnostic_case']['warned']!=trials:
+            raise AssertionError('Dedicated diagnostic case no longer demonstrates warning-only numerical landings')
     if with_holdout:
         run('leave_one_out',['--project',DATA/'project_A.json','--leave-one-out',DATA/'leave_one_out.json',
                             '--median-window','5','--export',output/'holdout'])
