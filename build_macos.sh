@@ -11,7 +11,7 @@ fi
 
 export MPLBACKEND=TkAgg
 "$python" -m PyInstaller --noconfirm --onedir --windowed --name NebulaRocket \
-    --target-architecture "$arch" --osx-bundle-identifier io.github.baimo0001.rocketflightsimulater \
+    --target-architecture "$arch" --osx-bundle-identifier io.github.baimo0001.rocketflightsimulator \
     --hidden-import matplotlib.backends.backend_pdf --hidden-import matplotlib.backends.backend_svg \
     --hidden-import matplotlib.backends.backend_ps --hidden-import matplotlib.backends.backend_pgf \
     --add-data 'examples:examples' --add-data 'docs:docs' app.py
