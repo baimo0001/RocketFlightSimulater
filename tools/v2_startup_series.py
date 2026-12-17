@@ -46,6 +46,8 @@ def measure(launcher, project):
         args = [*launcher,'--project',str(project),'--smoke-test',str(target),'--smoke-no-screenshots']
         started = monotonic()
         subprocess.run(args,check=True,cwd=scratch,timeout=120)
+        if (target/'error.txt').is_file():
+            raise RuntimeError((target/'error.txt').read_text(encoding='utf-8'))
         data = json.loads((target/'smoke.json').read_text(encoding='utf-8'))
         elapsed = data['window_ready_at']-started
         if not 0<elapsed<120 or not data['ok'] or data['status']!='landed':

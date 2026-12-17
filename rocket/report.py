@@ -19,6 +19,8 @@ def _figure_class():
     from matplotlib import rcParams
     from matplotlib.figure import Figure
 
+    from .plot_fonts import add_local_fonts
+    add_local_fonts()
     rcParams['font.sans-serif'] = ['PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI',
                                  'Microsoft YaHei', 'SimHei', 'Heiti SC', 'Noto Sans CJK SC',
                                  'Arial Unicode MS', 'DejaVu Sans', 'Songti SC']

@@ -10,13 +10,14 @@ if [[ "$(uname -s)" != Darwin || ( "$arch" != arm64 && "$arch" != x86_64 ) ]]; t
 fi
 
 export MPLBACKEND=TkAgg
+"$python" -m tools.bundle_fonts build/plot-index
 "$python" -m PyInstaller --noconfirm --onedir --windowed --name RocketFlightSimulator \
     --target-architecture "$arch" --osx-bundle-identifier io.github.baimo0001.rocketflightsimulator \
     --hidden-import matplotlib.backends.backend_pdf --hidden-import matplotlib.backends.backend_svg \
     --hidden-import matplotlib.backends.backend_ps --hidden-import matplotlib.backends.backend_pgf \
     --add-data 'examples:examples' --add-data 'docs:docs' \
     --add-data 'README.md:.' --add-data 'LICENSE:.' --add-data 'CHANGELOG.md:.' --add-data 'THIRD_PARTY_NOTICES.md:.' \
-    --add-data 'rocket/assets:rocket/assets' app.py
+    --add-data 'build/plot-index:rocket/assets/mpl' --add-data 'rocket/assets:rocket/assets' app.py
 
 app='dist/RocketFlightSimulator.app'
 version="$("$python" -c 'from rocket import __version__; print(__version__)')"

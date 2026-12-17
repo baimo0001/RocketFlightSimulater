@@ -18,6 +18,24 @@ V16 = Path(__file__).parent/'fixtures/v16'
 
 
 class DeliveryTests(unittest.TestCase):
+    def test_portable_plot_cache(self):
+        from tools.bundle_fonts import generate
+        from rocket.plot_fonts import seed
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            template=generate(folder/'bundle')
+            data=json.loads(template.read_bytes())
+            for entry in data['ttflist']+data['afmlist']:
+                path=Path(entry['fname'])
+                self.assertEqual(path.parts[0],'fonts')
+                self.assertNotIn('..',path.parts)
+            seed(template.parent,folder)
+            saved=folder/template.name
+            self.assertEqual(saved.read_bytes(),template.read_bytes())
+            saved.write_text('existing',encoding='utf8')
+            seed(template.parent,folder)
+            self.assertEqual(saved.read_text(),'existing')
+
     def test_old_installation(self):
         old = V16/'project.json'
         original = old.read_bytes()

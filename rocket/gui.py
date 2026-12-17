@@ -1501,11 +1501,16 @@ class App:
         if self.closed or self.backend_job is not None:
             return
 
+        def when_idle():
+            self.backend_job = None
+            if not self.closed:
+                self.warm_plot_backend()
+
         def after_map():
             self.backend_job = None
             if not self.closed:
                 if self.root.winfo_viewable():
-                    self.backend_job = self.root.after_idle(self.warm_plot_backend)
+                    self.backend_job = self.root.after_idle(when_idle)
                 else:
                     self.backend_job = self.root.after(10, after_map)
 

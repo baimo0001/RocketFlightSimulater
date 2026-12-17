@@ -99,6 +99,14 @@ jobs:
           compression-level: 0
           overwrite: true
 
+      - name: Measure chart latency under a parallel flight workload
+        run: python -m tools.v2_load_timing validation/generated-rules/load.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: load-${{ matrix.platform }}
+          path: validation/generated-rules/load.json
+          if-no-files-found: error
+
   packaged:
     name: First launch and two packaged checks on ${{ matrix.platform }}
     needs: build

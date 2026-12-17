@@ -26,6 +26,9 @@ def _packaged_plot_cache():
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         if os.access(folder, os.W_OK):
             os.environ['MPLCONFIGDIR'] = str(folder)
+            if sys.platform == 'darwin':
+                from rocket.plot_fonts import seed
+                seed(install / 'rocket' / 'assets' / 'mpl', folder)
     except (OSError, RuntimeError):
         # Retain PyInstaller's private, temporary directory on read-only hosts.
         return
