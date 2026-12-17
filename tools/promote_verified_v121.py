@@ -12,7 +12,7 @@ TAG = 'v1.2.1'
 COMMIT = 'f77d97d67553539434607cc34b068576b218308e'
 BUILD = '46721045302'
 RELEASE = 465322129
-REPOSITORY = 'baimo0001/RocketFlightSimulater'
+REPOSITORY = 'baimo0001/RocketFlightSimulator'
 NATIVE = {
     'NebulaRocket-Windows-v1.2.1.zip': '774b3e78c50fe2c5eaecc286db87ab018f454686281caed568101e1d57760860',
     'NebulaRocket-macOS-arm64-v1.2.1.zip': 'ab802845fbd60f53e37e05f264837f174fe46ef20a9201714f228dacc78ab61f',
@@ -46,13 +46,13 @@ def prepare(artifacts, output):
             shutil.copy2(source, output / name)
     archive = output / f'NebulaRocket-Source-{TAG}.zip'
     command('git', '-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive',
-            '--format=zip', '--prefix=RocketFlightSimulater-v1.2.1/',
+            '--format=zip', '--prefix=RocketFlightSimulator-v1.2.1/',
             '--output=' + str(archive.resolve()), TAG + '^{commit}')
     tree = command('git', 'ls-tree', '-r', '-z', TAG, capture=True)
     blobs = {record.split('\t', 1)[1]: record.split('\t', 1)[0].split()[2]
              for record in tree.split('\0') if record}
     with zipfile.ZipFile(archive) as source:
-        prefix = 'RocketFlightSimulater-v1.2.1/'
+        prefix = 'RocketFlightSimulator-v1.2.1/'
         members = {name[len(prefix):]: name for name in source.namelist() if not name.endswith('/')}
         assert set(members) == set(blobs)
         for name, member in members.items():
