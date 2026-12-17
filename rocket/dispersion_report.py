@@ -6,6 +6,7 @@ import html
 import json
 from math import asin, atan2, cos, degrees, hypot, log10, radians, sin, tau
 from pathlib import Path
+from . import APP_NAME
 import re
 from xml.etree import ElementTree
 
@@ -281,9 +282,9 @@ def _report_html(result, geographic):
     config = html.escape(json.dumps(result["config"], indent=2, ensure_ascii=False, allow_nan=False))
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{name} · 落点散布</title><style>{_STYLES}</style></head><body>
+<title>{name} · 落点散布 · {APP_NAME}</title><style>{_STYLES}</style></head><body>
 <h1>{name} · 落点散布</h1>
-<p>版本 {html.escape(result['version'])} · {html.escape(result['created_at'])}</p>
+<p>{APP_NAME} 版本 {html.escape(result['version'])} · {html.escape(result['created_at'])}</p>
 <p>{html.escape(project.get('notes', ''))}</p><p>{MODEL_NOTE}</p><p>{STATISTICS_NOTE}</p>
 {_summary_html(result)}
 {plots}
@@ -486,7 +487,7 @@ def _map_html(result, geographic):
     payload = payload.replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026")
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{name} · 地理位置</title><style>{_STYLES}
+<title>{name} · 地理位置 · {APP_NAME}</title><style>{_STYLES}
 #map{{width:100%;height:auto;aspect-ratio:1.35;background:#f3f7f8;border:1px solid #ccd8df}}
 button{{margin-right:8px;padding:5px 12px}}.legend{{display:flex;flex-wrap:wrap;gap:16px}}
 .legend span{{border-left:4px solid;padding-left:6px}}</style></head>
@@ -530,7 +531,7 @@ def export_dispersion(result, directory):
     owned = {}
     try:
         prior = json.loads(manifest.read_text(encoding='utf-8'))
-        if isinstance(prior, dict) and prior.get('producer') == 'NebulaRocket.dispersion':
+        if isinstance(prior, dict) and prior.get('producer') in (APP_NAME + '.dispersion', 'NebulaRocket.dispersion'):
             owned = prior.get('geographic_sha256', {})
             if not isinstance(owned, dict):
                 owned = {}
@@ -569,6 +570,6 @@ def export_dispersion(result, directory):
     hashes = ({name: hashlib.sha256((out/name).read_bytes()).hexdigest()
                for name in ('landing.geojson', 'landing.kml', 'map.html')}
               if geographic is not None else {})
-    manifest.write_text(json.dumps(dict(producer='NebulaRocket.dispersion', geographic_sha256=hashes)),
+    manifest.write_text(json.dumps(dict(producer=APP_NAME + '.dispersion', geographic_sha256=hashes)),
                         encoding='utf-8')
     return report

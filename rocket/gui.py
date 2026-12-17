@@ -13,7 +13,7 @@ from time import monotonic
 
 from .project import default_project, validate_project, load_project, save_project, ProjectError, without_source_fields
 from .report import export_report, summary_text, EVENT_LABELS, STATUS_LABELS
-from . import ui_style as ui
+from . import APP_NAME, ui_style as ui
 from .geometry import NOSE_SHAPES, nose_radius, body_radius, contraction
 
 
@@ -98,7 +98,8 @@ class App:
         self.cancel = threading.Event()
         self.filepath = None
         self.smoke_path = None
-        root.title('模型火箭设计与仿真')
+        root.tk.call('tk', 'appname', APP_NAME)
+        root.title(APP_NAME)
         screen_width, screen_height = root.winfo_screenwidth(), root.winfo_screenheight()
         width, height = min(1450, screen_width-60), min(920, screen_height-90)
         root.geometry(f'{width}x{height}+30+30')
@@ -170,7 +171,7 @@ class App:
         footer = ttk.Frame(main, style='Shell.TFrame')
         footer.pack(side='bottom', fill='x', pady=(7, 0))
         self.progress = ttk.Progressbar(footer, mode='indeterminate', length=95)
-        ttk.Label(footer, text='单级 · 竖直飞行', style='Shell.TLabel').pack(side='right', padx=(15, 0))
+        ttk.Label(footer, text=APP_NAME, style='Shell.TLabel').pack(side='right', padx=(15, 0))
         ttk.Label(footer, textvariable=self.status, style='Shell.TLabel', wraplength=780).pack(side='left')
         self.workspace=ttk.Panedwindow(main,orient='vertical');self.workspace.pack(fill='both',expand=True)
         self.main_tabs=ttk.Notebook(self.workspace, style='Workspace.TNotebook')
@@ -829,7 +830,7 @@ class App:
 
     def _update_title(self):
         name = self.filepath.name if self.filepath else '未保存的新项目'
-        self.root.title(f'{name} - 模型火箭设计与仿真')
+        self.root.title(f'{name} - {APP_NAME}')
 
     def _sync_component_tree(self):
         self.component_tree.item('rocket', text=' ' + self.project['name'])
@@ -1491,7 +1492,7 @@ class App:
     def _capture_smoke_views(self):
         d = self.smoke_path
         def finish():
-            snapshot = {'ok': True, 'plots': self.smoke_plots, 'summary': self.result['flight']['summary'],
+            snapshot = {'ok': True, 'application': APP_NAME, 'title': self.root.title(), 'plots': self.smoke_plots, 'summary': self.result['flight']['summary'],
                         'status': self.result['flight']['status']}
             (d / 'smoke.json').write_text(json.dumps(snapshot, ensure_ascii=False, indent=2), encoding='utf-8')
             self._close()

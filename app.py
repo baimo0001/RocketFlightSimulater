@@ -3,9 +3,11 @@ import json
 import sys
 from pathlib import Path
 
+from rocket import APP_NAME
+
 
 def main():
-    parser = argparse.ArgumentParser(description='模型火箭设计与仿真 APP')
+    parser = argparse.ArgumentParser(prog=APP_NAME, description=f'{APP_NAME} · 模型火箭设计与仿真')
     parser.add_argument('--project', type=Path, help='载入 JSON 项目')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--run', action='store_true', help='无界面竖直飞行计算')
@@ -50,14 +52,14 @@ def main():
     try:
         p = load_project(args.project) if args.project else default_project()
         if args.import_ork:
-            from rocket.ork_import import import_ork, compatibility_text
+            from rocket.ork_import import import_ork, compatibility_text, motor_search_paths
             from rocket.motor import read_eng
             selected=None
             if args.ork_engine:
                 motors=read_eng(args.ork_engine)
                 if len(motors)!=1:raise ProjectError('--ork-engine文件须包含单台发动机')
                 selected=motors[0]
-            directories=[Path.home()/'Documents'/'NebulaRocket'/'motors',args.import_ork.parent,*args.engine_directory]
+            directories=motor_search_paths(args.import_ork, args.engine_directory)
             imported=import_ork(args.import_ork,motor_directories=directories,motor_record=selected,simulation_index=args.ork_simulation-1)
             if imported['project'] is None:raise ProjectError(compatibility_text(imported['report']))
             p=imported['project']

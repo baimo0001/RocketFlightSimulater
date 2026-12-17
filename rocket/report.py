@@ -3,6 +3,7 @@ from functools import cache
 import html
 import json
 from pathlib import Path
+from . import APP_NAME
 from .project import save_project
 
 EVENT_LABELS = {'ignition':'点火', 'liftoff':'起飞', 'rail_exit':'离轨', 'burnout':'燃尽',
@@ -232,12 +233,12 @@ def export_report(result, directory):
     esc = html.escape
     rows = ''.join(f"<tr><td>{esc(EVENT_LABELS[e['event']])}</td><td>{e['time_s']:.4f}</td>"
                    f"<td>{e['altitude_m']:.3f}</td><td>{e['velocity_m_s']:.3f}</td></tr>" for e in result['flight']['events'])
-    text = f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>{esc(result['project']['name'])}</title>
+    text = f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>{esc(result['project']['name'])} · {APP_NAME}</title>
 <style>body{{font:17px/1.75 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#193348;max-width:1100px;margin:40px auto;padding:0 24px}}
 h1{{font-size:30px}}h2{{margin-top:32px}}pre{{white-space:pre-wrap;background:#f3f7f8;padding:20px;border-radius:8px}}
 table{{border-collapse:collapse;width:100%}}td,th{{text-align:left;border-bottom:1px solid #ccd8df;padding:8px}}
 img{{width:100%;height:auto}}small{{color:#526779}}@media print{{body{{margin:0}}h2{{break-after:avoid}}img{{break-inside:avoid}}}}</style>
-<h1>{esc(result['project']['name'])}</h1><small>模型火箭设计与仿真 APP {esc(result['version'])} · {esc(result['created_at'])}</small>
+<h1>{esc(result['project']['name'])}</h1><small>{APP_NAME} {esc(result['version'])} · {esc(result['created_at'])}</small>
 <p>单级、东北天三维平动与箭轴姿态模型；开伞后使用点质量。不含地形、滚转、科氏力和多级，法向气动采用小迎角亚声速近似。</p>
 <p>{esc(result['project']['notes'])}</p><h2>计算结果</h2><pre>{esc(summary_text(result))}</pre>
 <h2>飞行事件</h2><table><tr><th>事件</th><th>时间 / s</th><th>高度 / m</th><th>速度 / m/s</th></tr>{rows}</table>

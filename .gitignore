@@ -8,6 +8,7 @@ dist/
 release/
 /validation/
 NebulaRocket.spec
+RocketFlightSimulator.spec
 *.log
 *.tmp
 .idea/

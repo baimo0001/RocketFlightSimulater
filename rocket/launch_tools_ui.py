@@ -187,7 +187,8 @@ def open_ork(app):
             choice=simpledialog.askinteger('选择仿真配置','\n'.join(f"{i+1}. {s.findtext('name','未命名')}" for i,s in enumerate(simulations)),parent=app.root,minvalue=1,maxvalue=len(simulations))
             if choice is None:return
             index=choice-1
-        directories=[Path.home()/'Documents'/'NebulaRocket'/'motors',Path(filename).parent]
+        from .ork_import import motor_search_paths
+        directories=motor_search_paths(filename)
         imported=import_ork(filename,motor_directories=directories,simulation_index=index)
         if imported['motor_request']:
             request=imported['motor_request']
