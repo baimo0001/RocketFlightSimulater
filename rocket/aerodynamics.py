@@ -265,22 +265,22 @@ class GeometryDrag(ConstantDrag):
 
 def Aerodynamics(project):
     base = GeometryDrag(project) if project['body'].get('drag_model', 'constant') == 'geometry' else ConstantDrag(project)
-    if project['body'].get('crossflow_enabled', False):
+    if project['body'].get('crossflow_enabled', False) or project.get('attitude',{}).get('physics')=='openrocket23':
         from .crossflow import BodyLift
         return BodyLift(base, project['body'])
     return base
 
 
-def aerodynamic_curve(project, max_mach=2., points=201, powered=False):
-    from .atmosphere import atmosphere
+def aerodynamic_curve(project, max_mach=2., points=201, powered=False, environment=None):
+    from .environment import Environment, flow_numbers
     aero = Aerodynamics(project)
     launch = project['launch']
-    rho, _, temperature, sound = atmosphere(launch['altitude_m'],launch['temperature_k'],launch['sea_level_pressure_pa'])
+    air = Environment.from_project(project,environment).at(launch['altitude_m'])
     scale = project['body'].get('drag_scale',1.)
     rows=[]
     for index in range(points):
         mach=max_mach*index/(points-1)
-        reynolds=rho*mach*sound*project['body']['length_m']/dynamic_viscosity(temperature)
+        _,reynolds=flow_numbers(air,mach*air.sound_speed,project['body']['length_m'])
         estimate=aero.coefficients(mach,reynolds,powered)
         row={'mach':mach,'reynolds':reynolds,'cd_model':estimate.total,'cd_effective':scale*estimate.total}
         row.update({key:scale*value for key,value in estimate._asdict().items() if key not in ('total','reynolds')})

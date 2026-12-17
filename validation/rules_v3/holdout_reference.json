@@ -1,0 +1,1809 @@
+{
+  "name": "holdout",
+  "seed": 2026122302,
+  "rules_sha256": "fb722a0e3a8f69e1229d454de60fed6741eb7efd75d2ba84d86bb920b2843a43",
+  "jar_sha256": "65cc0ab68a536fc33fc02a84c416725523a82745e100356efd9ff890b43bfcd0",
+  "rows": [
+    {
+      "id": "holdout_01_1",
+      "input_sha256": "5df586f50a88c694e660ec256d59a113f2725cbc19aa800d55e475a41e46d0af",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 162.626404071,
+        "max_ascent_speed_m_s": 57.4989696352,
+        "initial_mass_kg": 0.295701312842,
+        "initial_cg_m": 0.537313940657,
+        "cp_m": 0.598017850396,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 6.75239409655,
+        "flight_time_s": 33.6597918267,
+        "east_m": -286.927605515,
+        "north_m": 293.462654781,
+        "distance_m": 410.423903492,
+        "max_mach": 0.177625013824,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0357597986946,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_02_1",
+      "input_sha256": "ade823c3b7071ebfd7f9710b72d080a12d1c39bc60f247ea7934030908558b60",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 233.818335679,
+        "max_ascent_speed_m_s": 72.2174101825,
+        "initial_mass_kg": 0.263550356799,
+        "initial_cg_m": 0.567958979237,
+        "cp_m": 0.66227244496,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 7.26746679567,
+        "flight_time_s": 57.6070464842,
+        "east_m": -84.8335901765,
+        "north_m": 206.990204759,
+        "distance_m": 223.699984104,
+        "max_mach": 0.215449471226,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0295405243545,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_03_1",
+      "input_sha256": "128e98f31353081e9430991a437b768630709cede14b9f772fb01362799cfdbf",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 215.764689515,
+        "max_ascent_speed_m_s": 66.2333339944,
+        "initial_mass_kg": 0.289172999646,
+        "initial_cg_m": 0.608605854859,
+        "cp_m": 0.685156599228,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 6.86439569453,
+        "flight_time_s": 48.954077952,
+        "east_m": 55.7007105488,
+        "north_m": 19.0391758731,
+        "distance_m": 58.8647549351,
+        "max_mach": 0.195816297969,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0287885538464,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_04_1",
+      "input_sha256": "5bd0b5543b8456841de9c24c51c394c853e85933b81d64f6200ca60c6ed7cc45",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 230.121938975,
+        "max_ascent_speed_m_s": 82.0947594289,
+        "initial_mass_kg": 0.220004303533,
+        "initial_cg_m": 0.534131343474,
+        "cp_m": 0.616663035233,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 8.10570718595,
+        "flight_time_s": 51.7153521148,
+        "east_m": 317.081434339,
+        "north_m": 15.3712624086,
+        "distance_m": 317.453794608,
+        "max_mach": 0.244284888101,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0261879893879,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_05_5",
+      "input_sha256": "4f4d6886c7d538cab3c3c604c1eb615e24956c459314b8340e39818241aaa6f1",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 169.055128487,
+        "max_ascent_speed_m_s": 62.1389780428,
+        "initial_mass_kg": 0.278564474407,
+        "initial_cg_m": 0.502529062182,
+        "cp_m": 0.616567893878,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 18.1988999641,
+        "flight_time_s": 39.1722655234,
+        "east_m": -270.082662232,
+        "north_m": -126.861604016,
+        "distance_m": 298.393215425,
+        "max_mach": 0.193357855142,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0354175015328,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_06_2",
+      "input_sha256": "faccfb90fc9facf4264f72a2654d3f0f513b7e8db16fd1b73935d66aab129fe0",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 244.096573893,
+        "max_ascent_speed_m_s": 80.2076855638,
+        "initial_mass_kg": 0.231042210738,
+        "initial_cg_m": 0.612502622561,
+        "cp_m": 0.675759921883,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 7.86022763374,
+        "flight_time_s": 48.9533128514,
+        "east_m": -352.378819611,
+        "north_m": 306.867674067,
+        "distance_m": 467.2671633,
+        "max_mach": 0.237560075595,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0222086127958,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_07_3",
+      "input_sha256": "752fa5f3c3382396bdda07e766de08cf88fe3ce3631599111d0e6ee2989128a4",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 168.045169049,
+        "max_ascent_speed_m_s": 56.6596090963,
+        "initial_mass_kg": 0.309452669958,
+        "initial_cg_m": 0.587748262761,
+        "cp_m": 0.65028135464,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 12.2151843039,
+        "flight_time_s": 36.4536992174,
+        "east_m": 428.375650194,
+        "north_m": -198.515021143,
+        "distance_m": 472.137597845,
+        "max_mach": 0.170683248139,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0332186015295,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_08_4",
+      "input_sha256": "5e9f7e30b4879d42df7f39c3ea8b1268ed6e5f5b77d6500a5733fe85602dec45",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 207.933232341,
+        "max_ascent_speed_m_s": 71.5101041271,
+        "initial_mass_kg": 0.2494662738,
+        "initial_cg_m": 0.509867747296,
+        "cp_m": 0.623365463504,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 13.9489654452,
+        "flight_time_s": 53.6827494155,
+        "east_m": 54.3049884656,
+        "north_m": -275.839016104,
+        "distance_m": 281.133766341,
+        "max_mach": 0.22390506263,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0311569312903,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_09_4",
+      "input_sha256": "e51420171c462b79f0b9b831941a495070943795908c8cc3e6cf57d091aa660b",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 173.337724669,
+        "max_ascent_speed_m_s": 63.9187616849,
+        "initial_mass_kg": 0.269460747442,
+        "initial_cg_m": 0.55237502448,
+        "cp_m": 0.659004067689,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 13.311537217,
+        "flight_time_s": 39.8044549511,
+        "east_m": 350.50894054,
+        "north_m": 10.240895807,
+        "distance_m": 350.658513864,
+        "max_mach": 0.200768431139,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0314091135835,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_10_2",
+      "input_sha256": "80cc6b3e464f13046fa9bbceefa73291abba5e59f9b3acb592dd13b15053942d",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 237.036364557,
+        "max_ascent_speed_m_s": 77.5346361174,
+        "initial_mass_kg": 0.239740474872,
+        "initial_cg_m": 0.524854255142,
+        "cp_m": 0.60412030869,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 7.69931322077,
+        "flight_time_s": 48.7901528062,
+        "east_m": -12.7767532345,
+        "north_m": -275.534385447,
+        "distance_m": 275.830460585,
+        "max_mach": 0.234164641522,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.029183533516,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_11_6",
+      "input_sha256": "e66134e6161c490addddffffb6640750054d921899189585b5c8be1f9b6ac5c6",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 21.5369071315,
+        "max_ascent_speed_m_s": 30.9290740605,
+        "initial_mass_kg": 0.313117123184,
+        "initial_cg_m": 0.579692578265,
+        "cp_m": 0.635707028657,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 17.0114391178,
+        "flight_time_s": 5.52142347492,
+        "east_m": 46.1767991461,
+        "north_m": -37.1697966247,
+        "distance_m": 59.2780782457,
+        "max_mach": 0.0913651344463,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0344108827113,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_12_6",
+      "input_sha256": "a30e59f74c94c77c71d80487112ee687f72ce265f18c93f1eecc6534a5aa9135",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 197.675705419,
+        "max_ascent_speed_m_s": 72.2915343288,
+        "initial_mass_kg": 0.246158560006,
+        "initial_cg_m": 0.524104487208,
+        "cp_m": 0.661411280843,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 19.6129835517,
+        "flight_time_s": 52.3092635927,
+        "east_m": -26.0370960615,
+        "north_m": 164.632347942,
+        "distance_m": 166.67855399,
+        "max_mach": 0.216641969367,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0300948029154,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_13_3",
+      "input_sha256": "a593e8fb04d750aa8c0c7388d1554b2720c4688417e8d05d32176af20259faa5",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 172.425925646,
+        "max_ascent_speed_m_s": 60.6117692052,
+        "initial_mass_kg": 0.298973382492,
+        "initial_cg_m": 0.560793037685,
+        "cp_m": 0.631782314733,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 12.4883891122,
+        "flight_time_s": 36.2152535829,
+        "east_m": -212.048205198,
+        "north_m": 86.2293283854,
+        "distance_m": 228.910328298,
+        "max_mach": 0.181019617865,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0344515474231,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_14_6",
+      "input_sha256": "690d200e59ee5d2f39e95a429c13c0c9f55aad4ddff72dc3b0cbb7f4dad27600",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 197.108367223,
+        "max_ascent_speed_m_s": 67.9109082335,
+        "initial_mass_kg": 0.25987291873,
+        "initial_cg_m": 0.573404087679,
+        "cp_m": 0.661288274825,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 19.0237436943,
+        "flight_time_s": 48.7995971835,
+        "east_m": 72.1929317136,
+        "north_m": 424.299232671,
+        "distance_m": 430.397093664,
+        "max_mach": 0.216911436259,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0286765814486,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_15_1",
+      "input_sha256": "8f453a9f116af95ebed88b3c27fe331b05bee529f377a7c0ad8b7952043ddd18",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 213.889443453,
+        "max_ascent_speed_m_s": 67.1718932674,
+        "initial_mass_kg": 0.280463166877,
+        "initial_cg_m": 0.562912662754,
+        "cp_m": 0.647190374723,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 7.00453026017,
+        "flight_time_s": 50.2965021207,
+        "east_m": 30.2905613966,
+        "north_m": 23.0700164625,
+        "distance_m": 38.0755009068,
+        "max_mach": 0.202191490494,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0319798517747,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_16_4",
+      "input_sha256": "1ab1dd87caa3317750fb8ef52f6e5716cc5787ff4f39899f810e55d9117eed58",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 198.865275082,
+        "max_ascent_speed_m_s": 75.1311263565,
+        "initial_mass_kg": 0.22907078132,
+        "initial_cg_m": 0.58994503571,
+        "cp_m": 0.669988732698,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 14.6791575114,
+        "flight_time_s": 43.6920139004,
+        "east_m": -391.135266429,
+        "north_m": 85.1132790035,
+        "distance_m": 400.288729428,
+        "max_mach": 0.231792415074,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0238506559089,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_17_1",
+      "input_sha256": "82b5ab1ed2e793fa1d37f50511ebe3986f5451adc61774c336fb6b431cdfa57f",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 203.087427638,
+        "max_ascent_speed_m_s": 68.6697614434,
+        "initial_mass_kg": 0.267274648339,
+        "initial_cg_m": 0.545076558195,
+        "cp_m": 0.640909947047,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 7.20694637036,
+        "flight_time_s": 40.7612156003,
+        "east_m": -155.313204488,
+        "north_m": -97.1345965736,
+        "distance_m": 183.186575217,
+        "max_mach": 0.207931179023,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0316192129131,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_18_3",
+      "input_sha256": "9320447596edfa55130b0b2503045966e065cace3b004aa43483a212c92cd00a",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 200.893520493,
+        "max_ascent_speed_m_s": 63.8625523342,
+        "initial_mass_kg": 0.293142839426,
+        "initial_cg_m": 0.586100496355,
+        "cp_m": 0.657461839739,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 12.6566783249,
+        "flight_time_s": 44.5027958989,
+        "east_m": -273.047273654,
+        "north_m": 71.1615090657,
+        "distance_m": 282.167989011,
+        "max_mach": 0.191757080746,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0314964857697,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_19_6",
+      "input_sha256": "17fc4e6549a63fbd03acb41b0b7ced72ab6156947aa9eff7f03bdfc584570b78",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 245.251634411,
+        "max_ascent_speed_m_s": 83.0617007955,
+        "initial_mass_kg": 0.22401447993,
+        "initial_cg_m": 0.643266522622,
+        "cp_m": 0.692869295903,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 20.7784586516,
+        "flight_time_s": 66.4593050632,
+        "east_m": 35.5017854794,
+        "north_m": 204.267257462,
+        "distance_m": 207.329422039,
+        "max_mach": 0.245219436746,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0186736667613,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_20_4",
+      "input_sha256": "853e27879d132895cfdc76cd774d6f966c2131ef24aaa63d087597a35fcc2d93",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 181.370014577,
+        "max_ascent_speed_m_s": 63.6680198934,
+        "initial_mass_kg": 0.287090749223,
+        "initial_cg_m": 0.478523742677,
+        "cp_m": 0.602021185832,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 12.8164675999,
+        "flight_time_s": 38.7722008609,
+        "east_m": -28.2898009755,
+        "north_m": 23.8901771712,
+        "distance_m": 37.027738312,
+        "max_mach": 0.188361234281,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0374617938567,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_21_2",
+      "input_sha256": "4e3c87910407107463b76a7231a359b4719a9622ea458d42bbda03608724edc0",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 208.167122118,
+        "max_ascent_speed_m_s": 76.4670181226,
+        "initial_mass_kg": 0.234668310496,
+        "initial_cg_m": 0.512122425349,
+        "cp_m": 0.592708582817,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 7.80347490497,
+        "flight_time_s": 53.5443537757,
+        "east_m": -83.5213009245,
+        "north_m": 10.1701224942,
+        "distance_m": 84.1382142648,
+        "max_mach": 0.225421263891,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0291059509182,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_22_4",
+      "input_sha256": "754041a89a268b2bbcfe37d06fba0aceb194ac44c32553a24a66f243571ca831",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 194.63900333,
+        "max_ascent_speed_m_s": 65.7692864575,
+        "initial_mass_kg": 0.276104192775,
+        "initial_cg_m": 0.607911621841,
+        "cp_m": 0.703559592717,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 13.1209800027,
+        "flight_time_s": 42.0017485734,
+        "east_m": -135.144922922,
+        "north_m": 117.627634106,
+        "distance_m": 179.165874253,
+        "max_mach": 0.201059322426,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0274496888123,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_23_2",
+      "input_sha256": "562507f4a36569e87f1ca170bd45f97a95c5544c23a7edff99f795a993cff9b0",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 214.414013251,
+        "max_ascent_speed_m_s": 72.6045566054,
+        "initial_mass_kg": 0.253574639031,
+        "initial_cg_m": 0.55711599312,
+        "cp_m": 0.652496320383,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 7.44603911908,
+        "flight_time_s": 44.0999172872,
+        "east_m": -59.4098056434,
+        "north_m": 347.75581733,
+        "distance_m": 352.794038347,
+        "max_mach": 0.21632050377,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0291015235586,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_24_3",
+      "input_sha256": "5950fd812229e23f153b8786c223964dd60f39afdb6bc723eedd07097767799e",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 173.671358743,
+        "max_ascent_speed_m_s": 58.929714249,
+        "initial_mass_kg": 0.307272230701,
+        "initial_cg_m": 0.581506485021,
+        "cp_m": 0.670204254227,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 12.2953460854,
+        "flight_time_s": 39.8088054593,
+        "east_m": -102.772440343,
+        "north_m": 30.3740819783,
+        "distance_m": 107.166969492,
+        "max_mach": 0.180833862581,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0335887732082,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_25_2",
+      "input_sha256": "8d68b015e47bf44828cb93a7330e80b7ace85556d6514c6c7b710e1d54a9d8b2",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 216.905395727,
+        "max_ascent_speed_m_s": 76.401770302,
+        "initial_mass_kg": 0.237560037091,
+        "initial_cg_m": 0.556970967186,
+        "cp_m": 0.62345290079,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 7.72726265419,
+        "flight_time_s": 56.278485362,
+        "east_m": -39.1104100925,
+        "north_m": -444.831353219,
+        "distance_m": 446.547373729,
+        "max_mach": 0.22607031516,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0271376305247,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_26_5",
+      "input_sha256": "0e70800405459b4c4146413e1c6587c90a0840b8506e3a522d02d97f94ea151a",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 206.967508132,
+        "max_ascent_speed_m_s": 67.4147737907,
+        "initial_mass_kg": 0.273569117098,
+        "initial_cg_m": 0.560092347529,
+        "cp_m": 0.667092515038,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 18.4821936465,
+        "flight_time_s": 43.5833410884,
+        "east_m": -249.283386003,
+        "north_m": -35.805030173,
+        "distance_m": 251.841630242,
+        "max_mach": 0.205423676489,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0313573713982,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_27_2",
+      "input_sha256": "4e814da8384d8bb8b52e01bd9f8567df98e919767293a086401c0977ff34cf60",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 256.897855545,
+        "max_ascent_speed_m_s": 79.0976357028,
+        "initial_mass_kg": 0.243698279848,
+        "initial_cg_m": 0.550346569612,
+        "cp_m": 0.625126339623,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 7.63491226687,
+        "flight_time_s": 54.0938384726,
+        "east_m": -87.9923478953,
+        "north_m": 25.4500082944,
+        "distance_m": 91.5988876041,
+        "max_mach": 0.23356069749,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0282855168725,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_28_2",
+      "input_sha256": "56f7aac0694bf706859b46add10d1eaae553addf5ec1463a57b2f2da33ce410f",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 151.398945706,
+        "max_ascent_speed_m_s": 56.2799966075,
+        "initial_mass_kg": 0.316743227367,
+        "initial_cg_m": 0.5731452852,
+        "cp_m": 0.670139016441,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 6.47042322765,
+        "flight_time_s": 33.6657744026,
+        "east_m": -11.1150038801,
+        "north_m": 21.9356739654,
+        "distance_m": 24.5909963924,
+        "max_mach": 0.166311792246,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0355365395222,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_29_5",
+      "input_sha256": "5b370fc81ce034cf62446a4573fc765c49ce5d5a3d287aa67cb25663eb12d04e",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 185.163551953,
+        "max_ascent_speed_m_s": 66.7834364819,
+        "initial_mass_kg": 0.257790672732,
+        "initial_cg_m": 0.547001495229,
+        "cp_m": 0.647643770466,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 19.0795637423,
+        "flight_time_s": 36.9257003042,
+        "east_m": -72.4083041426,
+        "north_m": 231.293832078,
+        "distance_m": 242.36294945,
+        "max_mach": 0.21499652852,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0303075133437,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_30_6",
+      "input_sha256": "2df9f58cfffe08e44206630cd1b19120a0342f47404378c9fd3a1c6e189fab45",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 193.101623935,
+        "max_ascent_speed_m_s": 62.1101099503,
+        "initial_mass_kg": 0.302983560365,
+        "initial_cg_m": 0.569854616315,
+        "cp_m": 0.631202205339,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 17.3731561189,
+        "flight_time_s": 42.8479697308,
+        "east_m": -19.2760613525,
+        "north_m": -64.3524960451,
+        "distance_m": 67.1774537215,
+        "max_mach": 0.184239953653,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0341247917326,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_31_4",
+      "input_sha256": "2d3e3351d61a5fd83f564b649871b69d83dfc1d21b61614e40f8b6a415ad617e",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 171.903401527,
+        "max_ascent_speed_m_s": 64.6307176328,
+        "initial_mass_kg": 0.22651231233,
+        "initial_cg_m": 0.616649161382,
+        "cp_m": 0.668427195662,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 14.7900875127,
+        "flight_time_s": 46.864018048,
+        "east_m": -611.751038886,
+        "north_m": 236.987631977,
+        "distance_m": 656.050662136,
+        "max_mach": 0.232172007117,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0213823781117,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_32_5",
+      "input_sha256": "cdc64f538087b5b248a5c85449ccd768a6c88a1a2cbc88597bf5c564b5ae9e96",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 188.172987124,
+        "max_ascent_speed_m_s": 64.4683380683,
+        "initial_mass_kg": 0.284187459892,
+        "initial_cg_m": 0.482844835713,
+        "cp_m": 0.596701723891,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 18.0533135355,
+        "flight_time_s": 41.3186470242,
+        "east_m": 83.9205634738,
+        "north_m": 71.3063013087,
+        "distance_m": 110.123792071,
+        "max_mach": 0.192722422466,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.036916257777,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_33_5",
+      "input_sha256": "1a8372143364a0d4542c9a4555edb5b721f26f53592943f21bae2deb28f9f538",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 233.473691707,
+        "max_ascent_speed_m_s": 82.402927979,
+        "initial_mass_kg": 0.222233262516,
+        "initial_cg_m": 0.46423287434,
+        "cp_m": 0.58682380092,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 20.9080201304,
+        "flight_time_s": 57.1006108204,
+        "east_m": 130.20153039,
+        "north_m": 60.335210098,
+        "distance_m": 143.501833066,
+        "max_mach": 0.242431409344,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0287799352314,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_34_3",
+      "input_sha256": "1e499d557f491a7b9f9b291eca672fd0e4668f89842450625d3cd0676d0e4b95",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 18.33726907,
+        "max_ascent_speed_m_s": 29.1614641238,
+        "initial_mass_kg": 0.289095151908,
+        "initial_cg_m": 0.64478279003,
+        "cp_m": 0.703663378698,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 12.7487108873,
+        "flight_time_s": 4.21169500733,
+        "east_m": -45.1473153595,
+        "north_m": -18.9729269298,
+        "distance_m": 48.9719515688,
+        "max_mach": 0.0898168521295,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0245642409606,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_35_2",
+      "input_sha256": "299d4a61c6944681e5901f1dec3964ee3d12cab660474d249aed43ba25b84e50",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 212.077328253,
+        "max_ascent_speed_m_s": 69.9229936588,
+        "initial_mass_kg": 0.265212839139,
+        "initial_cg_m": 0.575185620541,
+        "cp_m": 0.644228478991,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 7.24074138773,
+        "flight_time_s": 46.4592056086,
+        "east_m": 394.572780865,
+        "north_m": -40.905925138,
+        "distance_m": 396.687501834,
+        "max_mach": 0.206050537798,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0291748541276,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_36_6",
+      "input_sha256": "82484ec901eee8fdc1b1091c9c7789bb9fcaadc68148536fdb4dc7059a6bf4c1",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 169.51537833,
+        "max_ascent_speed_m_s": 60.9440167842,
+        "initial_mass_kg": 0.295029785496,
+        "initial_cg_m": 0.525976871329,
+        "cp_m": 0.636670644,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 17.6080624895,
+        "flight_time_s": 41.6217497277,
+        "east_m": -97.5712973118,
+        "north_m": 73.4039443118,
+        "distance_m": 122.099537672,
+        "max_mach": 0.181610149884,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0363956192864,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_37_5",
+      "input_sha256": "d9e0d42b8c332837eee5cb3d76bd64494379d7028443e9424b0057961cb70ebd",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 195.161729297,
+        "max_ascent_speed_m_s": 70.9187261814,
+        "initial_mass_kg": 0.254548810413,
+        "initial_cg_m": 0.540540989285,
+        "cp_m": 0.626439449612,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 19.2648483986,
+        "flight_time_s": 42.9953404024,
+        "east_m": -149.006598357,
+        "north_m": -64.5512479428,
+        "distance_m": 162.387899688,
+        "max_mach": 0.208551225478,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0303027022068,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_38_3",
+      "input_sha256": "86ce8ab66f12e509b5484c1974849cc5300bc4d66f89b9d7cb1c269a67e76270",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 206.182816461,
+        "max_ascent_speed_m_s": 61.9239881519,
+        "initial_mass_kg": 0.306037869756,
+        "initial_cg_m": 0.618542302023,
+        "cp_m": 0.686462189449,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 12.3470996223,
+        "flight_time_s": 47.5361078918,
+        "east_m": 164.069421696,
+        "north_m": 21.591407087,
+        "distance_m": 165.484029428,
+        "max_mach": 0.186970026311,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0294373270077,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_39_1",
+      "input_sha256": "4f5c47e9ba2e29c3fbdbec3a1ac5824392fb11d4d7700c8a5fcabb4eb9eb286b",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 235.926251792,
+        "max_ascent_speed_m_s": 77.5485208185,
+        "initial_mass_kg": 0.235941956416,
+        "initial_cg_m": 0.602423432065,
+        "cp_m": 0.70176885206,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 7.78256101157,
+        "flight_time_s": 58.8295894313,
+        "east_m": 141.490079996,
+        "north_m": -49.3416540461,
+        "distance_m": 149.846726896,
+        "max_mach": 0.240080395923,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0236132597485,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_40_3",
+      "input_sha256": "3883d71ca17d0718878dad5b37439d141ec4e8b9727f02f112abb7689169d34f",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 209.702710118,
+        "max_ascent_speed_m_s": 68.5468219803,
+        "initial_mass_kg": 0.274945746391,
+        "initial_cg_m": 0.550776368114,
+        "cp_m": 0.609036214023,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 13.1767643211,
+        "flight_time_s": 41.6944074215,
+        "east_m": 6.62311705097,
+        "north_m": 51.999987332,
+        "distance_m": 52.4200759442,
+        "max_mach": 0.202046578084,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0322003002344,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_41_3",
+      "input_sha256": "9a723929c38390f36e4d2483c5deace6cf249482d3fa38e9e4893da0b22b1b17",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 220.254169665,
+        "max_ascent_speed_m_s": 74.2986735232,
+        "initial_mass_kg": 0.245476470121,
+        "initial_cg_m": 0.578071501079,
+        "cp_m": 0.658633501902,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 14.0969388012,
+        "flight_time_s": 48.7231565365,
+        "east_m": -308.443345002,
+        "north_m": 65.2035524457,
+        "distance_m": 315.259893306,
+        "max_mach": 0.228030104774,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0266417890483,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_42_1",
+      "input_sha256": "13765a444f6c8e1a70a46d532122c310a2edc0b5b4522c2f3e7c3e2471863e0c",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 175.187993689,
+        "max_ascent_speed_m_s": 57.9993852042,
+        "initial_mass_kg": 0.314741851823,
+        "initial_cg_m": 0.52654671648,
+        "cp_m": 0.614213738031,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 6.49192689889,
+        "flight_time_s": 41.1315481128,
+        "east_m": 36.0770483115,
+        "north_m": 232.62179964,
+        "distance_m": 235.402750797,
+        "max_mach": 0.177569908641,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0389098119097,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_43_6",
+      "input_sha256": "6184684e90b20679f2c2e8b68db7de67ee41be6d23f214c8557d014a17f51c6c",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 247.503861599,
+        "max_ascent_speed_m_s": 78.7678200925,
+        "initial_mass_kg": 0.239624873432,
+        "initial_cg_m": 0.593797501487,
+        "cp_m": 0.681932459088,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 19.9795162076,
+        "flight_time_s": 60.6422249079,
+        "east_m": 242.709837371,
+        "north_m": 205.376143126,
+        "distance_m": 317.942487444,
+        "max_mach": 0.23587184512,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0247158547459,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_44_5",
+      "input_sha256": "5237548480028f0670c67681388b8bfab16c7bad0aabdd997e5499859211e85b",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 181.210608829,
+        "max_ascent_speed_m_s": 64.9612306599,
+        "initial_mass_kg": 0.271679143887,
+        "initial_cg_m": 0.553230226511,
+        "cp_m": 0.623442755331,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 18.4939803051,
+        "flight_time_s": 37.5410997437,
+        "east_m": 148.047276518,
+        "north_m": 178.237279745,
+        "distance_m": 231.703526031,
+        "max_mach": 0.199992969772,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0316459400145,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_45_3",
+      "input_sha256": "7526077683b1f49d6b01ea4b19895322bf890393446af311c4a09d1ebf1e4a13",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 208.384184789,
+        "max_ascent_speed_m_s": 76.8219926711,
+        "initial_mass_kg": 0.225535125608,
+        "initial_cg_m": 0.471863367116,
+        "cp_m": 0.605388741546,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 14.8056255434,
+        "flight_time_s": 52.2210296196,
+        "east_m": -169.372231481,
+        "north_m": 40.108722419,
+        "distance_m": 174.056492011,
+        "max_mach": 0.238646205122,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0290981799523,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_46_5",
+      "input_sha256": "31ff48c2a058d57fd74b0d995af038456df75bd3654b0edce6b03aa9c3d83c3b",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 220.643465437,
+        "max_ascent_speed_m_s": 67.0410986455,
+        "initial_mass_kg": 0.285424836177,
+        "initial_cg_m": 0.586900065737,
+        "cp_m": 0.644223385097,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 18.0393947131,
+        "flight_time_s": 41.7415607108,
+        "east_m": 104.36558212,
+        "north_m": 69.3306354392,
+        "distance_m": 125.295298163,
+        "max_mach": 0.199835286246,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0305240186328,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_47_5",
+      "input_sha256": "dd760fbaf59e08b4d0508f01e3cc69d6c72fa0259a731d8c3f81dfd4d184344a",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 235.563908892,
+        "max_ascent_speed_m_s": 74.0245369823,
+        "initial_mass_kg": 0.256520042152,
+        "initial_cg_m": 0.544531451475,
+        "cp_m": 0.623620337992,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 19.2292686786,
+        "flight_time_s": 52.9537491645,
+        "east_m": 78.5806254375,
+        "north_m": -196.445063746,
+        "distance_m": 211.578774371,
+        "max_mach": 0.220543092376,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.03027453763,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_48_4",
+      "input_sha256": "0ca1aef7a1ccf2317128292d0fb42f33fd172098f6cd22f48f1d54d5b129d251",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 156.460733142,
+        "max_ascent_speed_m_s": 56.9327959631,
+        "initial_mass_kg": 0.30413899141,
+        "initial_cg_m": 0.577741956449,
+        "cp_m": 0.681686007634,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 12.3691916737,
+        "flight_time_s": 38.0365661497,
+        "east_m": -183.402135562,
+        "north_m": -7.42722774128,
+        "distance_m": 183.552464,
+        "max_mach": 0.178859649981,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0335815389319,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_49_2",
+      "input_sha256": "1d6442b9220f2b07c64bb971dc6ae48cfc1c1a32be52a8358f031486ca794d75",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 168.239133983,
+        "max_ascent_speed_m_s": 59.3703872898,
+        "initial_mass_kg": 0.291265393003,
+        "initial_cg_m": 0.521857340354,
+        "cp_m": 0.610895260672,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 6.82311629639,
+        "flight_time_s": 40.5200407854,
+        "east_m": -506.389342526,
+        "north_m": 195.120891878,
+        "distance_m": 542.680687579,
+        "max_mach": 0.178884542484,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.03613020593,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_50_6",
+      "input_sha256": "226ed1af7ca5aee4172c6039dd39b361540155089d796398868a8f085b55d972",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 239.685924811,
+        "max_ascent_speed_m_s": 83.3041589856,
+        "initial_mass_kg": 0.218123759895,
+        "initial_cg_m": 0.558101428262,
+        "cp_m": 0.651184993535,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 21.0947258455,
+        "flight_time_s": 55.1634498633,
+        "east_m": -206.595473129,
+        "north_m": -464.595744158,
+        "distance_m": 508.459334664,
+        "max_mach": 0.251014760952,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0246581933034,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_51_6",
+      "input_sha256": "1c81b2ab1742dca1a16f2133ee0f86daf274dcd4e3a6c9a2da753f542ae34ffc",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 179.134073085,
+        "max_ascent_speed_m_s": 61.5539080678,
+        "initial_mass_kg": 0.297500262339,
+        "initial_cg_m": 0.587637587033,
+        "cp_m": 0.682755169895,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 17.5462497868,
+        "flight_time_s": 36.1652669654,
+        "east_m": 92.1857690758,
+        "north_m": -108.756651448,
+        "distance_m": 142.570071383,
+        "max_mach": 0.182795680395,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0318369283289,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_52_6",
+      "input_sha256": "0e2d8e42e871df06719c0abe9398c82f4f9dc0c731c8fa40ec3f9f1bdee2a9c9",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 199.857644916,
+        "max_ascent_speed_m_s": 69.7171058958,
+        "initial_mass_kg": 0.261587867921,
+        "initial_cg_m": 0.555524245144,
+        "cp_m": 0.635029268925,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 18.9405540145,
+        "flight_time_s": 47.8344101354,
+        "east_m": -76.4544729616,
+        "north_m": -200.996078753,
+        "distance_m": 215.045832579,
+        "max_mach": 0.206835940765,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0302296894311,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_53_3",
+      "input_sha256": "b39cb9c83e59ac833ea2c0700ccbbc516d1329ca676ec11e0ce5c263fff1cda1",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 160.788672232,
+        "max_ascent_speed_m_s": 57.7688750819,
+        "initial_mass_kg": 0.308112940309,
+        "initial_cg_m": 0.426827834107,
+        "cp_m": 0.554314590294,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 12.2763122466,
+        "flight_time_s": 30.2266509856,
+        "east_m": -24.2588552391,
+        "north_m": -37.3926621526,
+        "distance_m": 44.5724493423,
+        "max_mach": 0.175201835058,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0412606063095,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_54_5",
+      "input_sha256": "4cba1aa65e4ad6def377e506e30746fcbf6d1937ec986d367331cd82c23d7f97",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 273.099105754,
+        "max_ascent_speed_m_s": 78.6405986455,
+        "initial_mass_kg": 0.250534478335,
+        "initial_cg_m": 0.602689066125,
+        "cp_m": 0.652562693652,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 19.5084056694,
+        "flight_time_s": 63.2614671919,
+        "east_m": -90.6815895404,
+        "north_m": -74.7697275889,
+        "distance_m": 117.531539789,
+        "max_mach": 0.231506894738,
+        "effective_rail_m": 3.0,
+        "initial_inertia_kg_m2": 0.0251700603898,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_55_2",
+      "input_sha256": "bbf536b00d0996e10b2de20e0d138eceaa4b2faf7b95b94b4a5d5240cec33d54",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 191.169654746,
+        "max_ascent_speed_m_s": 66.0732187638,
+        "initial_mass_kg": 0.277511390827,
+        "initial_cg_m": 0.609089548734,
+        "cp_m": 0.680087208921,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 7.03955828085,
+        "flight_time_s": 47.3747242659,
+        "east_m": -66.0733680877,
+        "north_m": -60.679018769,
+        "distance_m": 89.7086020916,
+        "max_mach": 0.196505736532,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0274965711414,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_56_4",
+      "input_sha256": "3a5e148d7f1136af6c3b44636ba22ca531fd384ae5626fc4814559e61cf043df",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 216.703321431,
+        "max_ascent_speed_m_s": 77.1311353584,
+        "initial_mass_kg": 0.232221817605,
+        "initial_cg_m": 0.549015295816,
+        "cp_m": 0.646090469558,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 14.5449010031,
+        "flight_time_s": 51.6987144392,
+        "east_m": 146.086739699,
+        "north_m": -105.750788924,
+        "distance_m": 180.345681606,
+        "max_mach": 0.233923273267,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0269528311078,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_57_1",
+      "input_sha256": "7f9169a6b5d2f8cfd3f289b39e1cc91b505498e6a289d7d4233bd777eb5d7536",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 175.808225521,
+        "max_ascent_speed_m_s": 58.7477406117,
+        "initial_mass_kg": 0.311021714488,
+        "initial_cg_m": 0.558504624494,
+        "cp_m": 0.662460535451,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 6.54188763279,
+        "flight_time_s": 33.1401886966,
+        "east_m": -1.78425078446,
+        "north_m": 125.181577768,
+        "distance_m": 125.194292855,
+        "max_mach": 0.177778867547,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.0360947871801,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_58_4",
+      "input_sha256": "2c88d38b4b0621fa359b1f9ef445bd79ff126aa1dfbfe3d80185b6c097a72456",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 214.588916555,
+        "max_ascent_speed_m_s": 74.2237703832,
+        "initial_mass_kg": 0.248042118982,
+        "initial_cg_m": 0.588373997059,
+        "cp_m": 0.642681333029,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 14.0015904172,
+        "flight_time_s": 50.0648061403,
+        "east_m": 9.47421032842,
+        "north_m": -44.1317843035,
+        "distance_m": 45.1372910923,
+        "max_mach": 0.219675960906,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0261291411234,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_59_1",
+      "input_sha256": "6d525c1e67aa4aedabd81307e39c8d0e3ba86560b6149bb3ebdbf7b00bfb35da",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 12.5935498831,
+        "max_ascent_speed_m_s": 24.6525277936,
+        "initial_mass_kg": 0.267664813284,
+        "initial_cg_m": 0.598625726954,
+        "cp_m": 0.655955663801,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 7.18545411321,
+        "flight_time_s": 3.18279556699,
+        "east_m": -17.5397001442,
+        "north_m": 33.5448878454,
+        "distance_m": 37.8536732921,
+        "max_mach": 0.0726793618967,
+        "effective_rail_m": 0.4,
+        "initial_inertia_kg_m2": 0.027424461268,
+        "initial_time_s": 0.0004
+      }
+    },
+    {
+      "id": "holdout_60_4",
+      "input_sha256": "e57223495973952feaec510c9cb5d63093ba51995fc9315bbc6819e7a8252662",
+      "checks": {
+        "axis": true,
+        "mass": true,
+        "inertia": true,
+        "cg": true,
+        "rail": true,
+        "impulse": true
+      },
+      "reference": {
+        "apogee_m": 197.818938812,
+        "max_ascent_speed_m_s": 72.6423668546,
+        "initial_mass_kg": 0.24169994841,
+        "initial_cg_m": 0.514614126817,
+        "cp_m": 0.618573056587,
+        "total_impulse_ns": 23.7,
+        "burn_time_s": 1.5,
+        "launch_rod_speed_m_s": 14.2171153616,
+        "flight_time_s": 45.7016280371,
+        "east_m": -150.728671752,
+        "north_m": 89.7181532535,
+        "distance_m": 175.409462434,
+        "max_mach": 0.221479254214,
+        "effective_rail_m": 1.5,
+        "initial_inertia_kg_m2": 0.0299422524269,
+        "initial_time_s": 0.0004
+      }
+    }
+  ],
+  "sha256": "6278713984f1a1ca883e604c01a9e513cab7ef5ce77f435dba8199f5ead09326"
+}

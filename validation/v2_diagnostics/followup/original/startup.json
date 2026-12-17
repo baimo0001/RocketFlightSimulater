@@ -1,0 +1,24 @@
+{
+  "boot_epoch_s": 1796479452,
+  "end_epoch_s": 1797469811.385705,
+  "os": "macOS-27.2.1-arm64-arm-64bit",
+  "arch": "arm64",
+  "launcher": "open -W -n",
+  "method": "v1 same packaged example to viewable Tk window alpha >= 0.99 including launch overhead",
+  "app_sha256": "a5367f333556b80585f9629b28212deb02139b0f2c127c1f20dd793ba724e0c7",
+  "input_sha256": "30139e1d3619c2e83b9e924e62023a63977bc0dc421e5568c14f33ae4ca55639",
+  "host_install_sha256": "099743002819855d4ac6b1812d38ac015532aca9a3a26ac0b6b5f81548ea276e",
+  "os_verification_separately_measured": false,
+  "first_s": 1.36740283400286,
+  "subsequent_s": [
+    1.0670030420878902,
+    0.5844874589238316,
+    0.6178705840138718,
+    1.0378941249800846,
+    0.7791615419555455
+  ],
+  "subsequent_median_s": 0.7791615419555455,
+  "maximum_s": 1.36740283400286,
+  "over_3s": 0,
+  "first_label": "first_in_series_boot_unverified"
+}

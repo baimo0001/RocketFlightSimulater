@@ -52,7 +52,7 @@ def ellipse_coverage(ellipse, points):
 def landing_population(rows, config):
     points = np.array([(r['east_m'], r['north_m']) for r in rows], dtype=float).reshape(-1, 2)
     distances = np.hypot(points[:, 0], points[:, 1])
-    ellipse = _ellipse(points) if len(points) else None
+    ellipse = prediction_ellipse(points,method='split') if len(points) else None
     return dict(count=len(points), ellipse=ellipse,
         max_distance_m=float(distances.max()) if len(points) else None,
         radius95_m=_coverage_threshold(distances) if len(points) else None,
@@ -94,6 +94,57 @@ def _ellipse(points):
         "semi_major_m": semiaxes[0], "semi_minor_m": semiaxes[1], "angle_deg": angle,
         "coverage": coverage, "target": _COVERAGE, "rank": rank,
     }
+
+
+def prediction_ellipse(points,method='loo'):
+    """LOO studentized scores with a full-sample shape, or two explicit controls.
+
+    The LOO plug-in set is approximate. Only split conformal keeps calibration
+    data independent of the fitted centre and covariance. Keep the order fixed
+    before seeing the observations. The two dimensional F law assumes Gaussian
+    draws. A descriptive fallback does not imply predictive coverage.
+    """
+    points=np.asarray(points,float)
+    n=len(points)
+    if not n:return None
+    if method not in ('loo','gaussian','split'):raise ValueError(method)
+    p=2
+    fit=points[:max(3,n//5)] if method=='split' else points
+    m=len(fit)
+    count=n-m if method=='split' else n
+    order=ceil((count+1)*_COVERAGE)
+    fallback=lambda:dict(_ellipse(points),method='descriptive',predictive=False,
+                         threshold_squared=None,order=None,fit_n=n)
+    if m<=p or (method!='gaussian' and order>count):return fallback()
+    offsets=fit-fit[0]
+    mean=offsets.mean(axis=0)
+    center=mean+fit[0]
+    centered=offsets-mean
+    _,s,axes=np.linalg.svd(centered,full_matrices=False)
+    if s[-1]<=s[0]*max(centered.shape)*np.finfo(float).eps:return fallback()
+    if method=='gaussian':
+        from scipy.stats import f
+        limit=p*(m+1)*(m-1)/(m*(m-p))*f.ppf(_COVERAGE,p,m-p)
+        order=None
+    else:
+        if method=='split':
+            scores=(m-1)*np.sum((((points[m:]-center)@axes.T)/s)**2,axis=1)
+        else:
+            # Sherman-Morrison deletion of each row, including the shifted mean.
+            h=np.sum(((centered@axes.T)/s)**2,axis=1)
+            denom=1.-m*h/(m-1)
+            scores=np.full(n,np.inf)
+            np.divide((m-2)*(m/(m-1))**2*h,denom,out=scores,
+                      where=denom>64*np.finfo(float).eps)
+        limit=float(np.partition(scores,order-1)[order-1])
+        if not isfinite(limit) or limit<=0:return fallback()
+    radii=s*np.sqrt(limit/(m-1))
+    result=dict(center_east_m=float(center[0]),center_north_m=float(center[1]),
+                semi_major_m=float(radii[0]),semi_minor_m=float(radii[1]),
+                angle_deg=degrees(atan2(axes[0,1],axes[0,0]))%180.,target=_COVERAGE,rank=p,
+                method=method,order=order,threshold_squared=float(limit),predictive=True,fit_n=m)
+    result['coverage']=ellipse_coverage(result,points)
+    return result
 
 
 def _deployment(rows):
@@ -154,7 +205,7 @@ def _sensitivity(rows, points, distances):
 def ellipse_area(rows, *, all_landings=False):
     landed=numerical_landings(rows) if all_landings else valid_landings(rows)
     if len(landed)<3:return None,len(landed)
-    ellipse=_ellipse(np.array([(r['east_m'],r['north_m']) for r in landed]))
+    ellipse=prediction_ellipse(np.array([(r['east_m'],r['north_m']) for r in landed]),method='split')
     return float(np.pi*ellipse['semi_major_m']*ellipse['semi_minor_m']),len(landed)
 
 
@@ -172,12 +223,30 @@ def summarize_trials(rows, config):
 
     points = np.array([(row["east_m"], row["north_m"]) for row in landed], dtype=float).reshape(-1, 2)
     distances = np.hypot(points[:, 0], points[:, 1])
-    ellipse = _ellipse(points) if landed else None
+    ellipse = prediction_ellipse(points,method='split') if landed else None
     deployment = _deployment(landed)
     all_landed = numerical_landings(rows)
     all_points = np.array([(r['east_m'], r['north_m']) for r in all_landed], dtype=float).reshape(-1, 2)
     from .validity import summarize_diagnostics
+    from .notice_rates import from_landings
+    def count_by(key,states):
+        return {state:sum((r.get('assessment') or {}).get(key,'unassessed')==state for r in all_landed)
+                for state in states}
+    low=[r for r in landed if (r.get('assessment') or {}).get('error_risk')=='low']
+    damping={}
+    if config.get('damping_uncertainty'):
+        for law in ('linear','reference'):
+            selected=[r for r in all_landed if r['inputs'].get('aero_damping')==law]
+            damping[law]=dict(count=len(selected), **{
+                k:float(np.mean([r[k] for r in selected])) if selected else None
+                for k in ('east_m','north_m')})
     return {
+        'damping_groups':damping,
+        'model_notice_rates':from_landings(all_landed),
+        'layers':dict(numerical=len(all_landed),in_scope=len(landed),
+                      error_risk=count_by('error_risk',('low','high','unassessed')),
+                      calibration=count_by('calibration_state',('inside','outside','unassessed'))),
+        'low_risk':landing_population(low,config),
         'validity': summarize_diagnostics(rows),
         'all_landings': landing_population(all_landed, config),
         'selection': {

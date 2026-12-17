@@ -1,25 +1,19 @@
 # 验证指南
 
-## 当前源码：规则与ORK离线验收
+## 研究分支的验证入口
 
-新增声明式规则边界/无效输入、诊断事件向量、标定外推、风速扫描并行复现/取消/二分/单调性以及ORK安全解析、兼容性拒绝和离线基线测试。原解析解、旋转通道、独立平面积分器和16组旧轨迹回归继续保留。
+[V2.0.0 放行记录](V2_VALIDATION.md)区分了 720 组开发数据、120 组一次性独立比较和实飞记录。运行 `python -m tools.v2_audit` 可以只读核对已封存证据。
 
-[旧规则的误报率42%](VALIDITY_ERROR_ANALYSIS.md)包含范围提示。当前分支以最高点和落点距离分别标记超差，范围和安全检查单独测试。90组按构型留一，独立的30组前瞻验证未达标，详见[预警验收报告](ERROR_WARNINGS_V2.md)。固定的9个OpenRocket 23.09原生夹具在普通CI中无需Java。原15构型支持12个、拒绝3个，见[ORK验收记录](ORK_IMPORT.md)。
-
-## 当前源码：公开示例、完整散布范围与横流诊断
-
-公开示例使用3 m有效导轨，合成标定风速0.8 m/s，散布风速0.5±0.05 m/s，燃尽后4.5 s触发回收。固定种子的48次B档试验均数值落地。48次预警特征越出训练范围，28次还超出标定范围。独立诊断案例中48次也均有提示。已知k=1.3，反推1.299112930。双向留一上升段RMSE为0.08145 m、0.08931 m。该数据由生产求解器加噪声生成，用于核对流程和自洽性。
-
-两例各48点均纳入统计。入门示例的筛选椭圆与全部数值落点椭圆重合，覆盖46/48个落点。见[当前快照](../validation/rules_v2/example_summary.json)。[旧快照的20/48](validation/public-example-summary.json)采用不同的剔除条件。HTML、地图和GeoJSON测试检查越界远端点没有消失，失败或截断点没有混入落地范围。自动停止同时检查两组椭圆和有效比例。
-
-短导轨强风工况增加直接开伞状态和前2秒向量对照。开发用横流力与力矩变体将该工况的落点距离差从16.104%降至3.490%；再加头锥正弦项和尾翼限幅为2.407%，只加力而保持原压心则恶化为22.238%。跨积分器落点变化不超过1.24e-7 m，生产模型没有替换。[实验与限制](SHORT_RAIL_DIAGNOSIS.md#横流力与力矩的对照实验)。
-
-旧版归因测试保留21个历史误报，包括9个Mach、8个风速比、4个风速比与离轨速度共同触发。见[历史归因](VALIDITY_ERROR_ANALYSIS.md)。
+[v3 技术验收](REVIEW_V3.md) 记录确定性回归、标定、独立覆盖、连续角度模型、360 组开发数据、一次性 60 组验证及 17 张公开记录卡。下方的历史章节保留各自版本和原始分母。
 
 ```sh
-python -m tools.run_example --output validation/end-to-end --trials 48 --workers 2 --with-holdout --with-diagnostic
-python -m tools.analyze_validity_errors --output validation/validity-error-analysis
+python -m tools.ci_tests
+python validate_matrix.py
+python -m tools.check_review --workers 2
+python -m tools.run_example --output validation/end-to-end --workers 2 --with-diagnostic --with-holdout
 ```
+
+软件回归检查与科学门槛分别执行。后者用 `python -m tools.acceptance_review` 检查，仍有未通过项。前瞻集禁止用于 CI 调参。旧试验参见[历史误报归因](VALIDITY_ERROR_ANALYSIS.md)与[横流 v2](ERROR_WARNINGS_V2.md)。
 
 
 ## 独立物理核验：不以 OpenRocket 为真值

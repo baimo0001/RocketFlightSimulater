@@ -1,0 +1,109 @@
+{
+  "post_hoc": true,
+  "control": "parabolic",
+  "primary": "additional",
+  "rows": [
+    {
+      "sigma_m": 0.02,
+      "initial": 0.946,
+      "original_pass": true,
+      "additional": {
+        "hits": 9505,
+        "n": 10000,
+        "estimate": 0.9505,
+        "wilson95": [
+          0.9460729573334216,
+          0.9545810601345989
+        ],
+        "intersects": true
+      },
+      "all_21": {
+        "hits": 9978,
+        "n": 10500,
+        "estimate": 0.9502857142857143,
+        "wilson95": [
+          0.945961141892207,
+          0.9542809302174439
+        ],
+        "intersects": true
+      }
+    },
+    {
+      "sigma_m": 0.08,
+      "initial": 0.976,
+      "original_pass": false,
+      "additional": {
+        "hits": 9512,
+        "n": 10000,
+        "estimate": 0.9512,
+        "wilson95": [
+          0.9468012612097013,
+          0.9552522186606002
+        ],
+        "intersects": true
+      },
+      "all_21": {
+        "hits": 10000,
+        "n": 10500,
+        "estimate": 0.9523809523809523,
+        "wilson95": [
+          0.9481395679051736,
+          0.9562914478564257
+        ],
+        "intersects": true
+      }
+    },
+    {
+      "sigma_m": 0.3,
+      "initial": 0.94,
+      "original_pass": true,
+      "additional": {
+        "hits": 9574,
+        "n": 10000,
+        "estimate": 0.9574,
+        "wilson95": [
+          0.95326300641954,
+          0.961185711870965
+        ],
+        "intersects": true
+      },
+      "all_21": {
+        "hits": 10044,
+        "n": 10500,
+        "estimate": 0.9565714285714285,
+        "wilson95": [
+          0.9525030682408835,
+          0.9603058348246127
+        ],
+        "intersects": true
+      }
+    },
+    {
+      "sigma_m": 1.0,
+      "initial": 0.94,
+      "original_pass": true,
+      "additional": {
+        "hits": 9386,
+        "n": 10000,
+        "estimate": 0.9386,
+        "wilson95": [
+          0.9337243278086323,
+          0.9431388288206101
+        ],
+        "intersects": true
+      },
+      "all_21": {
+        "hits": 9856,
+        "n": 10500,
+        "estimate": 0.9386666666666666,
+        "wilson95": [
+          0.9339148574073691,
+          0.9430976180869312
+        ],
+        "intersects": true
+      }
+    }
+  ],
+  "batch_outside_if_true_95": 0.030455346817319973,
+  "nominal_lower_7_of_7": 0.6518363448688391
+}

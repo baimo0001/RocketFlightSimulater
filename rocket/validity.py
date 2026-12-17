@@ -43,14 +43,22 @@ METRICS += tuple((key,label,unit) for key,(label,unit) in EXTRA_METRICS.items()
 FLAG_LABELS.update({row['id']:row['message'] for row in default_profile()['rules']})
 
 
-def assess(summary, status, attitude_mode, altitude_exceeded=False, project=None, environment=None):
+def assess(summary, status, attitude_mode, altitude_exceeded=False, project=None, environment=None,risk=None):
     """The same declarative rules drive single-flight UI, CSV and MC eligibility."""
     from .launch_rules import evaluate_rules, calibration_extrapolation, migrate_profile
     from .error_warnings import evaluate_error_warnings
     profile = migrate_profile(project['site_rules']) if project is not None else default_profile()
     rules = evaluate_rules(summary, profile, status)
-    rules += calibration_extrapolation(summary, (project or {}).get('flight_calibration'))
-    rules += evaluate_error_warnings(summary,project,status,attitude_mode,environment)
+    saved=(project or {}).get('flight_calibration')
+    calibration=calibration_extrapolation(summary,saved)
+    calibration_state=('unassessed' if not saved or not saved.get('flight_envelope') else
+                       'outside' if calibration else 'inside')
+    if risk is None and not (environment or {}).get('archived_v2'):
+        risk=dict(state='unassessed',reason='missing_comparisons',outputs={})
+    from .risk import risk_rows
+    warnings=(risk_rows(risk,attitude_mode) if risk is not None else
+              evaluate_error_warnings(summary,project,status,attitude_mode,environment))
+    rules += calibration+warnings
     if altitude_exceeded:
         rules.append(dict(id='altitude_range_exceeded', category='scope', metric='apogee_m',
                           value=summary.get('apogee_m'), severity='fail', threshold=None,
@@ -60,12 +68,14 @@ def assess(summary, status, attitude_mode, altitude_exceeded=False, project=None
         rules.append(dict(id='nonpositive_static_margin', category='safety', metric='minimum_static_margin_cal',
                           value=margin, severity='fail', threshold=0., operator='<=', message='最小静稳定裕度非正'))
     active = [r for r in rules if r['severity'] in ('warning', 'fail')]
-    model_flags = [r['id'] for r in active if r['category'] in ('scope','error_warning') and r['severity']=='fail']
+    model_flags = [r['id'] for r in active if r['category']=='scope' and r['severity']=='fail' and r not in calibration]
     scope_flags = [r['id'] for r in active if r['category']=='scope']
     error_flags = [r['id'] for r in active if r['category']=='error_warning']
     launch_flags = [r['id'] for r in active if r['category']=='safety']
     safety_pass = not any(r['category']=='safety' and r['severity']=='fail' for r in rules)
     return dict(model_valid=not model_flags, safety_pass=safety_pass,
+                numerical_valid=status=='landed',calibration_state=calibration_state,
+                error_risk=risk['state'] if risk else 'unassessed',risk=risk,
                 overall_pass=not model_flags and safety_pass, model_flags=model_flags, launch_flags=launch_flags,
                 scope_flags=scope_flags,error_flags=error_flags,
                 rules=rules, profile_name=profile['name'], profile_notice=profile['notice'],
@@ -90,8 +100,19 @@ def flight_lines(summary, assessment):
         for key,(label,unit) in diagnostic_metrics.items():
             value=summary.get(key)
             lines.append(label+'：'+('未取得' if value is None else f'{value:.4g} {unit}'.strip()))
+        states={'low':'低风险','high':'高风险','unassessed':'未评估'}
+        if 'model_sensitivity' in assessment:
+            from .model_sensitivity import summary_lines
+            lines.extend(summary_lines(assessment))
+            alpha=summary.get('rail_exit_alpha_deg')
+            if alpha is not None and 20 <= alpha < 25 and assessment['attitude_mode']=='B':
+                lines.append('开发集按标准模式离轨攻角分组，20° 至不足 25° 的 98 个工况中，'
+                             '44 个（44.9%）的标准与兼容模式落点差超过提示阈值。此比例仅描述模型分歧。')
+        else:
+            lines.append('与 OpenRocket 差异风险 · '+states[assessment.get('error_risk','unassessed')])
         if assessment['attitude_mode'] != 'B':
-            lines.append('当前为简化模式，A档离轨后攻角取零；对照包络来自B档，姿态结论须用B档复核。')
+            lines.append('简化模式下 A 档落点不可靠，仅作快速预估。' if assessment['attitude_mode']=='A' else
+                         '固定箭轴属于简化模式，不解姿态，落点不可靠。')
         return lines+rule_lines(assessment)
     lines = ['模型有效性与发射条件',
              '模型范围：'+('未触发已检查的越界项（不代表实飞验证）' if assessment['model_valid'] else '超出范围，仅作诊断'),
@@ -112,7 +133,7 @@ def flight_lines(summary, assessment):
         lines.append(f'{label}：'+('未取得' if value is None else f'{value:.4g} {unit}'.rstrip())+marker)
     lines += messages(assessment)
     if assessment['attitude_mode'] != 'B':
-        lines.append('当前姿态为简化模式；A档离轨后攻角被设为零，固定轴模式不解姿态，不能据此验证姿态稳定，请用B档复核。')
+        lines.append('简化模式不能用于验证姿态稳定。A 档落点不可靠，固定轴模式不解姿态。')
     return lines+[SCREENING_NOTE]
 
 
@@ -148,11 +169,11 @@ def dispersion_lines(diagnostic):
         r = diagnostic['ranges'][key]
         value = '未取得' if not r['count'] else f"{r['minimum']:.4g} 至 {r['maximum']:.4g} {unit}（{r['count']}次）"
         lines.append(f'{label}：{value}')
-    for kind, label in (('model_flags','剔除原因'),('scope_flags','适用范围'),('error_flags','误差预警'),('launch_flags','发射条件')):
+    for kind, label in (('model_flags','剔除原因'),('scope_flags','适用范围'),('error_flags','模型敏感度提示'),('launch_flags','发射条件')):
         for flag, count in sorted(diagnostic[kind].items()):
             message=diagnostic.get('flag_labels',{}).get(flag,FLAG_LABELS.get(flag,flag))
             lines.append(f'{label} · {message}：{count}次')
     if diagnostic['simplified_attitude']:
         lines.append(f"{diagnostic['simplified_attitude']}次采用简化姿态，攻角记录不能验证姿态稳定；用B档复核。")
     note=diagnostic.get('profile_notice') or SCREENING_NOTE
-    return lines+['场地规则档案：'+diagnostic.get('profile_name',''), '各提示可重叠；范围与安全提示不计入误差预警指标。提示级别保留在筛选椭圆；误差越界须经精度门槛验证后才剔除。全部数值落点另绘椭圆。', note]
+    return lines+['场地规则档案：'+diagnostic.get('profile_name',''), '各提示可重叠。模型敏感度与标定范围单独标注，均不剔除落点。另绘全部数值落点和低敏感度子集。', note]

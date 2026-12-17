@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>全开版阶段偏差与两种阻尼的落点分歧</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#172d3f;font:16px/1.55 system-ui,"PingFang SC",sans-serif}
+main{max-width:1060px;margin:auto;padding:22px 22px 55px}h1{font-size:clamp(22px,3vw,29px);margin:4px 0 12px}h2{font-size:20px;margin:0 0 9px}small,p{color:#435e6d}
+small{font-size:14px}p{margin:8px 0}section{background:white;border:1px solid #d6e0e5;border-radius:9px;padding:18px 24px;margin:16px 0}
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}label{font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select{color:inherit;max-width:100%;border:1px solid #a7bac5;border-radius:5px;font:15px system-ui;padding:7px 9px;background:white}
+svg{display:block;width:100%;height:auto;margin-top:8px}#chart svg{min-width:660px}#scatter svg{min-width:595px}#chart,#scatter,.overflow{overflow:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}td,th{text-align:right;border-bottom:1px solid #dee7ec;padding:5px 9px}
+td:first-child,th:first-child{text-align:left}th{background:#eaf2f6}tr:nth-child(even){background:#f8fafc}strong{color:#035b75}
+.dot{color:#00688c;font-weight:600}.diamond{color:#a24620;font-weight:600}button{color:#035b75;background:#e9f3f6;border:1px solid #b8d6e0;border-radius:5px;padding:6px 14px;cursor:pointer}
+@media(max-width:600px){main{padding:14px 10px}section{padding:14px}label{display:block}select{margin-top:3px}#chart svg,#scatter svg{min-width:540px}}
+</style>
+<main><small>RocketFlightSimulator B 档　/　OpenRocket 23.09　/　只读存档</small>
+<h1>全开版的阶段偏差与两种阻尼的落点分歧</h1>
+<p>10 个构型共 200 组。编号依次表示构型号、导轨长度（分米）和风速（m/s）。全开版启用横流、参考阻尼、尾翼限幅和低马赫削弱。达标要求二维落点差与最高点差同时不超过 1%。</p>
+<section><div class="bar"><label>原分组<select id="group"><option value="bad">未达标且未翻滚</option><option value="ok">达标且未翻滚</option><option value="flip">翻滚</option><option value="lt20">离轨攻角低于 20°</option><option value="all">全部</option></select></label>
+<label>工况<select id="keys"></select></label><button id="prev">上一组</button><button id="next">下一组</button></div>
+<p id="status"></p><div id="chart"></div>
+<small>横轴按事件排列，间隔不代表时长。蓝线表示全开版与参考的累计顺风差，虚线为所选分组逐事件的中位数。均以参考最终二维距离归一化。</small>
+<div class="overflow"><table><thead><tr><th>阶段末</th><th>软件 s</th><th>参考 s</th><th>速度差 m/s</th><th>位置差 m</th><th>累计差 %</th><th>本段增量 / 百分点</th></tr></thead><tbody id="ev"></tbody></table></div>
+<p id="detail"></p><small>力矩按离轨后 1.5 s 内同一参考状态比较。逐点扣除鼻锥分量后重算 RMS，不能据此推断落点变化率。</small></section>
+<section><h2>等权阻尼情景</h2><label>固定其余兼容规则<select id="fm"><option value="11">开启尾翼限幅和低马赫削弱</option><option value="00">关闭这两项</option><option value="01">仅开启低马赫削弱</option><option value="10">仅开启尾翼限幅</option></select></label>
+<p>每个工况的两种阻尼各占 50%，两侧都开启横流。图中只显示同一个工况。<span class="dot">● 原阻尼</span>　<span class="diamond">◆ 参考阻尼</span></p>
+<div id="scatter"></div><p id="numbers"></p><div class="overflow"><table><thead><tr><th>阻尼</th><th>权重</th><th>东向 / m</th><th>北向 / m</th><th>顺风偏差</th></tr></thead><tbody id="pair"></tbody></table></div>
+<p id="mix"></p><small>半差为两种模型预测距中点的幅度。这里对两点分布直接计算，未设实飞概率或 95% 覆盖率。不同构型、风速和导轨长度的工况不混成同一次飞行的散布样本。</small></section></main>
+<script>
+const rows=__PAYLOAD__, el=id=>document.getElementById(id), num=(v,n=3)=>(v<-.5*10**-n?'−':'')+Math.abs(v).toFixed(n), names=['离轨','离轨后 0.5 s','燃尽','最高点','开伞','落地'];
+const med=v=>{let a=v.slice().sort((a,b)=>a-b),n=a.length;return (a[Math.floor(n/2)]+a[Math.floor((n-1)/2)])/2};
+const svg=(h,label,t)=>'<svg viewBox="0 0 920 '+h+'" role="img" aria-label="'+label+'" font-size="16" fill="#304d60">'+t+'</svg>';
+let sample=[];
+function filter(){const g=el('group').value;sample=rows.filter(r=>g==='all'||(g==='lt20'?r.angle<20:g==='flip'?r.flip:g==='bad'?r.fail&&!r.flip:!r.fail&&!r.flip));el('keys').innerHTML=sample.map(r=>'<option>'+r.key+'</option>').join('');update()}
+function update(){
+const r=sample[el('keys').selectedIndex], mean=r.dc.map((_,i)=>med(sample.map(a=>a.dc[i]))), x=i=>99+i*151;
+el('status').innerHTML='<strong>'+r.key+'　离轨攻角 '+num(r.angle,2)+'°</strong>　'+(r.fail?'未达标':'达标')+'　'+(r.flip?'参考进入翻滚阶段':'未翻滚')+'　组内共 '+sample.length+' 个工况';
+let hi=Math.max(.08,...r.dc,...mean),lo=Math.min(-.08,...r.dc,...mean),y=v=>34+194*(hi-v)/(hi-lo),out='';
+for(let i=0;i<5;i++){let v=lo+(hi-lo)*i/4;out+='<path d="M81 '+y(v)+'h790" stroke="#d7e1e6"/><text x="71" y="'+(y(v)+5)+'" text-anchor="end">'+num(v,2)+'%</text>'}
+for(let i=0;i<6;i++)out+='<text x="'+x(i)+'" y="258" text-anchor="middle">'+names[i]+'</text>';
+out+='<path d="M81 '+y(0)+'h790" stroke="#8da4b1"/>';
+for(let [z,stroke,attr] of [[mean,'#7b8590','stroke-dasharray="8 7"'],[r.dc,'#00688c','']])out+='<polyline points="'+z.map((v,i)=>x(i)+','+y(v)).join(' ')+'" stroke="'+stroke+'" stroke-width="3.5" '+attr+' fill="none"/>';
+r.dc.forEach((v,i)=>out+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="5.5" fill="#00688c"><title>'+num(v)+'%</title></circle>');
+el('chart').innerHTML=svg(277,'事件累计偏差',out);
+el('ev').innerHTML=names.map((name,i)=>'<tr><td>'+[name,num(r.ap[i],4),num(r.ref[i],4),num(r.v[i]),num(r.m[i]),num(r.dc[i]),num(r.inc[i])].join('</td><td>')+'</td></tr>').join('');
+el('detail').innerHTML='静力矩差 RMS 为 <strong>'+num(r.rms[0],4)+'</strong> mN·m，扣除鼻锥基础项后为 <strong>'+num(r.rms[2],4)+'</strong> mN·m。阻尼力矩差 RMS 为 '+num(r.rms[3],6)+' mN·m。';
+let a=el('fm').value,b=r.pair[a],l=Math.min(b[0],b[1]),u=Math.max(b[0],b[1]),axis=v=>185+550*(v-l)/(u-l||1);
+let xx=axis(b[0]),xx2=axis(b[1]),mid=axis((l+u)/2),content='<path d="M'+xx+' 48 H'+xx2+'" fill="none" stroke="#8ba8b5" stroke-width="3"/><path d="M'+mid+' 34v28" stroke="#284753" stroke-width="2"/><text x="'+mid+'" y="86" text-anchor="middle">中点 '+num((u+l)/2,2)+'%</text>';
+content+='<circle cx="'+xx+'" cy="48" r="9" fill="#00688c"/><path transform="translate('+xx2+' 48)" d="M0 -11 L11 0 L0 11 L-11 0Z" fill="#a24620"/>';
+content+=[xx,xx2].map((v,i)=>'<text x="'+v+'" y="24" text-anchor="middle">'+num(b[i],2)+'%</text>').join('');
+el('scatter').innerHTML=svg(100,'本工况两种阻尼的顺风偏差',content);
+el('numbers').innerHTML='相对中点的顺风半差为 <strong>±'+num(b[2])+' 个百分点</strong>，两处落点到二维中点的距离各为 '+num(b[3])+' m。';
+el('pair').innerHTML=['原阻尼','参考阻尼'].map((w,i)=>'<tr><td>'+[w,'50%',num(b[4+i*2]),num(b[5+i*2]),num(b[i])+'%'].join('</td><td>')+'</td></tr>').join('');
+el('mix').textContent='在所选 '+sample.length+' 组中，逐组半差的均值为 '+num(sample.reduce((acc,v)=>acc+v.pair[a][2],0)/sample.length)+' 个百分点。'
+}
+el('group').onchange=filter;el('fm').onchange=el('keys').onchange=update;
+for(let [k,step] of [['prev',-1],['next',1]])el(k).onclick=()=>{el('keys').selectedIndex=(el('keys').selectedIndex+step+sample.length)%sample.length;update()};
+filter();
+</script></html>

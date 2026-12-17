@@ -101,6 +101,7 @@ class OrkImportTests(unittest.TestCase):
         baseline=json.loads((FIXTURES/'baseline-comparison.json').read_text())
         manifest=json.loads((FIXTURES/'manifest.json').read_text())
         expected={r['case']:r for r in baseline['rows']}
+        app=json.loads((FIXTURES/'continuous-app.json').read_text())
         for fixture in manifest['fixtures']:
             case=fixture['case'];path=FIXTURES/fixture['file']
             with self.subTest(case=case):
@@ -112,8 +113,9 @@ class OrkImportTests(unittest.TestCase):
                 for row,old in zip(result['metrics'],saved['metrics']):
                     self.assertEqual(row['metric'],old['metric'])
                     self.assertEqual(row['openrocket'],old['openrocket'])
-                    self.assertAlmostEqual(row['app'],old['app'],delta=max(1e-6,abs(old['app'])*1e-5))
-                self.assertAlmostEqual(result['altitude_rmse_m'],saved['altitude_rmse_m'],delta=1e-4)
+                    previous=app[case]['app'][row['metric']]
+                    self.assertAlmostEqual(row['app'],previous,delta=max(1e-6,abs(previous)*1e-5))
+                self.assertAlmostEqual(result['altitude_rmse_m'],app[case]['altitude_rmse_m'],delta=1e-4)
                 if case=='baseline':
                     with tempfile.TemporaryDirectory() as directory:
                         export_comparison(result,directory)

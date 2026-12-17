@@ -1,0 +1,804 @@
+{
+  "seed": 2026121704,
+  "design": "development and extension only, common standard B exit angle",
+  "groups": 120,
+  "n": 720,
+  "rows_sha256": "8cfa48d9a012e071cc99e5bc927d2f28a85b45ca14cc15c8f7576c592876a1b6",
+  "interval": "10,000 two-stratum paired configuration bootstrap resamples; omit degenerate intervals",
+  "by_mode": [
+    {
+      "mode": "standard",
+      "rates": [
+        {
+          "band": "全部",
+          "n": 720,
+          "profile_height": {
+            "hits": 222,
+            "assessed": 720,
+            "unassessed": 0,
+            "rate": 0.30833333333333335,
+            "groups": 120,
+            "ci95_lower": 0.2763888888888889,
+            "ci95_upper": 0.3402777777777778
+          },
+          "profile_position": {
+            "hits": 404,
+            "assessed": 720,
+            "unassessed": 0,
+            "rate": 0.5611111111111111,
+            "groups": 120,
+            "ci95_lower": 0.5180555555555556,
+            "ci95_upper": 0.6027777777777777
+          },
+          "damping_height": {
+            "hits": 0,
+            "assessed": 720,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 120,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "damping_position": {
+            "hits": 3,
+            "assessed": 720,
+            "unassessed": 0,
+            "rate": 0.004166666666666667,
+            "groups": 120,
+            "ci95_lower": 0.0,
+            "ci95_upper": 0.009722222222222222
+          },
+          "any": {
+            "hits": 406,
+            "assessed": 720,
+            "unassessed": 0,
+            "rate": 0.5638888888888889,
+            "groups": 120,
+            "ci95_lower": 0.5208333333333334,
+            "ci95_upper": 0.6055555555555555
+          }
+        },
+        {
+          "band": "<12°",
+          "n": 114,
+          "profile_height": {
+            "hits": 0,
+            "assessed": 114,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 71,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "profile_position": {
+            "hits": 1,
+            "assessed": 114,
+            "unassessed": 0,
+            "rate": 0.008771929824561403,
+            "groups": 71,
+            "ci95_lower": 0.0,
+            "ci95_upper": 0.027777777777777776
+          },
+          "damping_height": {
+            "hits": 0,
+            "assessed": 114,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 71,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "damping_position": {
+            "hits": 1,
+            "assessed": 114,
+            "unassessed": 0,
+            "rate": 0.008771929824561403,
+            "groups": 71,
+            "ci95_lower": 0.0,
+            "ci95_upper": 0.0297029702970297
+          },
+          "any": {
+            "hits": 2,
+            "assessed": 114,
+            "unassessed": 0,
+            "rate": 0.017543859649122806,
+            "groups": 71,
+            "ci95_lower": 0.0,
+            "ci95_upper": 0.045454545454545456
+          }
+        },
+        {
+          "band": "12–<15°",
+          "n": 60,
+          "profile_height": {
+            "hits": 0,
+            "assessed": 60,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 48,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "profile_position": {
+            "hits": 7,
+            "assessed": 60,
+            "unassessed": 0,
+            "rate": 0.11666666666666667,
+            "groups": 48,
+            "ci95_lower": 0.03571428571428571,
+            "ci95_upper": 0.2112676056338028
+          },
+          "damping_height": {
+            "hits": 0,
+            "assessed": 60,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 48,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "damping_position": {
+            "hits": 0,
+            "assessed": 60,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 48,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "any": {
+            "hits": 7,
+            "assessed": 60,
+            "unassessed": 0,
+            "rate": 0.11666666666666667,
+            "groups": 48,
+            "ci95_lower": 0.03571428571428571,
+            "ci95_upper": 0.2112676056338028
+          }
+        },
+        {
+          "band": "15–<20°",
+          "n": 84,
+          "profile_height": {
+            "hits": 0,
+            "assessed": 84,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 64,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "profile_position": {
+            "hits": 16,
+            "assessed": 84,
+            "unassessed": 0,
+            "rate": 0.19047619047619047,
+            "groups": 64,
+            "ci95_lower": 0.10989010989010989,
+            "ci95_upper": 0.2823529411764706
+          },
+          "damping_height": {
+            "hits": 0,
+            "assessed": 84,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 64,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "damping_position": {
+            "hits": 1,
+            "assessed": 84,
+            "unassessed": 0,
+            "rate": 0.011904761904761904,
+            "groups": 64,
+            "ci95_lower": 0.0,
+            "ci95_upper": 0.0410958904109589
+          },
+          "any": {
+            "hits": 17,
+            "assessed": 84,
+            "unassessed": 0,
+            "rate": 0.20238095238095238,
+            "groups": 64,
+            "ci95_lower": 0.1204698795180723,
+            "ci95_upper": 0.2967032967032967
+          }
+        },
+        {
+          "band": "20–<25°",
+          "n": 98,
+          "profile_height": {
+            "hits": 0,
+            "assessed": 98,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 71,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "profile_position": {
+            "hits": 44,
+            "assessed": 98,
+            "unassessed": 0,
+            "rate": 0.4489795918367347,
+            "groups": 71,
+            "ci95_lower": 0.33909811985898947,
+            "ci95_upper": 0.5617977528089888
+          },
+          "damping_height": {
+            "hits": 0,
+            "assessed": 98,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 71,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "damping_position": {
+            "hits": 0,
+            "assessed": 98,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 71,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "any": {
+            "hits": 44,
+            "assessed": 98,
+            "unassessed": 0,
+            "rate": 0.4489795918367347,
+            "groups": 71,
+            "ci95_lower": 0.33909811985898947,
+            "ci95_upper": 0.5617977528089888
+          }
+        },
+        {
+          "band": "25–<30°",
+          "n": 94,
+          "profile_height": {
+            "hits": 22,
+            "assessed": 94,
+            "unassessed": 0,
+            "rate": 0.23404255319148937,
+            "groups": 68,
+            "ci95_lower": 0.14634146341463414,
+            "ci95_upper": 0.32323232323232326
+          },
+          "profile_position": {
+            "hits": 72,
+            "assessed": 94,
+            "unassessed": 0,
+            "rate": 0.7659574468085106,
+            "groups": 68,
+            "ci95_lower": 0.6597883307742926,
+            "ci95_upper": 0.86
+          },
+          "damping_height": {
+            "hits": 0,
+            "assessed": 94,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 68,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "damping_position": {
+            "hits": 0,
+            "assessed": 94,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 68,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "any": {
+            "hits": 72,
+            "assessed": 94,
+            "unassessed": 0,
+            "rate": 0.7659574468085106,
+            "groups": 68,
+            "ci95_lower": 0.6597883307742926,
+            "ci95_upper": 0.86
+          }
+        },
+        {
+          "band": "30–<40°",
+          "n": 125,
+          "profile_height": {
+            "hits": 66,
+            "assessed": 125,
+            "unassessed": 0,
+            "rate": 0.528,
+            "groups": 85,
+            "ci95_lower": 0.4444444444444444,
+            "ci95_upper": 0.6097560975609756
+          },
+          "profile_position": {
+            "hits": 119,
+            "assessed": 125,
+            "unassessed": 0,
+            "rate": 0.952,
+            "groups": 85,
+            "ci95_lower": 0.9124087591240876,
+            "ci95_upper": 0.984375
+          },
+          "damping_height": {
+            "hits": 0,
+            "assessed": 125,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 85,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "damping_position": {
+            "hits": 0,
+            "assessed": 125,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 85,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "any": {
+            "hits": 119,
+            "assessed": 125,
+            "unassessed": 0,
+            "rate": 0.952,
+            "groups": 85,
+            "ci95_lower": 0.9124087591240876,
+            "ci95_upper": 0.984375
+          }
+        },
+        {
+          "band": "≥40°",
+          "n": 145,
+          "profile_height": {
+            "hits": 134,
+            "assessed": 145,
+            "unassessed": 0,
+            "rate": 0.9241379310344827,
+            "groups": 98,
+            "ci95_lower": 0.8802816901408451,
+            "ci95_upper": 0.9632397776183643
+          },
+          "profile_position": {
+            "hits": 145,
+            "assessed": 145,
+            "unassessed": 0,
+            "rate": 1.0,
+            "groups": 98,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "damping_height": {
+            "hits": 0,
+            "assessed": 145,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 98,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "damping_position": {
+            "hits": 1,
+            "assessed": 145,
+            "unassessed": 0,
+            "rate": 0.006896551724137931,
+            "groups": 98,
+            "ci95_lower": 0.0,
+            "ci95_upper": 0.02142857142857143
+          },
+          "any": {
+            "hits": 145,
+            "assessed": 145,
+            "unassessed": 0,
+            "rate": 1.0,
+            "groups": 98,
+            "ci95_lower": null,
+            "ci95_upper": null
+          }
+        }
+      ]
+    },
+    {
+      "mode": "openrocket23",
+      "rates": [
+        {
+          "band": "全部",
+          "n": 720,
+          "profile_height": {
+            "hits": 222,
+            "assessed": 720,
+            "unassessed": 0,
+            "rate": 0.30833333333333335,
+            "groups": 120,
+            "ci95_lower": 0.2763888888888889,
+            "ci95_upper": 0.3402777777777778
+          },
+          "profile_position": {
+            "hits": 404,
+            "assessed": 720,
+            "unassessed": 0,
+            "rate": 0.5611111111111111,
+            "groups": 120,
+            "ci95_lower": 0.5180555555555556,
+            "ci95_upper": 0.6027777777777777
+          },
+          "damping_height": {
+            "hits": 33,
+            "assessed": 720,
+            "unassessed": 0,
+            "rate": 0.04583333333333333,
+            "groups": 120,
+            "ci95_lower": 0.029166666666666667,
+            "ci95_upper": 0.06527777777777778
+          },
+          "damping_position": {
+            "hits": 32,
+            "assessed": 720,
+            "unassessed": 0,
+            "rate": 0.044444444444444446,
+            "groups": 120,
+            "ci95_lower": 0.029166666666666667,
+            "ci95_upper": 0.0625
+          },
+          "any": {
+            "hits": 406,
+            "assessed": 720,
+            "unassessed": 0,
+            "rate": 0.5638888888888889,
+            "groups": 120,
+            "ci95_lower": 0.5208333333333334,
+            "ci95_upper": 0.6055555555555555
+          }
+        },
+        {
+          "band": "<12°",
+          "n": 114,
+          "profile_height": {
+            "hits": 0,
+            "assessed": 114,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 71,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "profile_position": {
+            "hits": 1,
+            "assessed": 114,
+            "unassessed": 0,
+            "rate": 0.008771929824561403,
+            "groups": 71,
+            "ci95_lower": 0.0,
+            "ci95_upper": 0.027777777777777776
+          },
+          "damping_height": {
+            "hits": 0,
+            "assessed": 114,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 71,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "damping_position": {
+            "hits": 1,
+            "assessed": 114,
+            "unassessed": 0,
+            "rate": 0.008771929824561403,
+            "groups": 71,
+            "ci95_lower": 0.0,
+            "ci95_upper": 0.0297029702970297
+          },
+          "any": {
+            "hits": 2,
+            "assessed": 114,
+            "unassessed": 0,
+            "rate": 0.017543859649122806,
+            "groups": 71,
+            "ci95_lower": 0.0,
+            "ci95_upper": 0.045454545454545456
+          }
+        },
+        {
+          "band": "12–<15°",
+          "n": 60,
+          "profile_height": {
+            "hits": 0,
+            "assessed": 60,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 48,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "profile_position": {
+            "hits": 7,
+            "assessed": 60,
+            "unassessed": 0,
+            "rate": 0.11666666666666667,
+            "groups": 48,
+            "ci95_lower": 0.03571428571428571,
+            "ci95_upper": 0.2112676056338028
+          },
+          "damping_height": {
+            "hits": 0,
+            "assessed": 60,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 48,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "damping_position": {
+            "hits": 0,
+            "assessed": 60,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 48,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "any": {
+            "hits": 7,
+            "assessed": 60,
+            "unassessed": 0,
+            "rate": 0.11666666666666667,
+            "groups": 48,
+            "ci95_lower": 0.03571428571428571,
+            "ci95_upper": 0.2112676056338028
+          }
+        },
+        {
+          "band": "15–<20°",
+          "n": 84,
+          "profile_height": {
+            "hits": 0,
+            "assessed": 84,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 64,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "profile_position": {
+            "hits": 16,
+            "assessed": 84,
+            "unassessed": 0,
+            "rate": 0.19047619047619047,
+            "groups": 64,
+            "ci95_lower": 0.10989010989010989,
+            "ci95_upper": 0.2823529411764706
+          },
+          "damping_height": {
+            "hits": 0,
+            "assessed": 84,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 64,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "damping_position": {
+            "hits": 1,
+            "assessed": 84,
+            "unassessed": 0,
+            "rate": 0.011904761904761904,
+            "groups": 64,
+            "ci95_lower": 0.0,
+            "ci95_upper": 0.0410958904109589
+          },
+          "any": {
+            "hits": 17,
+            "assessed": 84,
+            "unassessed": 0,
+            "rate": 0.20238095238095238,
+            "groups": 64,
+            "ci95_lower": 0.1204698795180723,
+            "ci95_upper": 0.2967032967032967
+          }
+        },
+        {
+          "band": "20–<25°",
+          "n": 98,
+          "profile_height": {
+            "hits": 0,
+            "assessed": 98,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 71,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "profile_position": {
+            "hits": 44,
+            "assessed": 98,
+            "unassessed": 0,
+            "rate": 0.4489795918367347,
+            "groups": 71,
+            "ci95_lower": 0.33909811985898947,
+            "ci95_upper": 0.5617977528089888
+          },
+          "damping_height": {
+            "hits": 0,
+            "assessed": 98,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 71,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "damping_position": {
+            "hits": 0,
+            "assessed": 98,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 71,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "any": {
+            "hits": 44,
+            "assessed": 98,
+            "unassessed": 0,
+            "rate": 0.4489795918367347,
+            "groups": 71,
+            "ci95_lower": 0.33909811985898947,
+            "ci95_upper": 0.5617977528089888
+          }
+        },
+        {
+          "band": "25–<30°",
+          "n": 94,
+          "profile_height": {
+            "hits": 22,
+            "assessed": 94,
+            "unassessed": 0,
+            "rate": 0.23404255319148937,
+            "groups": 68,
+            "ci95_lower": 0.14634146341463414,
+            "ci95_upper": 0.32323232323232326
+          },
+          "profile_position": {
+            "hits": 72,
+            "assessed": 94,
+            "unassessed": 0,
+            "rate": 0.7659574468085106,
+            "groups": 68,
+            "ci95_lower": 0.6597883307742926,
+            "ci95_upper": 0.86
+          },
+          "damping_height": {
+            "hits": 0,
+            "assessed": 94,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 68,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "damping_position": {
+            "hits": 0,
+            "assessed": 94,
+            "unassessed": 0,
+            "rate": 0.0,
+            "groups": 68,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "any": {
+            "hits": 72,
+            "assessed": 94,
+            "unassessed": 0,
+            "rate": 0.7659574468085106,
+            "groups": 68,
+            "ci95_lower": 0.6597883307742926,
+            "ci95_upper": 0.86
+          }
+        },
+        {
+          "band": "30–<40°",
+          "n": 125,
+          "profile_height": {
+            "hits": 66,
+            "assessed": 125,
+            "unassessed": 0,
+            "rate": 0.528,
+            "groups": 85,
+            "ci95_lower": 0.4444444444444444,
+            "ci95_upper": 0.6097560975609756
+          },
+          "profile_position": {
+            "hits": 119,
+            "assessed": 125,
+            "unassessed": 0,
+            "rate": 0.952,
+            "groups": 85,
+            "ci95_lower": 0.9124087591240876,
+            "ci95_upper": 0.984375
+          },
+          "damping_height": {
+            "hits": 5,
+            "assessed": 125,
+            "unassessed": 0,
+            "rate": 0.04,
+            "groups": 85,
+            "ci95_lower": 0.00847457627118644,
+            "ci95_upper": 0.0782608695652174
+          },
+          "damping_position": {
+            "hits": 3,
+            "assessed": 125,
+            "unassessed": 0,
+            "rate": 0.024,
+            "groups": 85,
+            "ci95_lower": 0.0,
+            "ci95_upper": 0.05555555555555555
+          },
+          "any": {
+            "hits": 119,
+            "assessed": 125,
+            "unassessed": 0,
+            "rate": 0.952,
+            "groups": 85,
+            "ci95_lower": 0.9124087591240876,
+            "ci95_upper": 0.984375
+          }
+        },
+        {
+          "band": "≥40°",
+          "n": 145,
+          "profile_height": {
+            "hits": 134,
+            "assessed": 145,
+            "unassessed": 0,
+            "rate": 0.9241379310344827,
+            "groups": 98,
+            "ci95_lower": 0.8802816901408451,
+            "ci95_upper": 0.9632397776183643
+          },
+          "profile_position": {
+            "hits": 145,
+            "assessed": 145,
+            "unassessed": 0,
+            "rate": 1.0,
+            "groups": 98,
+            "ci95_lower": null,
+            "ci95_upper": null
+          },
+          "damping_height": {
+            "hits": 28,
+            "assessed": 145,
+            "unassessed": 0,
+            "rate": 0.19310344827586207,
+            "groups": 98,
+            "ci95_lower": 0.1223021582733813,
+            "ci95_upper": 0.2708333333333333
+          },
+          "damping_position": {
+            "hits": 27,
+            "assessed": 145,
+            "unassessed": 0,
+            "rate": 0.18620689655172415,
+            "groups": 98,
+            "ci95_lower": 0.11409395973154363,
+            "ci95_upper": 0.2653061224489796
+          },
+          "any": {
+            "hits": 145,
+            "assessed": 145,
+            "unassessed": 0,
+            "rate": 1.0,
+            "groups": 98,
+            "ci95_lower": null,
+            "ci95_upper": null
+          }
+        }
+      ]
+    }
+  ]
+}

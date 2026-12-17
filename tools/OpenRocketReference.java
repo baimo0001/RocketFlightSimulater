@@ -33,6 +33,14 @@ public class OpenRocketReference {
     public static void main(String[] args) throws Exception {
         Locale.setDefault(Locale.US);
         new BasicApplication().initializeApplication();
+        if(args.length==2 && args[0].equals("--batch")) {
+            for(String pair:Files.readAllLines(Paths.get(args[1]))) {
+                String[] files=pair.split("\\t",2);
+                runCase(files);
+            }
+        } else runCase(args);
+    }
+    private static void runCase(String[] args) throws Exception {
         p=new Properties();
         try(Reader r=Files.newBufferedReader(Paths.get(args[0]))) { p.load(r); }
         Path output=Paths.get(args[1]); Files.createDirectories(output);
@@ -99,24 +107,40 @@ public class OpenRocketReference {
         options.setWindDirection(0);
         options.setLaunchAltitude(n("altitude"));options.setISAAtmosphere(true);
         options.setGeodeticComputation(GeodeticComputationStrategy.FLAT);options.setTimeStep(.002);
-        options.setRandomSeed(12345);
+        options.setRandomSeed((int)optional("simulation_seed",12345));
+        final net.sf.openrocket.models.wind.PinkNoiseWindModel gust;
+        if(p.containsKey("pink_seed")) {
+            gust=new net.sf.openrocket.models.wind.PinkNoiseWindModel((int)n("pink_seed"));
+            gust.setAverage(n("pink_mean"));
+            gust.setDirection(Math.toRadians(n("pink_from_deg")));
+            gust.setStandardDeviation(n("pink_sigma"));
+        } else gust=null;
         final boolean matched=p.getProperty("matched").equals("true");
+        final double[] eastSeries=p.containsKey("east_wind")?array("east_wind"):new double[]{0,0};
+        final double wind=optional("wind",0);
+        final double[] northSeries=p.containsKey("north_wind")?array("north_wind"):new double[]{wind,wind};
+        final double wstep=optional("wind_step",1.);
+        if(eastSeries.length!=northSeries.length || eastSeries.length<2 || wstep<=0)throw new IOException("Invalid wind history");
+        final double[] initialAxis=new double[3];
         final double[] effectiveRail={Double.NaN};
         final boolean diagnostics=Boolean.parseBoolean(p.getProperty("diagnostics_trace","false"));
+        final double railTraceEnd=optional("rail_trace_end_s",0.);
         final TreeMap<Double,double[]> states=new TreeMap<>();
         final List<double[]> deploymentStates=new java.util.ArrayList<>();
         AbstractSimulationListener listener=new AbstractSimulationListener() {
             void capture(SimulationStatus status) {
-                if(diagnostics)states.put(status.getSimulationTime(),stateVector(status));
+                if(diagnostics || railTraceEnd>0)states.put(status.getSimulationTime(),stateVector(status));
             }
             public void startSimulation(SimulationStatus status) {
                 if(p.getProperty("effective_rail")!=null)status.setEffectiveLaunchRodLength(n("effective_rail"));
                 effectiveRail[0]=status.getEffectiveLaunchRodLength();
+                Coordinate initial=status.getRocketOrientationQuaternion().rotateZ();
+                initialAxis[0]=initial.x; initialAxis[1]=initial.y; initialAxis[2]=initial.z;
                 capture(status);
             }
             public void postStep(SimulationStatus status) { capture(status); }
             public boolean recoveryDeviceDeployment(SimulationStatus status,RecoveryDevice device) {
-                if(diagnostics)deploymentStates.add(stateVector(status));
+                if(diagnostics || railTraceEnd>0)deploymentStates.add(stateVector(status));
                 capture(status);return true;
             }
             public RigidBody postMassCalculation(SimulationStatus status,RigidBody body) {
@@ -137,7 +161,13 @@ public class OpenRocketReference {
             public double preGravityModel(SimulationStatus status) { return 9.80665; }
             // OR 23.09 forms v_rel = v + wind (a coming-from vector).
             // The application uses ENU air velocity and v_rel = v - w.
-            public Coordinate preWindModel(SimulationStatus status) { return new Coordinate(0,optional("wind",0),0); }
+            public Coordinate preWindModel(SimulationStatus status) {
+                if(gust!=null)return gust.getWindVelocity(status.getSimulationTime(),status.getRocketPosition().z);
+                double idx=Math.max(0.,Math.min(status.getSimulationTime()/wstep,eastSeries.length-1.00000001));
+                int k=(int)idx;
+                double u=idx-k;
+                return new Coordinate(eastSeries[k]+u*(eastSeries[k+1]-eastSeries[k]),northSeries[k]+u*(northSeries[k+1]-northSeries[k]),0);
+            }
             public AerodynamicForces postAerodynamicCalculation(SimulationStatus status,AerodynamicForces f) {
                 if(matched) {
                     f.setCD(n("cd"));f.setCDaxial(n("cd"));
@@ -148,18 +178,26 @@ public class OpenRocketReference {
             }
         };
         if(nativeFixture)sim.simulate();else sim.simulate(listener);
-        if(diagnostics && !nativeFixture) {
+        FlightData data=sim.getSimulatedData();FlightDataBranch branch=data.getBranch(0);
+        // Preserve dense early states and the bracketing steps for later events.
+        Set<Double> eventTimes=new HashSet<>();
+        if(railTraceEnd>0)for(FlightEvent event:branch.getEvents()) {
+            eventTimes.add(states.floorKey(event.getTime()));
+            eventTimes.add(states.ceilingKey(event.getTime()));
+        }
+        if((diagnostics || railTraceEnd>0) && !nativeFixture) {
             String header="time_s,east_m,north_m,altitude_m,velocity_east_m_s,velocity_north_m_s,velocity_m_s,axis_east,axis_north,axis_up,omega_east_rad_s,omega_north_rad_s,omega_up_rad_s,on_rail";
             for(String name:new String[]{"states.csv","deployment-states.csv"}) {
                 try(PrintWriter out=new PrintWriter(Files.newBufferedWriter(output.resolve(name)))) {
                     out.println(header);
                     Collection<double[]> rows=name.equals("states.csv")?states.values():deploymentStates;
                     for(double[] row:rows) {
+                        if(!diagnostics && row[0]>railTraceEnd && !eventTimes.contains(row[0]) && name.equals("states.csv"))continue;
                         for(int j=0;j<row.length;j++){if(j>0)out.print(',');out.print(row[j]);}out.println();
                     }
                 }
             }
-            try(PrintWriter out=new PrintWriter(Files.newBufferedWriter(output.resolve("normal-force-sweep.csv")))) {
+            if(diagnostics)try(PrintWriter out=new PrintWriter(Files.newBufferedWriter(output.resolve("normal-force-sweep.csv")))) {
                 out.println("mach,alpha_deg,cn,cna,cp_m,cm_nose");
                 BarrowmanCalculator calculator=new BarrowmanCalculator();
                 for(double mach:new double[]{.03,.1,.2})for(double angle:new double[]{0,1,5,10,20,35,45,60}) {
@@ -170,7 +208,6 @@ public class OpenRocketReference {
                 }
             }
         }
-        FlightData data=sim.getSimulatedData();FlightDataBranch branch=data.getBranch(0);
         FlightConditions fc=new FlightConditions(rocket.getSelectedConfiguration());fc.setMach(0);fc.setAOA(0);
         double cp=new BarrowmanCalculator().getCP(rocket.getSelectedConfiguration(),fc,new WarningSet()).x;
         try(PrintWriter out=new PrintWriter(Files.newBufferedWriter(output.resolve("summary.csv")))) {
@@ -181,6 +218,37 @@ public class OpenRocketReference {
                 branch.getMaximum(FlightDataType.TYPE_VELOCITY_Z),branch.getByIndex(FlightDataType.TYPE_MASS,0),
                 branch.getByIndex(FlightDataType.TYPE_CG_LOCATION,0),cp,motor.getTotalImpulseEstimate(),
                 motor.getBurnTime(),data.getLaunchRodVelocity(),branch.getByIndex(FlightDataType.TYPE_TIME,last),east,north,Math.hypot(east,north),branch.getMaximum(FlightDataType.TYPE_MACH_NUMBER),effectiveRail[0],branch.getByIndex(FlightDataType.TYPE_LONGITUDINAL_INERTIA,0),branch.getByIndex(FlightDataType.TYPE_TIME,0));
+        }
+        if(railTraceEnd>0) {
+            // Study-only observables. No intervention in the integration.
+            FlightDataType[] columns={FlightDataType.TYPE_TIME,FlightDataType.TYPE_AOA,
+                FlightDataType.TYPE_MACH_NUMBER,FlightDataType.TYPE_AIR_PRESSURE,
+                FlightDataType.TYPE_NORMAL_FORCE_COEFF,FlightDataType.TYPE_AXIAL_DRAG_COEFF,
+                FlightDataType.TYPE_PITCH_MOMENT_COEFF,FlightDataType.TYPE_VELOCITY_TOTAL,
+                FlightDataType.TYPE_CP_LOCATION,FlightDataType.TYPE_CG_LOCATION,
+                FlightDataType.TYPE_AIR_TEMPERATURE,FlightDataType.TYPE_SPEED_OF_SOUND,
+                FlightDataType.TYPE_ALTITUDE,FlightDataType.TYPE_POSITION_X,FlightDataType.TYPE_POSITION_Y,
+                FlightDataType.TYPE_VELOCITY_Z,FlightDataType.TYPE_PITCH_DAMPING_MOMENT_COEFF};
+            try(PrintWriter out=new PrintWriter(Files.newBufferedWriter(output.resolve("rail.csv")))) {
+                out.println("time_s,alpha_rad,mach,pressure_pa,cn,cd_axial,cm,speed_m_s,cp_m,cg_m,temperature_k,sound_m_s,z_m,east_m,north_m,vz_m_s,cm_damping");
+                for(int i=0;i<branch.getLength();i++) {
+                    double time=branch.getByIndex(columns[0],i);
+                    if(time>railTraceEnd && !eventTimes.contains(time) && i<branch.getLength()-1)continue;
+                    for(int k=0;k<columns.length;k++) {
+                        if(k>0)out.print(',');
+                        out.print(branch.getByIndex(columns[k],i));
+                    }
+                    out.println();
+                }
+            }
+            try(PrintWriter out=new PrintWriter(Files.newBufferedWriter(output.resolve("events.csv")))) {
+                out.println("event,time_s");
+                for(FlightEvent event:branch.getEvents())out.println(event.getType().name()+","+event.getTime());
+            }
+        }
+        if(Boolean.parseBoolean(p.getProperty("summary_only","false"))) {
+            Files.writeString(output.resolve("axis.csv"),initialAxis[0]+","+initialAxis[1]+","+initialAxis[2]);
+            return;
         }
         FlightDataType[] types={FlightDataType.TYPE_TIME,FlightDataType.TYPE_ALTITUDE,FlightDataType.TYPE_VELOCITY_Z,
             FlightDataType.TYPE_MASS,FlightDataType.TYPE_CG_LOCATION,FlightDataType.TYPE_CP_LOCATION,

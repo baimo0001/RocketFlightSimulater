@@ -1,0 +1,65 @@
+{
+  "post_hoc": true,
+  "reference": "x86_64",
+  "host": "arm64",
+  "n": 90,
+  "states": 13131,
+  "forced_identical": 90,
+  "first_difference": {
+    "acceleration": 55,
+    "state_or_clock": 0,
+    "none": 35
+  },
+  "sources": {
+    "accel_with_wind": 3470,
+    "accel_with_air_only": 32,
+    "accel_unexplained": 0
+  },
+  "mismatch": {
+    "accel": {
+      "states": 3502,
+      "cases": 55,
+      "maximum": 2.4420869033412487e-14
+    },
+    "wind_e": {
+      "states": 2070,
+      "cases": 19,
+      "maximum": 1.7763568394002505e-15
+    },
+    "wind_n": {
+      "states": 2141,
+      "cases": 21,
+      "maximum": 1.7763568394002505e-15
+    },
+    "wind_u": {
+      "states": 0,
+      "cases": 0,
+      "maximum": 0.0
+    },
+    "density": {
+      "states": 13,
+      "cases": 12,
+      "maximum": 2.220446049250313e-16
+    },
+    "speed": {
+      "states": 191,
+      "cases": 19,
+      "maximum": 3.552713678800501e-15
+    },
+    "mass": {
+      "states": 0,
+      "cases": 0,
+      "maximum": 0.0
+    },
+    "cda": {
+      "states": 0,
+      "cases": 0,
+      "maximum": 0.0
+    },
+    "gravity": {
+      "states": 34,
+      "cases": 30,
+      "maximum": 1.7763568394002505e-15
+    }
+  }
+}

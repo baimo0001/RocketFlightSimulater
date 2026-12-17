@@ -1,0 +1,21 @@
+{
+  "rules_sha256": "fb722a0e3a8f69e1229d454de60fed6741eb7efd75d2ba84d86bb920b2843a43",
+  "assessment_sha256": "05f766b1c7bde657ab43213b3a5d23eb4b95d52930ff261869d991d7f7a0220c",
+  "grouped_sha256": "7e4a3cca812b995ec74e1d3c89801db23a0f8328e8ec308d9a4f93f04950902d",
+  "threshold": 0.9,
+  "outputs": {
+    "apogee_5": {
+      "tp": 15,
+      "fp": 2,
+      "grouped_precision": 0.9391304347826087,
+      "enabled": false
+    },
+    "landing_10": {
+      "tp": 29,
+      "fp": 3,
+      "grouped_precision": 0.9077669902912622,
+      "enabled": true
+    }
+  },
+  "sha256": "9c8a5692c9d5aa58419a1b886f623f2f112b00988afe2ad8683a7bb3b428ed01"
+}

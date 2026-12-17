@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>质量核对与三开关实验 · RocketFlightSimulator</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin:0;color:#192f42;background:#f2f5f8;font-variant-numeric:tabular-nums}main{max-width:1160px;padding:32px 24px;margin:auto}
+header small{letter-spacing:1.4px;font-weight:700;color:#146b69}h1,h2,h3,p{margin:0}h1{font-size:31px}h2{font-size:21px;margin:25px 0 10px}h3{font-size:16px}
+article,section{border:1px solid #dbe3e9;background:#fff;padding:20px 23px;border-radius:12px}p+p{margin-top:9px}
+header p,.sub,small{font-size:13.5px;color:#496578}.top{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:18px 0}.top article{padding:16px 20px}.top b{font-size:26px;display:block;color:#09695e}.top p{font-size:14px}
+label,button,select{font-size:14px}select,button{border:1px solid #c0cfda;background:#f8fafc;border-radius:6px;color:#163c53;padding:6px 9px;cursor:pointer}
+button:hover,button.on{background:#e1f3ef;border-color:#419787}.actions,.leg{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.leg{justify-content:space-between;margin-top:14px;font-size:14px}.leg span{margin-right:16px}#chart{position:relative}
+svg{display:block;width:100%;height:auto}#tooltip{pointer-events:none;position:absolute;background:#122a3c;color:#fff;padding:9px 12px;border-radius:7px;font-size:13px;line-height:1.6}
+.wrap{overflow:auto}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:14px;margin:9px 0 13px}
+td,th{padding:7px 10px;text-align:right;border-bottom:1px solid #e2eaf0}th{background:#eef4f7;color:#365469;font-weight:600}
+td:first-child,th:first-child{text-align:left}.sel{color:#026558;background:#ecf8f4;font-weight:600}.tail{color:#953707}
+summary{cursor:pointer;font-weight:600}details{margin-top:12px}strong{color:#12384f}footer{font-size:13px;color:#4c6579;margin-top:20px}
+@media(max-width:780px){main{padding:15px 12px}h1{font-size:23px}.top{grid-template-columns:1fr}section{padding:15px}.scroller{overflow:auto}#chart{min-width:680px}}
+</style></head>
+<body><main>
+<header><small>ROCKETFLIGHTSIMULATOR　/　B 档　·　OPENROCKET 23.09</small><h1>小攻角的正偏移主要随阻尼切换而消退</h1>
+<p>10 个构型　·　200 组有风工况　·　每组 8 种组合，全部积分到落地　·　OpenRocket 沿用原存档</p></header>
+<div class="top">
+<article><h3>低于 12°，只切换阻尼</h3><b>+4.74% → +0.83%</b><p>有符号顺风偏差中位数。57 组绝对偏差均下降。</p></article>
+<article><h3>三个兼容开关全开</h3><b>154 / 200</b><p>二维落点与最高点差异同时不超过 1%。低于 20° 的 115 组全部达标。</p></article>
+<article><h3>45° 及以上，加低马赫削弱</h3><b>2.50% → 4.46%</b><p>先开阻尼和尾翼开关，再开削弱。9 组顺风绝对偏差均增大。</p></article>
+</div>
+<section id="graphpanel">
+<h3>离轨攻角与有符号顺风偏差</h3>
+<div class="actions" style="margin-top:11px"><button data-m="000,100">只切阻尼</button><button data-m="101,111">加尾翼规则</button><button data-m="110,111">加低马赫削弱</button><button data-m="000,111" class="on">原横流与全开</button><button data-m="base,111">基线与全开</button>
+<label>构型 <select id="cfg"><option value="all">全部</option></select></label><label>角度 <select id="domain"><option value="0,52">全部</option><option value="0,12">低于 12°</option><option value="12,25">12°–25°</option><option value="25,40">25°–40°</option><option value="40,52">40° 及以上</option></select></label></div>
+<div class="leg"><div id="legend"></div><small id="comparison"></small></div>
+<div class="scroller"><div id="chart"></div></div>
+<p class="sub">横轴为基线离轨攻角代理量 α<sub>exit</sub>（°）。纵轴为顺风偏差（%），正值表示软件更远。浅绿带为 ±1%，细线连接同一工况。选择上面的组合或构型，点按圆点查看工况。下表始终报告全样本。</p>
+</section>
+<h2>第 1 步　重心、质量和俯仰转动惯量</h2>
+<section>
+<p>主网格原始 rail.csv 保存了重心，summary.csv 只保存了首个时刻的质量与 Iy。以归档质量曲线、当时的惯量覆盖逻辑和同版库的质量合成接口离线重建，没有重跑参考飞行。下表列软件与参考的最大绝对差。质量、Iy 用相对百分数，重心用毫米。</p>
+<div class="wrap"><table><thead><tr><th>记录范围</th><th>时刻数</th><th>质量</th><th>重心</th><th>Iy</th></tr></thead>
+<tbody><tr><td>主网格首个时刻，三项直接读日志</td><td>200</td><td>4.22 × 10⁻⁶%</td><td>1.14 × 10⁻⁵ mm</td><td>2.50 × 10⁻⁶%</td></tr>
+<tr class="sel"><td>离轨后 1.5 s，质量与 Iy 重建</td><td>150,313</td><td>1.35 × 10⁻⁶%</td><td>4.11 × 10⁻⁶ mm</td><td>9.68 × 10⁻⁷%</td></tr>
+<tr><td>全部有重心记录的时刻，质量与 Iy 重建</td><td>509,939</td><td>6.35 × 10⁻⁶%</td><td>1.73 × 10⁻⁵ mm</td><td>3.77 × 10⁻⁶%</td></tr></tbody></table></div>
+<p>另外用 38 份完整历史日志的 29,340 个时刻检验重建方法。重建质量与记录逐点相等，Iy 最大绝对差 6.94 × 10⁻¹⁸ kg·m²。主网格重建重心与日志最大相差 2.22 × 10⁻¹³ mm。当时的参考算例显式使用了与本软件一致的部件惯量输入，因此这里只验证输入和合成过程。</p>
+</section>
+<h2>第 2 步　八种组合的全轨迹结果</h2>
+<section>
+<p>编码按 <b>D、F、M</b> 排列。所有 8 组都启用原横流。000 即原横流版，无横流基线另列。兼容项仅用于本实验。</p>
+<p><b>D　阻尼</b>　从原线性气动阻尼加喷流项切到参考的有符号平方阻尼及限幅，不再额外叠加独立喷流项。因此 D 是总阻尼处理的合并效应。</p>
+<p><b>F　尾翼角度函数</b>　把尾翼法向力与相应力矩的角度因子从 sin α · cos α 切换为 min(α, 20°)，计算使用弧度。低于 20° 的函数也会改变。保持原软件的基础斜率和作用点。</p>
+<p><b>M　低马赫削弱</b>　当瞬时 α &gt; 45° 且 M &lt; 0.05，机身横流力与力矩乘以 (M / 0.05)²。开伞后不会生效。</p>
+<div class="wrap"><table><thead><tr><th>组合</th><th>有符号中位</th><th>平均绝对差</th><th>绝对差 P95</th><th>最大绝对差</th><th>超过 5%</th><th>落点超差</th><th>最高点均差*</th><th>两项均 ≤1%</th></tr></thead><tbody id="all"></tbody></table></div>
+<p class="sub">前五个指标按顺风位移差除以 OpenRocket 落点距原点的距离计算。落点超差要求二维误差超过 max(5 m, 参考距离 × 10%)。* 最高点均差指高度相对差绝对值的均值。最后一列同时检查二维落点相对差和最高点相对差。</p>
+</section>
+<h2>小攻角偏移与补偿假说</h2><section>
+<p>低于 12° 的 57 组，从无横流基线到原横流版，有符号顺风偏差均值从 +0.31% 升到 +4.94%，每组都增加。只切换阻尼后均值回到 +0.89%。从 000 到 100，平均变化 −4.04 个百分点，逐组变化中位数 −3.90 个百分点。</p>
+<p>对尾翼和低马赫开关的四种搭配分别配对，228 对中切换阻尼后顺风偏差全部向负方向移动。10 个构型的平均阻尼效应介于 −5.55 和 −2.79 个百分点。数据支持两个效应方向相反。未运行“无横流＋参考阻尼”，无法单独识别横流与阻尼的交互效应。</p>
+<p>110 与 111 在这 57 组离轨至燃尽的全部存档采样点逐项相等。全开时其中 52 组在燃尽后、开伞前满足低马赫削弱条件。首次记录集中在最高点前 0.098 s 至最高点后 0.422 s。最初 1.5 秒的系数对照没有覆盖这段时间。</p>
+</section>
+<h2>各开关的平均效应与剩余差异</h2>
+<section>
+<div class="wrap"><table><thead><tr><th>离轨攻角</th><th>组数</th><th>D 主效应</th><th>F 主效应</th><th>M 主效应</th><th>全开有符号中位</th><th>全开平均绝对差</th><th>全开最大绝对差</th><th>两项均 ≤1%</th></tr></thead><tbody id="bins"></tbody></table></div>
+<p class="sub">主效应单位为百分点。每种工况固定另外两项，计算开减关，再对四种搭配和工况取平均。正负表示顺风偏差移动方向，绝对差是否改善还取决于起点。分组左闭右开。</p>
+<p><b>25°–40°。</b>固定 D、M 开启，加 F 使顺风平均绝对差从 2.49% 降到 1.43%，48 组中 32 组改善、16 组变差。全开后仍有 45 组顺风偏差为负。</p>
+<p><b>45° 及以上。</b>9 组均为 0.4 m、8 m/s。固定 D、M 开启，加 F 使平均绝对差从 11.58% 降到 4.46%。固定 D、F 开启，再加 M 却使平均绝对差从 2.50% 上升到 4.46%。参考程序早期记录里只有 8 组满足低马赫条件，9 组是按原软件的离轨角分层，统计口径不同。</p>
+<p><b>尾部表现。</b>从 110 到 111，整体平均绝对差从 0.920% 降至 0.823%，但 P95 从 2.93% 升至 3.67%。46 组未同时达到 1%，其中 44 组离轨攻角至少 25°。原有 10% 和 5 m 组合判据下没有超差，仍不能据此判定动力学逐组等价。</p>
+<h3 style="margin-top:16px">全开后顺风绝对差仍超过 5% 的工况</h3>
+<div class="wrap"><table><thead><tr><th>工况</th><th>离轨攻角</th><th>原横流 000</th><th>阻尼和尾翼 110</th><th>全开 111</th><th>二维距离差</th><th>最高点偏差</th></tr></thead><tbody id="tail"></tbody></table></div>
+<details><summary>计算与数据完整性</summary><p>200 组参考值沿用既有存档。全因子实验的离轨时刻、离轨地速在同一工况的八种搭配间完全一致。000 的高度和位置均精确复现旧结果。1,600 条轨迹覆盖 7,454,185 个输出时刻，时间严格递增。步长与局部周期之比最大为 0.04907。以 100 Hz 输出网格加事件记录统计分支覆盖，很短的触发可能没有采到。</p><p>阻尼几何乘数由固定版本库的几何量计算，用静态接口按正负角速度和限幅状态复核。将存档角速度投影回俯仰平面，150,313 个状态下复算阻尼相对 L2 差为 0.00418%。本实验只切换以上三项，没有强行同步所有气动分量、角度噪声或积分器。未调整默认设置、阈值或文献系数。结论限于本次软件对照，尚无实飞验证。</p></details>
+</section><footer>归档输入和逐条轨迹指纹见数据包。200 个工况来自 10 个构型，组内相关，本页仅作配对描述统计。</footer>
+</main><script type="application/json" id="data">__DATA__</script>
+<script>
+const $=s=>document.getElementById(s),data=JSON.parse($('data').textContent), pct=(x,n=2)=>(+x).toFixed(n)+'%', sgn=x=>(+x>0?'+':'')+(+x).toFixed(2);
+const fill=(k,rows)=>{$(k).innerHTML=rows.map(([c,...r])=>'<tr class="'+c+'">'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')};
+const title={'000':'原横流','100':'阻尼','010':'尾翼','001':'低马赫','101':'阻尼、低马赫','011':'尾翼、低马赫','110':'阻尼、尾翼','111':'全开',base:'无横流基线'};
+const label=c=>c==='base'?title[c]:c+'　'+title[c];
+fill('all',data.groups.filter(r=>r.band==='all').map(r=>[r.mode==='DFM_111'?'sel':'',label(r.mode==='baseline'?'base':r.mode.slice(-3)),sgn(r.signed_med_pct)+'%',pct(r.mae_pct,3),pct(r.p95_abs_pct),pct(r.max_abs_pct),r.gt5,r.landing_excess,pct(r.height_mae_pct,3),r.joint_within1+'/200']));
+const band={lt12:'<12°','12to20':'12°–20°','20to25':'20°–25°','25to40':'25°–40°','40to45':'40°–45°','ge45':'≥45°'};
+fill('bins',data.groups.filter(r=>r.mode==='DFM_111'&&r.band!=='all').map(r=>[r.band==='lt12'?'sel':'',band[r.band],r.n,...['D','F','M'].map(k=>sgn(data.effects.find(s=>s.effect===k&&s.band===r.band).signed_mean_pp)),sgn(r.signed_med_pct)+'%',pct(r.mae_pct),pct(r.max_abs_pct),r.joint_within1+'/'+r.n]));
+fill('tail',data.rows.filter(r=>Math.abs(r.pct_111)>5).map(r=>['tail',r.id,r.alpha_exit_deg.toFixed(2)+'°',pct(r.pct_000),pct(r.pct_110),pct(r.pct_111),r.full_vec_m.toFixed(2)+' m',sgn(r.full_height_pct)+'%']));
+for (let c of [...new Set(data.rows.map(r=>r.config))].sort())$('cfg').add(new Option('构型 '+c,c));
+let modes=['000','111'];
+const palette=['#b0501e','#086f78'],val=(r,c)=>r[c==='base'?'baseline_pct':'pct_'+c];
+function draw(){
+ let [lo,hi]=$('domain').value.split(',').map(Number);
+ const list=data.rows.filter(r=>r.alpha_exit_deg>=lo&&r.alpha_exit_deg<hi&&($('cfg').value==='all'||r.config===$('cfg').value));
+ const scores=list.flatMap(r=>modes.map(m=>val(r,m)));const a=Math.min(-1.2,...scores),b=Math.max(1.2,...scores);
+ const inc=[.25,.5,1,2,3,4,5,10,20].find(step=>(b-a)/step<=7),y0=Math.floor(a/inc)*inc,y1=Math.ceil(b/inc)*inc;
+ const L=58,R=1000,T=14,B=323,X=x=>L+(R-L)*(x-lo)/(hi-lo),Y=y=>B-(B-T)*(y-y0)/(y1-y0);
+ let str='<svg viewBox="0 0 1020 364" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="顺风偏差随离轨攻角的散点图">';
+ let line=(x,y,u,v,s)=>'<line x1="'+x+'" x2="'+u+'" y1="'+y+'" y2="'+v+'" stroke="'+s+'" />',txt=(x,y,t,align)=>'<text x="'+x+'" y="'+y+'" font-size="13" text-anchor="'+align+'" fill="#526979">'+t+'</text>';
+ str+='<rect x="'+L+'" y="'+Y(1)+'" width="'+(R-L)+'" height="'+(Y(-1)-Y(1))+'" fill="#e0f3ed"/>';
+ for(let j=y0;j<=y1+1e-9;j+=inc)str+=line(L,Y(j),R,Y(j),j===0?'#5b7687':'#dce4eb')+txt(L-8,Y(j)+4,j+'%','end');
+ for(let j=lo;j<=hi;j+=hi-lo>20?5:2)str+=txt(X(j),B+22,j+'°','middle');
+ for(let j of [12,20,25,40,45])if(j>lo&&j<hi)str+=line(X(j),T,X(j),B,'#d8e0e6');
+ for(let r of list)str+=line(X(r.alpha_exit_deg),Y(val(r,modes[0])),X(r.alpha_exit_deg),Y(val(r,modes[1])),'#c7d4df');
+ for(let j=0;j<2;j++)list.forEach((r,index)=>{str+='<circle data-i="'+index+'" cx="'+X(r.alpha_exit_deg)+'" cy="'+Y(val(r,modes[j]))+'" r="'+(list.length>80?3.4:5)+'" fill="'+palette[j]+'" fill-opacity=".84" stroke="#fff" stroke-width=".5"/>'});
+ $('chart').innerHTML=str+'</svg><div id="tooltip" hidden></div>';
+ $('legend').innerHTML=modes.map((m,j)=>'<span style="color:'+palette[j]+'">● '+label(m)+'</span>').join('');
+ $('comparison').innerText=list.length?list.length+' 组　平均绝对差 '+modes.map(m=>pct(list.reduce((s,r)=>s+Math.abs(val(r,m)),0)/list.length)).join(' → '):'没有符合条件的工况';
+ const hide=()=>{$('tooltip').hidden=true};
+ $('chart').onpointerleave=hide;
+ $('chart').onpointermove=$('chart').onpointerdown=e=>{
+  const i=e.target.dataset.i;if(i===undefined){hide();return}
+  const r=list[+i],t=$('tooltip'),box=$('chart').getBoundingClientRect();
+  t.innerHTML=r.id+'　'+r.alpha_exit_deg.toFixed(2)+'°<br>'+modes.map(m=>label(m)+'　'+sgn(val(r,m))+'%').join('<br>');
+  t.hidden=false;t.style.left=Math.max(0,Math.min(box.width-t.offsetWidth,e.clientX-box.left+10))+'px';t.style.top=Math.max(0,e.clientY-box.top-t.offsetHeight-10)+'px'
+ };
+}
+document.querySelectorAll('[data-m]').forEach(btn=>btn.onclick=()=>{modes=btn.dataset.m.split(',');document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b===btn));draw()});
+$('cfg').onchange=$('domain').onchange=draw;draw();
+</script></body></html>
+

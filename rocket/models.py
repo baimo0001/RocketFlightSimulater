@@ -7,7 +7,8 @@ recovery.chutes / cd_area_at(time, deployments) -> trigger definitions and force
 from dataclasses import dataclass
 from typing import Protocol,Sequence
 from .aerodynamics import Aerodynamics
-from .atmosphere import StandardAtmosphere,AirState
+from .atmosphere import AirState
+from .environment import Environment
 from .recovery import RecoverySystem, Chute
 from .mass import MassState
 from .wind import ConstantWind, ProfileWind, reference_wind
@@ -70,6 +71,4 @@ def build_models(project, environment=None):
     recovery['delay_s']=max(0.,recovery['delay_s']+env.get('deployment_delay_offset_s',0.))
     for config in (recovery,recovery['main']):config['area_m2']*=env.get('parachute_factor',1.)
     return FlightModels(
-        StandardAtmosphere(launch['temperature_k'],launch['sea_level_pressure_pa'],env.get('density_factor',1.),
-            launch['temperature_offset_k']+env.get('temperature_offset_k',0.),launch['ground_pressure_pa'],
-            launch['altitude_m'],launch['variable_gravity']),wind_model,Aerodynamics(project),RecoverySystem(recovery))
+        Environment.from_project(project,env),wind_model,Aerodynamics(project),RecoverySystem(recovery))

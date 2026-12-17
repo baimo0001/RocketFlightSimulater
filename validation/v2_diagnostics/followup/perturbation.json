@@ -1,0 +1,85 @@
+{
+  "post_hoc": true,
+  "seed": 2026121703,
+  "norm_m": 4e-07,
+  "draws": 32,
+  "n_cases": 90,
+  "zero_controls": 90,
+  "position_delta_after_rebuild": {
+    "n": 90,
+    "exceed": 0,
+    "fraction": 0.0,
+    "median": 5.72161006016702e-07,
+    "p90": 1.6971409980210364e-06,
+    "p95": 3.0700869345069775e-06,
+    "maximum": 4.234873719240441e-06
+  },
+  "bootstrap": "10,000 paired fixture resamples with all directions kept within fixture",
+  "interpretation": "diagnostic only, no equivalence margin",
+  "horizontal_m": {
+    "cross": {
+      "n": 90,
+      "exceed": 53,
+      "fraction": 0.5888888888888889,
+      "median": 0.16971280371728328,
+      "p90": 0.927447057606662,
+      "p95": 1.1925014889719214,
+      "maximum": 1.9680051806596928
+    },
+    "same": {
+      "n": 2880,
+      "exceed": 1547,
+      "fraction": 0.5371527777777778,
+      "median": 0.08895070457661647,
+      "p90": 0.9248370293486242,
+      "p95": 1.2124950019654093,
+      "maximum": 2.8871566194946947
+    },
+    "exceed_delta_pp": -5.173611111111111,
+    "exceed_delta_95_pp": [
+      -10.0,
+      -1.1458333333333333
+    ],
+    "cdf_max_gap": 0.19548611111111114,
+    "maximum_one_per_case_95": [
+      1.3715244855102742,
+      2.8871566194946947
+    ],
+    "cross_failed_mean_exceed": 0.9121462264150944,
+    "cross_passed_mean_exceed": 0.0,
+    "exact_same_exceed_set_draws": 0
+  },
+  "time_s": {
+    "cross": {
+      "n": 90,
+      "exceed": 38,
+      "fraction": 0.4222222222222222,
+      "median": 0.0005708981783492106,
+      "p90": 0.007338611243384466,
+      "p95": 0.009707735193451934,
+      "maximum": 0.01765988861583878
+    },
+    "same": {
+      "n": 2880,
+      "exceed": 1239,
+      "fraction": 0.43020833333333336,
+      "median": 0.000294821175362614,
+      "p90": 0.008080796628645004,
+      "p95": 0.010907701792125472,
+      "maximum": 0.043255112778240346
+    },
+    "exceed_delta_pp": 0.798611111111111,
+    "exceed_delta_95_pp": [
+      -6.284722222222222,
+      7.813368055555543
+    ],
+    "cdf_max_gap": 0.20520833333333335,
+    "maximum_one_per_case_95": [
+      0.012327168157703738,
+      0.043255112778240346
+    ],
+    "cross_failed_mean_exceed": 0.7952302631578947,
+    "cross_passed_mean_exceed": 0.16346153846153846,
+    "exact_same_exceed_set_draws": 0
+  }
+}

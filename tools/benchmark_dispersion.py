@@ -17,7 +17,7 @@ def benchmark(trials, workers, output):
 
     root = tk.Tk()
     app = App(root)
-    app.backend_job = root.after(150, app.warm_plot_backend)
+    app.schedule_warmup()
     root.geometry('1220x790+20+20')
     # Map the owner first: mapping it after the Toplevel can obscure the
     # measured window on Windows even though its Tk callbacks still run.

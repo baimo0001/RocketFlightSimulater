@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from time import monotonic
 import zipfile
 
 
@@ -26,10 +27,10 @@ def smoke(archive):
             examples = app / 'Contents' / 'Resources' / 'examples'
             with (app / 'Contents' / 'Info.plist').open('rb') as stream:
                 info = plistlib.load(stream)
+            for key in ('CFBundleName','CFBundleDisplayName','CFBundleExecutable'):
+                assert info[key] == 'RocketFlightSimulator', (key,info)
             assert info['CFBundleShortVersionString'] == expected_version, info
             assert info['CFBundleVersion'] == expected_version, info
-            for key in ('CFBundleName', 'CFBundleDisplayName', 'CFBundleExecutable'):
-                assert info[key] == 'RocketFlightSimulator', (key, info)
             subprocess.run(['codesign', '--verify', '--deep', '--strict', str(app)], check=True)
         elif sys.platform == 'win32':
             with zipfile.ZipFile(archive) as bundle:
@@ -60,19 +61,27 @@ def smoke(archive):
             command = [str(executable), *arguments]
             if sys.platform == 'darwin' and index == 0:
                 command = ['open', '-W', '-n', str(app), '--args', *arguments]
+            started = monotonic()
             subprocess.run(command, check=True, cwd=scratch, timeout=120)
             error = output / 'error.txt'
             if error.is_file():
                 raise AssertionError(error.read_text(encoding='utf-8'))
             status = json.loads((output / 'smoke.json').read_text(encoding='utf-8'))
-            assert status['application'] == 'RocketFlightSimulator' and status['title'].endswith(' - RocketFlightSimulator')
-            assert 'RocketFlightSimulator' in (output/'report'/'report.html').read_text(encoding='utf-8')
+            ready_s = status['window_ready_at'] - started
+            assert 0. < ready_s < 120., ready_s
+            print(f'Window ready / {name}: {ready_s:.4f} s', flush=True)
+            assert status['application']=='RocketFlightSimulator' and status['title'].endswith(' - RocketFlightSimulator')
             assert status['ok'] and status['plots'] == ['flight', 'motor', 'stability', 'aerodynamics'], status
             assert status['status'] == 'landed' and status['summary']['apogee_m'] > 0, status
             assert (output / 'report' / 'report.html').stat().st_size > 0
             flight_json=json.loads((output/'report'/'result.json').read_text(encoding='utf-8'))['flight']
+            assert 'RocketFlightSimulator' in (output/'report'/'report.html').read_text(encoding='utf-8')
             assert 'assessment' in flight_json and 'rail_exit_alpha_deg' in flight_json['summary']
-            assert '模型有效性与发射条件' in (output/'report'/'report.html').read_text(encoding='utf-8')
+            html = (output/'report'/'report.html').read_text(encoding='utf-8')
+            assert '模型有效性与发射条件' in html and '模型敏感度' in html
+            assert '粗步长预览' not in html and '召回率' not in html
+            info = flight_json['assessment']['risk']
+            assert info['kind']=='model_sensitivity' and info.get('reason')!='pending'
             expected={'flight.png','motor.png','stability.png','aerodynamics.png'}
             assert expected <= {path.name for path in (output/'report').glob('*.png')}
             with (output/'report'/'aerodynamics.csv').open(encoding='utf-8-sig',newline='') as stream:
@@ -95,6 +104,24 @@ def smoke(archive):
         assert calibrated['project']['flight_calibration']['raw_record']['source_sha256']
         print(f'{archive.name}: packaged geometry-to-altimeter calibration and overlay passed',flush=True)
 
+        # Reopening a calibrated file must not request the dense solver from 1.6.
+        for profile in ('legacy16', 'openrocket23'):
+            project = calibrated['project']
+            project['attitude'].update(physics=profile, mode='B')
+            path = Path(scratch) / (profile+'.json')
+            path.write_text(json.dumps(project, ensure_ascii=False), encoding='utf-8')
+            target = Path(scratch) / profile
+            subprocess.run([str(executable), '--project', str(path), '--run', '--export', str(target)],
+                           cwd=scratch, check=True, timeout=120)
+            replay = json.loads((target/'result.json').read_text(encoding='utf-8'))
+            assert replay['flight']['status'] == 'landed' and replay['flight']['physics'] == profile
+            assert replay['project']['flight_calibration'] == project['flight_calibration']
+            assert 'calibration' not in replay
+            if profile == 'openrocket23':
+                assert '回收计时开始' in (target/'report.html').read_text(encoding='utf-8')
+                assert replay['flight']['assessment']['model_sensitivity'] in ('high','low')
+        print(f'{archive.name}: stored calibration retained in both replay profiles', flush=True)
+
         public_data = examples/'end_to_end'
         public_output = Path(scratch)/'公开合成示例'
         subprocess.run([str(executable),'--project',str(public_data/'project_A.json'),
@@ -112,6 +139,8 @@ def smoke(archive):
         public_dispersion=json.loads((public_mc/'result.json').read_text(encoding='utf-8'))
         assert sum(r['status']=='landed' for r in public_dispersion['trials'])==8
         assert public_dispersion['summary']['validity']['assessed']==8
+        assert all(row['assessment']['risk']['kind']=='model_sensitivity'
+                   for row in public_dispersion['trials'])
         assert public_dispersion['summary']['counts']['valid_landings']>0
         assert public_dispersion['summary']['all_landings']['count']==8
         assert '有效样本比例' in (public_mc/'report.html').read_text(encoding='utf-8')
@@ -121,7 +150,7 @@ def smoke(archive):
         # The windowed frozen executable must route spawn child arguments via
         # freeze_support, without recursively starting a GUI or parsing them.
         config = Path(scratch) / 'dispersion-config.json'
-        config.write_text(json.dumps({'latitude_deg': 30., 'longitude_deg': 120.}), encoding='utf-8')
+        config.write_text(json.dumps({'latitude_deg': 30., 'longitude_deg': 120., 'compare_models': True}), encoding='utf-8')
         runs = []
         for workers in (1, 2):
             output = Path(scratch) / f'落点报告-{workers}'
@@ -133,11 +162,35 @@ def smoke(archive):
             assert result['completed'] == 6 and sum(r['status']=='landed' for r in result['trials']) == 6, result
             assert result['summary']['validity']['assessed']==6
             assert result['summary']['counts']['valid_landings']==sum(r['assessment']['model_valid'] for r in result['trials'])
-            assert '离轨攻角' in (output/'report.html').read_text(encoding='utf-8')
+            assert '按离轨攻角分组的模型敏感度提示' in (output/'report.html').read_text(encoding='utf-8')
+            rates = result['summary']['model_notice_rates']
+            assert rates[0]['n']==sum(b['n'] for b in rates[1:])==6
+            assert rates[0]['any']['assessed']==6
+            with (output/'model_sensitivity_by_angle.csv').open(encoding='utf-8-sig', newline='') as f:
+                notices=list(csv.DictReader(f))
+            assert len(notices)==5*len(rates)
+            for row in notices:
+                layer=next(b for b in rates if b['band']==row['exit_angle_band'])
+                v=layer[row['comparison']]
+                assert [int(row[k]) for k in ('notices','assessed','unassessed')]==[
+                    v['hits'],v['assessed'],v['unassessed']]
+                assert (float(row['notice_rate']) if row['notice_rate'] else None)==v['rate']
             assert (output/'map.html').is_file() and (output/'landing.geojson').is_file()
             assert len(list(output.glob('dispersion_*.png'))) == 3
             runs.append(result['trials'])
         assert runs[0] == runs[1], 'Seed replay changed with frozen process count'
+        config.write_text(json.dumps(dict(damping_uncertainty=True, attitude_mode='B')), encoding='utf-8')
+        mixed = Path(scratch) / '气动阻尼混合'
+        subprocess.run([str(executable), '--monte-carlo', '12', '--seed', '77', '--workers', '2',
+                        '--mc-config', str(config), '--export', str(mixed)],
+                       cwd=scratch, check=True, timeout=120)
+        groups = json.loads((mixed/'result.json').read_text(encoding='utf-8'))['summary']['damping_groups']
+        with (mixed/'trials.csv').open(encoding='utf-8-sig', newline='') as f:
+            choices = [r['aero_damping'] for r in csv.DictReader(f)]
+        assert len(choices) == 12 and set(choices) == {'linear', 'reference'}
+        assert all(groups[k]['count'] == choices.count(k) for k in groups)
+        assert '气动阻尼' in (mixed/'report.html').read_text(encoding='utf-8')
+        print(f'{archive.name}: damping groups match the exported trial table', flush=True)
         gui = Path(scratch) / '散布窗口'
         subprocess.run([str(executable), '--smoke-dispersion', str(gui)],
                        cwd=scratch, check=True, timeout=120)

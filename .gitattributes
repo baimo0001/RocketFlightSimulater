@@ -6,3 +6,7 @@ validation/rules_v2/*.csv linguist-generated=true
 validation/rules_v2/public_sources/* -text
 validation/rules_v2/public_sources/*.eng whitespace=-blank-at-eol
 validation/rules_v2/valetudo/*.csv -text
+# Reproduction checks compare archived CSV bytes, including line endings.
+validation/v2_diagnostics/**/*.csv -text linguist-generated=true
+validation/v2_diagnostics/**/*.json linguist-generated=true
+validation/v2_release/arm64_1000.csv -text

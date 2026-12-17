@@ -116,7 +116,14 @@ class DispersionStatisticsTests(unittest.TestCase):
         points = [(n * 1.2 + n % 3, n % 4 - n * 0.2) for n in range(19)] + [(90, 100)]
         rows = [_row(i, east, north) for i, (east, north) in enumerate(points, 1)]
         summary = summarize_trials(rows, {"trials": 20, "risk_zones": []})
-        ellipse = summary["ellipse"]
+        from rocket.dispersion_stats import _ellipse
+        # 20 points leave just 16 calibration scores. The split order would
+        # exceed 16, so the display must explicitly fall back to description.
+        self.assertIsNone(summary["ellipse"]["order"])
+        self.assertFalse(summary["ellipse"]["predictive"])
+        from rocket.dispersion_stats import prediction_ellipse
+        self.assertEqual(prediction_ellipse(points,method="loo")["order"],20)
+        ellipse = _ellipse(np.asarray(points))
         self.assertEqual(ellipse["rank"], 2)
         self.assertEqual(ellipse["coverage"], 19 / 20)
         self.assertEqual(ellipse["target"], 0.95)
@@ -203,6 +210,36 @@ class DispersionStatisticsTests(unittest.TestCase):
 
 class DispersionExportTests(unittest.TestCase):
     kinds = ("dispersion_scatter", "dispersion_deployment", "dispersion_sensitivity")
+
+    def test_notice_rates_include_flagged_landings_exclude_failures_and_round_trip(self):
+        from rocket.dispersion_report import export_dispersion
+        rows = [_row(1,1.,2.), _row(2,2.,3.,valid=False), _row(3,3.,4.),
+                _row(4,None,None,status='failed',valid=False,error='solver')]
+        for i,r in enumerate(rows):
+            r['rail_exit_alpha_deg'] = 12.
+            if i == 2:
+                continue
+            pair = dict(height_warning=bool(i),position_warning=bool(i))
+            r['assessment'] = dict(model_valid=not i,launch_flags=[],attitude_mode='B',
+                risk=dict(kind='model_sensitivity',pairs=dict(profile=pair,damping=pair)))
+        result = _result(rows=rows)
+        rates = result['summary'].pop('model_notice_rates')
+        self.assertEqual(rates[0]['any'],dict(hits=1,assessed=2,unassessed=1,rate=.5))
+        self.assertEqual(rates[1]['band'],'12–<15°')
+        # Older results may have only the raw paired comparisons.
+        with TemporaryDirectory() as folder:
+            export_dispersion(result,folder)
+            path = Path(folder)
+            html = (path/'report.html').read_text(encoding='utf-8')
+            self.assertIn('1/2 (50.0%)',html)
+            self.assertIn('12–&lt;15°',html)
+            with (path/'model_sensitivity_by_angle.csv').open(encoding='utf-8-sig') as f:
+                table = list(csv.DictReader(f))
+            self.assertEqual(len(table),10)
+            self.assertEqual(table[-1]['comparison'],'any')
+            self.assertEqual(table[-1]['assessed'],'2')
+            self.assertEqual(table[-1]['unassessed'],'1')
+            self.assertEqual(float(table[-1]['notice_rate']),.5)
 
     def test_report_and_map_keep_flagged_outliers_and_selection_warning(self):
         from rocket.dispersion_report import export_dispersion

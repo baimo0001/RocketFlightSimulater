@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同一状态下的气动力与俯仰力矩对照 · RocketFlightSimulator</title>
+<style>
+:root{--ink:#152f40;--sub:#496275;--blue:#245ea8;--green:#008174;--line:#d9e3ea;--rust:#ae501c}
+*{box-sizing:border-box}body{background:#f3f6f8;color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1290px;margin:auto;padding:34px 32px 52px}article,.controls,section.white{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 24px}
+h1,h2,h3,p{margin:0}h1{font-size:31px;line-height:1.45;letter-spacing:.3px}h2{font-size:21px;margin:27px 0 9px}h3{font-size:17px}
+header{padding-bottom:20px}.eyebrow{letter-spacing:1.5px;color:#176a67;font-weight:650;font-size:13px;margin-bottom:6px}
+.sub,.caption,small{color:var(--sub)}.sub{margin-top:6px}.caption,small,.legend,select,button,label{font-size:13px}.summary,.grid{display:grid;gap:14px}.summary{grid-template-columns:repeat(3,1fr)}
+.summary strong{font-size:24px;display:block;color:#075f58;margin:2px 0}.summary article{padding:17px 20px}.summary p{font-size:14px}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap;padding:12px 17px;margin-bottom:12px}
+select,button{padding:5px 8px;color:var(--ink);border:1px solid #bfced8;border-radius:6px;background:#fbfdff;cursor:pointer;max-width:100%}select:focus,button:focus{outline:2px solid #56a9a1}
+button{margin-left:8px}label+label{margin-left:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid article{padding:14px 16px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}.chart{position:relative;min-width:0}.line{stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:2.5}
+.legend{display:flex;flex-wrap:wrap;gap:12px;line-height:1.5;margin:8px 0 0}.legend span:before{display:inline-block;width:16px;height:3px;background:var(--c);content:"";margin-right:5px;vertical-align:middle}
+.tip{pointer-events:none;position:absolute;z-index:2;min-width:155px;padding:8px 12px;background:#102a3fee;color:white;box-shadow:0 3px 12px #12233422;font-size:12px;border-radius:6px;line-height:1.65}
+.approach{padding:13px 0 4px;line-height:1.8;color:var(--sub);font-size:13.5px}.white p+p,details p+p{margin-top:9px}
+.wrap{overflow-x:auto}.white h3{margin-bottom:5px}.white h3:not(:first-child){margin-top:19px}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:14px;margin:11px 0;line-height:1.5}
+th,td{padding:8px 10px;border-bottom:1px solid #e3eaef}th{background:#edf4f6;color:#304e60;font-weight:600}th:first-child,td:first-child{text-align:left}#angles tr:nth-child(7),#angles tr:nth-child(12){border-top:2px solid #b38b5f}
+#rms tr:first-child{color:#00675f;background:#f1f9f6;font-weight:600}.formula{font-family:ui-monospace,monospace;font-size:13px;background:#f3f7f9;padding:2px 5px;border-radius:4px}
+strong,b{font-weight:650}summary{font-weight:600;cursor:pointer;font-size:16px;margin-bottom:8px}details{margin-top:16px}footer{margin-top:20px;color:var(--sub);font-size:13px}
+@media(max-width:930px){.grid,.summary{grid-template-columns:1fr}main{padding:19px 13px}article,section.white{padding:14px}h1{font-size:25px}.controls label{display:inline-block;margin:4px 8px 4px 0}}
+@media print{main{max-width:none;padding:0}body{background:white}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}article,section.white,table{break-inside:avoid}select,button{display:none}}
+</style></head>
+<body><main>
+<header><div class="eyebrow">ROCKETFLIGHTSIMULATOR　/　B 档　·　OPENROCKET 23.09</div>
+<h1>同一飞行状态下的气动力与俯仰力矩</h1>
+<p class="sub">离轨后 0–1.5 s　·　10 个构型　·　200 组有风工况　·　150,313 个原始时刻　·　匹配常数阻力系数</p>
+</header>
+<div class="summary">
+<article><h3>小离轨攻角组的主要差异</h3><strong>57 / 57 组</strong><p>离轨攻角低于 12° 时，阻尼力矩差均大于横流版的静力矩差。两版软件的阻尼相同。</p></article>
+<article><h3>两边机身横流项的作用点</h3><strong>最大相差 0.033 mm</strong><p>未触发低马赫削弱时，横流强度相差至多 0.0076%。重心最大差约 4.1 × 10⁻⁶ mm。</p></article>
+<article><h3>超过 20° 后的日志压心</h3><strong>1,490 / 3,485 个状态</strong><p>直接用日志压心乘法向力，所得力矩与参考静力矩异号。两者绝对值均至少为 0.05。下图默认使用等效作用点。</p></article>
+</div>
+<div id="plots">
+<h2>按瞬时攻角比较系数</h2>
+<div class="controls"><div><label>构型　<select id="cfg"><option value="all">全部构型等权</option></select></label>
+<label>瞬时攻角　<select id="domain"><option value="0,50">0°–50°</option><option value="0,12">0°–12°</option><option value="12,25">12°–25°</option><option value="20,45">20°–45°</option><option value="40,50">40°–50°</option></select></label>
+<button id="reset">重置</button></div><span class="caption">横轴为瞬时 α（°）。悬停或轻触曲线查看逐度统计。</span></div>
+<div class="grid" id="grid"></div>
+<p class="approach">比值均为软件值 ÷ OpenRocket 值，比值图的虚线为 1，负值表示异号。差值按软件减参考计算。每 1° 分箱，先取工况内中位数，再按构型取中位数，最后在构型间取中位数。20°、45° 两侧分开连线，空白表示无可比值。图内切换仅作用于曲线，下表始终为全样本。</p>
+</div>
+<h2>小攻角下，静力矩更接近，阻尼差仍然存在</h2>
+<section class="white"><p>按原网格的离轨攻角代理量 α<sub>exit</sub> 分组。表中为每组工况先求 1.5 s 内力矩差的时间加权均方根，再在各工况之间取中位数。单位为 mN·m。不同项的均方根不能直接相加。</p>
+<div class="wrap"><table><thead><tr><th>α<sub>exit</sub></th><th>工况</th><th>静力矩差<br>基线</th><th>静力矩差<br>横流</th><th>阻尼差<br>两版相同</th><th>净力矩差<br>基线</th><th>净力矩差<br>横流</th><th>阻尼差大于<br>横流静力矩差</th></tr></thead><tbody id="rms"></tbody></table></div>
+<p><b>低于 12° 的 57 组。</b>横流版与参考的静力矩差为 0.195 mN·m，总阻尼差为 6.284 mN·m。单看气动阻尼，软件与参考的力矩 RMS 之比逐工况取中位数为 5.13 倍。单独列出的喷流阻尼 RMS 中位数为 0.249 mN·m。去掉横向相对速度低于 0.001 m/s 的状态，或仅统计燃尽前，结论均为 57/57。</p>
+<p><b>对落点的解释限度。</b>这 57 组中有 50 组在固定参考状态下，横流版净力矩差的 RMS 更小。两版软件使用相同的阻尼函数，相同状态下的阻尼差不能直接解释两版落点的变化。曲线只说明当前状态下的受力差异，轨迹反馈尚未分离。</p></section>
+<h2>按瞬时攻角分箱的比值</h2>
+<section class="white">
+<div class="wrap"><table><thead><tr><th>瞬时 α</th><th>状态</th><th>工况</th><th>构型</th><th>C<sub>N</sub> 基线</th><th>C<sub>N</sub> 横流</th><th>静 C<sub>m</sub> 基线</th><th>静 C<sub>m</sub> 横流</th><th>尾翼 C<sub>N</sub></th><th>横流 ΔCP / D</th></tr></thead><tbody id="angles"></tbody></table></div>
+<p class="caption">左闭右开。最后一列为等效作用点之差除以直径，正值表示软件更靠后。前三个计数列为分箱总数，比值按各自分母筛选。大攻角下静力矩会过零，请同时查阅差值、原值和异号计数。</p>
+<h3>20° 附近的变化来自哪里</h3>
+<p>OpenRocket 的尾翼法向力按 min(α, 20°) 计算角度因子，软件两版均采用 sin α · cos α。15°–20° 的尾翼系数比为 0.940，25°–30° 升至 1.167，35°–40° 为 1.380。尾翼作用点最大仅差 0.178 mm。每个工况的尾翼静力矩差 RMS 都大于横流版机身合计的静力矩差 RMS。这个限幅是参考程序的计算规则，实物失速角仍需实测。</p>
+<p>25°–30° 内，剔除任一方静力矩系数绝对值小于 0.05 的时刻后，横流版与参考在 953 个状态中有 392 个异号，涉及 33 组工况。这些时刻并非独立试验。不能将该分箱的负比值解读为所有工况都反向。</p>
+<h3>45° 以上仅覆盖很窄的马赫范围</h3>
+<p>超过 45° 的 66 个状态来自 8 组工况，马赫数全部在 0.0307–0.0331。此时参考程序把机身横流乘以 (M / 0.05)²，软件未削弱。两边单独的横流力系数比逐点为 2.30–2.65，整箭法向力系数比按构型汇总为 1.740。这组样本无法单独估计攻角和马赫数的独立效应。</p>
+</section>
+<h2>为什么要保留两种压心</h2>
+<section class="white"><p>OpenRocket 将各部件的压心按法向力梯度权重合并，同时独立累加法向力和力矩。超过 20° 后，尾翼法向力的角度因子被限幅，压心权重沿用原值。用日志压心当合力作用点就会产生差异。图中通过 <span class="formula">x_eff = x_CG + D · Cm_static / CN</span> 还原等效作用点，坐标从鼻尖向后量。</p>
+<p><b>实际日志中的一行。</b>构型 01，0.4 m、8 m/s，离轨后 0.6 ms，瞬时 α 为 49.656°。参考的 CG 为 0.53547 m，日志 CP 为 0.55552 m，等效作用点为 0.47320 m。直接代入日志 CP 会得到 +2.829，部件力矩求和得到 −8.785。两种计算给出的方向相反。</p>
+<details open><summary>对照方法与复核范围</summary>
+<p>采用有风主网格的原始 rail.csv、states.csv、events.csv。时间从各自的 OpenRocket 离轨事件起算，取 (0, 1.5 s]。离轨事件行缺少气动数据，各组首个有效时刻均为 0.6 ms。两个文件的时间戳完全匹配，未插值。攻角来自日志，范围约 0°–49.87°。分组用的 α<sub>exit</sub> 为原网格 atan(风速 / 基线离轨地速)，与逐时刻 α 分开。</p>
+<p>使用同一马赫数、攻角、重心、气压、温度和空速。由原始姿态轴、速度、风和角速度投影得到俯仰角速度。复算的几何攻角和空速与日志最大差分别为 0.00587° 和 0.00115 m/s 以内。软件两版调用现有 B 档 AngularLoads.load 和 rotation_parameters。只读存档，未运行轨迹积分、拟合、改动模型或调整预警。</p>
+<p>OpenRocket 的日志 C<sub>m</sub> 为绕重心的净系数，包含阻尼和幅值不超过 0.0005 的扰动。气动阻尼以程序扣除前的有符号量表示。参考静力矩由同版库 getForceAnalysis 在日志状态下静态求和，平移到日志重心。与日志净系数加回阻尼之差最大 0.000500 以内。参考总 C<sub>N</sub> 和日志压心的逐点复算误差分别小于 4.6×10⁻¹² 和 1.7×10⁻¹⁰ m。净力矩比直接使用日志净值。</p>
+<p>软件气动阻尼对角速度线性，另列喷流阻尼。参考程序使用带限幅的有符号平方项。系数换算为力矩时，统一乘以 qSD。每个时刻的时间权重由相邻采样中点分隔，两端截到 0 和 1.5 s。全部 477 个横向相对速度低于 0.001 m/s 的状态，参考阻尼记零。它们保留在 RMS 中，阻尼比值图剔除小分母。</p>
+<p>比值要求参考 |C<sub>N</sub>| 或 |C<sub>m</sub>| ≥ 0.05，阻尼参考绝对值 ≥ 0.001，压心参考位置绝对值 ≥ 0.01 m。还原合力作用点时，两侧各自要求 |C<sub>N</sub>| ≥ 0.05。图中坐标范围随选择变化。曲线为描述统计，未作推断拟合。这里只检验程序之间的一致性，未验证实际飞行误差。</p>
+</details></section>
+<footer>实验记录　/　B 档 · 匹配常数 Cd · 无阵风　　数据与代码包附原始文件指纹、逐工况统计和逐点对照。</footer>
+</main><script id="dataset" type="application/json">__PAYLOAD__</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('dataset').textContent);
+const id=k=>document.getElementById(k), fmt=(x,n=3)=>Number.isFinite(x)?x.toFixed(n):'—';
+const addRows=(key,rs)=>{id(key).innerHTML=rs.map(row=>'<tr>'+row.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')};
+addRows('angles',D.broad.map(r=>[r.lo_deg+'–'+r.hi_deg+'°',r.n_states.toLocaleString('en-US'),r.n_cases,r.n_cfg,...['cn_base','cn_cross','cm_base','cm_cross','fin','delta_cp_cross'].map(k=>fmt(r[k]))]));
+addRows('rms',D.groups.map(r=>[r.exit_lo_deg+'–'+r.exit_hi_deg+'°',r.n_cases,...['base_static_gap','cross_static_gap','damp_gap','base_net_gap','cross_net_gap'].map(k=>fmt(r[k])),r.damp_over_static+' / '+r.n_cases]));
+const colors=['#235eae','#008170','#ad531e'];
+const both=k=>[[k+'_base','基线'],[k+'_cross','横流版']];
+const cards=[
+['法向力系数 CN',[
+['比值',1,both('cn'),'1 表示与参考相同。45° 后参考程序触发低马赫削弱。'],
+['差值',0,both('delta_cn'),'同一来流状态下的有符号法向力系数差。'],
+['原值',0,[...both('cn_abs'),['cn_or','OpenRocket']],'分母接近零的状态也保留在原值曲线中。']]],
+['俯仰力矩系数 Cm',[
+['静力矩比值',1,both('cm'),'参考力矩会过零。比值为负时，两边力矩方向相反。'],
+['静力矩差值',0,both('delta_cm'),'软件静力矩系数减去参考静力矩系数。'],
+['静力矩原值',0,[...both('cm_abs'),['cm_or','OpenRocket']],'静力矩均相对同一时刻的参考重心。'],
+['净力矩比值',1,both('net'),'两侧均扣除各自的阻尼，参考取日志净值。'],
+['净力矩差值',0,both('delta_net'),'保留原始日志中的微小力矩扰动。']]],
+['压心与合力作用点',[
+['等效作用点比值',1,both('cp'),'按各自静力矩与法向力计算，坐标原点均为鼻尖。'],
+['等效作用点差 / D',0,both('delta_cp'),'以直径为单位，正值表示软件的作用点更靠后。'],
+['相对日志压心比值',1,both('cplog'),'分母改用参考日志压心。超过 20° 时它会偏离合力作用点。'],
+['参考位置（m）',null,[['cp_log_m','日志压心'],['cp_eff_m','等效作用点']],'参考侧两种压心的绝对坐标，单位为米。']]],
+['俯仰阻尼',[
+['阻尼比值',1,[['damp_aero','气动 / 参考'],['damp_total','含喷流 / 参考']],'两版阻尼相同。参考阻尼绝对值小于 0.001 时不计算比值。'],
+['系数绝对值',0,[['mag_aero','气动'],['mag_total','含喷流'],['mag_or','OpenRocket']],'显示阻尼系数绝对值的中位数，未剔除小分母。'],
+['差值绝对值',0,[['diff_damp','含喷流的总阻尼差'],['mag_jet','喷流项']],'差值为软件总阻尼与参考阻尼的逐点差的绝对值。']]],
+['法向力的部件贡献',[
+['部件比值',1,[['fin','尾翼'],['lift','机身横流项'],['body_cross','机身合计']],'机身合计含鼻锥。参考分量小于 0.05 时，相应曲线留空。'],
+['机身合计比值',1,both('body'),'鼻锥与筒身的法向力系数之和。']]],
+['静力矩的部件贡献',[
+['部件差值',0,[['fin_delta','尾翼'],['body_delta','横流版机身合计']],'两条曲线为静力矩系数差。各自取中位数后不能直接相加。'],
+['机身分项差值',0,[['nose_delta','鼻锥基础项'],['lift_delta','机身横流项']],'分开显示机身横流项与鼻锥基础项的静力矩系数差。']]]
+];
+
+
+for(const c of [...new Set(D.byconfig.map(r=>r.config))].sort())id('cfg').add(new Option('构型 '+c,c));
+cards.forEach(([name,opts],i)=>{
+ const card=document.createElement('article');
+ card.innerHTML='<div class="top"><h3>'+name+'</h3><select aria-label="'+name+'" id="select'+i+'">'+opts.map(([x],j)=>'<option value="'+j+'">'+x+'</option>').join('')+'</select></div><div class="legend" id="l'+i+'"></div><div class="chart" id="c'+i+'"></div><div class="caption" id="t'+i+'"></div>';
+ id('grid').appendChild(card);id('select'+i).onchange=()=>draw(i);
+});
+function draw(i){
+ const [mode,ref,series,note]=cards[i][1][+id('select'+i).value], parent=id('c'+i);
+ const config=id('cfg').value,[lo,hi]=id('domain').value.split(',').map(Number);
+ const rows=(config==='all'?D.fine:D.byconfig.filter(r=>r.config===config)).filter(r=>r.lo_deg>=lo&&r.hi_deg<=hi);
+ const data=rows.flatMap(r=>series.map(s=>r[s[0]])).filter(Number.isFinite);
+ id('l'+i).innerHTML=series.map((s,j)=>'<span style="--c:'+colors[j]+'">'+s[1]+'</span>').join('');
+ id('t'+i).textContent=note;
+ if(!data.length){parent.onpointermove=parent.onpointerdown=parent.onpointerleave=null;parent.innerHTML='<div style="height:205px;padding:50px 0;text-align:center">所选范围没有可比状态</div>';return}
+ if(ref!==null)data.push(ref);
+ const W=550,H=229,L=64,R=W-12,T=22,B=H-30;
+ let min=Math.min(...data),max=Math.max(...data);const spread=max-min||.02;
+ min-=spread*.065;max+=spread*.065;
+ const tx=x=>L+(R-L)*(x-lo)/(hi-lo),ty=y=>B-(y-min)/(max-min)*(B-T);
+ const nice=10**Math.floor(Math.log10((max-min)/4)),inc=nice*[1,1.5,2,2.5,3,4,5,7.5,10].find(q=>nice*q>=(max-min)/5.7);
+ const text=(x,y,t,align='middle',fill='#506475',size=12)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" fill="'+fill+'" font-size="'+size+'">'+t+'</text>';
+ const line=(x,y,u,v,color,style='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" '+style+'/>';
+ let html='<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+cards[i][0]+'，'+mode+'" viewBox="0 0 '+W+' '+H+'">';
+ for(let m=Math.ceil(min/inc);m<=Math.floor(max/inc);m++){
+  const y=inc*m;html+=line(L,ty(y),R,ty(y),'#e0e8ef')+text(L-9,ty(y)+4,String(Number(y.toPrecision(5))),'end');
+ }
+ for(let g=lo;g<=hi;g+=hi-lo>30?5:hi-lo===25?5:hi-lo>12?2:2){
+  html+=text(tx(g),B+19,g+'°');
+ }
+ html+=line(L,B,R,B,'#b3c4d0');
+ if(ref!==null)html+=line(L,ty(ref),R,ty(ref),'#728791','stroke-dasharray="6 4"');
+ for(const g of [20,45])if(g>lo&&g<hi)html+=line(tx(g),T,tx(g),B,'#c69264','stroke-dasharray="3 4"')+text(tx(g),14,g+'°','middle','#995021');
+ series.forEach(([key],j)=>{
+  let path='',last=-9,points='';
+  rows.forEach(r=>{
+   const y=r[key],x=r.lo_deg;
+   if(!Number.isFinite(y))return;
+   let start=last!==x-1||x===45||x===20;
+   path+=(start?'M':'L')+tx(x+.5)+' '+ty(y)+' ';
+   points+='<circle cx="'+tx(x+.5)+'" cy="'+ty(y)+'" r="'+(hi-lo>30?1.9:2.9)+'" fill="'+colors[j]+'"/>';last=x;
+  });
+  html+='<path d="'+path+'" stroke="'+colors[j]+'" class="line"/>'+points;
+ });
+ parent.innerHTML=html+'<line class="hair" y1="'+T+'" y2="'+B+'" stroke="#142e42" visibility="hidden"/></svg><div class="tip" hidden></div>';
+ const tip=parent.querySelector('.tip'),hair=parent.querySelector('.hair');
+ const hide=()=>{tip.hidden=true;hair.setAttribute('visibility','hidden')};
+ parent.onpointerleave=hide;
+ parent.onpointermove=parent.onpointerdown=e=>{
+  const box=parent.getBoundingClientRect(),v=(e.clientX-box.left)/box.width*W;
+  const g=Math.floor(lo+(hi-lo)*(v-L)/(R-L)),r=rows.find(r=>r.lo_deg===g);
+  if(!r){hide();return}
+  const xx=tx(g+.5);hair.setAttribute('x1',xx);hair.setAttribute('x2',xx);hair.setAttribute('visibility','visible');
+  tip.innerHTML='<b>'+g+'°–'+(g+1)+'°</b>　'+r.n_states+' 个状态<br>'+r.n_cases+' 组 · '+r.n_cfg+' 个构型<br>'+series.map(([k,n])=>n+'　'+fmt(r[k],4)+(config==='all'?'（n='+r[k+'_states']+'）':'')).join('<br>');
+  tip.hidden=false;tip.style.top='8%';tip.style.left=Math.max(0,Math.min(box.width-tip.offsetWidth,xx/W*box.width+(xx<(L+R)/2?10:-tip.offsetWidth-10)))+'px';
+ };
+}
+function render(){cards.forEach((_,i)=>draw(i))}
+id('cfg').onchange=id('domain').onchange=render;
+id('reset').onclick=()=>{document.querySelectorAll('select').forEach(s=>s.selectedIndex=0);render()};
+render();
+</script></body></html>
+

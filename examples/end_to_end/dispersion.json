@@ -1,5 +1,6 @@
 {
   "trials": 48,
+  "compare_models": true,
   "workers": 2,
   "seed": 7701,
   "auto_stop": false,

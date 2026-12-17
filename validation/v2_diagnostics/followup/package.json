@@ -1,0 +1,33 @@
+{
+  "os": "macOS arm64",
+  "distribution": "local test build only, runtime retained at 1.6.0",
+  "archive_sha256": "713a0a1b489ff5937f6ffacbc9d9800550d4be9a776733c42d8ec152dc6ed1a1",
+  "binary_sha256": "461aaabcbc1a147c6ca674c362bf7349a7c915408fc832904be595526e1698c6",
+  "script_sha256": "287c4f771e8ded07749a7b5a4f5c5bc42a94962739e0fd7e4b984cff9dc87309",
+  "kernel_sha256": "2d7f02a014ac20ac3cbf962ac4a5a818f79ffabcb952544b057cc1bf0219dac9",
+  "desktop_sha256": "86b4ffec037b484af6107e42bd7838124080874445d74018714e3c65cad35ae7",
+  "window_s": {
+    "教学演示": 1.3878,
+    "内弹道演示": 1.3562,
+    "半椭圆双伞": 0.824,
+    "抛物线收缩段": 0.6421
+  },
+  "load": "concurrent numeric checks; mixed commands and projects, excluded from startup protocol",
+  "bundle_checks": [
+    "RocketFlightSimulator-macOS-arm64-v1.6.0.zip: canonical documents, changelog and license passed",
+    "RocketFlightSimulator-macOS-arm64-v1.6.0.zip / 教学演示: GUI, four charts and aerodynamic report passed",
+    "RocketFlightSimulator-macOS-arm64-v1.6.0.zip / 内弹道演示: GUI, four charts and aerodynamic report passed",
+    "RocketFlightSimulator-macOS-arm64-v1.6.0.zip / 半椭圆双伞: GUI, four charts and aerodynamic report passed",
+    "RocketFlightSimulator-macOS-arm64-v1.6.0.zip / 抛物线收缩段: GUI, four charts and aerodynamic report passed",
+    "RocketFlightSimulator-macOS-arm64-v1.6.0.zip: packaged geometry-to-altimeter calibration and overlay passed",
+    "RocketFlightSimulator-macOS-arm64-v1.6.0.zip: stored calibration retained in both replay profiles",
+    "RocketFlightSimulator-macOS-arm64-v1.6.0.zip: public HX711 import, synthetic calibration and calibrated dispersion passed",
+    "RocketFlightSimulator-macOS-arm64-v1.6.0.zip: damping groups match the exported trial table",
+    "RocketFlightSimulator-macOS-arm64-v1.6.0.zip: runtime version 1.6.0 passed",
+    "RocketFlightSimulator-macOS-arm64-v1.6.0.zip: frozen Monte Carlo, seed replay, GUI three plots and geographic report passed"
+  ],
+  "matched_model_notice_exports_and_seeded_replay": true,
+  "sandbox_extension_warnings": 4,
+  "code_matches_checked_source": true,
+  "documentation": "final follow-up text and timings added to source after test packaging"
+}

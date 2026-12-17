@@ -1,0 +1,90 @@
+{
+  "baseline": {
+    "app": {
+      "apogee_m": 224.70032346205454,
+      "apogee_time_s": 6.742109175875874,
+      "max_speed_m_s": 76.24933198786765,
+      "rail_exit_speed_m_s": 11.622324638900713,
+      "flight_time_s": 52.49462300935411,
+      "distance_m": 59.02772139411465
+    },
+    "altitude_rmse_m": 0.4699545362575109
+  },
+  "short_nose": {
+    "app": {
+      "apogee_m": 217.984196634207,
+      "apogee_time_s": 6.619135716315035,
+      "max_speed_m_s": 75.55470217809528,
+      "rail_exit_speed_m_s": 11.620786975088274,
+      "flight_time_s": 51.028679562158665,
+      "distance_m": 59.712976949715575
+    },
+    "altitude_rmse_m": 0.35117918990153524
+  },
+  "long_nose": {
+    "app": {
+      "apogee_m": 229.4829725046672,
+      "apogee_time_s": 6.8273384117052505,
+      "max_speed_m_s": 76.73903736430563,
+      "rail_exit_speed_m_s": 11.623412037779914,
+      "flight_time_s": 53.52872719474017,
+      "distance_m": 56.55191684432886
+    },
+    "altitude_rmse_m": 0.6068137900369867
+  },
+  "four_fins": {
+    "app": {
+      "apogee_m": 215.94214836943254,
+      "apogee_time_s": 6.590541241938746,
+      "max_speed_m_s": 75.37233941058584,
+      "rail_exit_speed_m_s": 11.620379478434499,
+      "flight_time_s": 50.60749295601597,
+      "distance_m": 55.156433617014876
+    },
+    "altitude_rmse_m": 0.4932043091014314
+  },
+  "long_rail": {
+    "app": {
+      "apogee_m": 225.61434102891693,
+      "apogee_time_s": 6.744723811100707,
+      "max_speed_m_s": 76.26979921242518,
+      "rail_exit_speed_m_s": 19.726023112647454,
+      "flight_time_s": 52.64673048051257,
+      "distance_m": 70.16338802956312
+    },
+    "altitude_rmse_m": 0.3282108321629949
+  },
+  "ellipsoid": {
+    "app": {
+      "apogee_m": 224.05492327790006,
+      "apogee_time_s": 6.730245357342024,
+      "max_speed_m_s": 76.17887940117227,
+      "rail_exit_speed_m_s": 11.622132826455177,
+      "flight_time_s": 52.35373986584105,
+      "distance_m": 59.84255223305226
+    },
+    "altitude_rmse_m": 0.4475533931543029
+  },
+  "parabolic": {
+    "app": {
+      "apogee_m": 225.28792537651108,
+      "apogee_time_s": 6.752671975438192,
+      "max_speed_m_s": 76.3028304487139,
+      "rail_exit_speed_m_s": 11.622413969205102,
+      "flight_time_s": 52.622221045561965,
+      "distance_m": 59.706205698602595
+    },
+    "altitude_rmse_m": 0.4669454204172698
+  },
+  "tilted_rail": {
+    "app": {
+      "apogee_m": 219.426009244776,
+      "apogee_time_s": 6.672961591135453,
+      "max_speed_m_s": 76.3064177362787,
+      "rail_exit_speed_m_s": 11.625079430478873,
+      "flight_time_s": 51.41231441395254,
+      "distance_m": 30.11267902214461
+    },
+    "altitude_rmse_m": 0.24479422990660168
+  }
+}

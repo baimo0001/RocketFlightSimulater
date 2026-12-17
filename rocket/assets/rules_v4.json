@@ -1,0 +1,102 @@
+{
+  "version": 4,
+  "physics": "openrocket23",
+  "development_sha256": "f85ca9fd8b98e066cbc41232973b31589790dc093b2d2f5a3909aa3bce45d27d",
+  "method": "monotone logistic, Platt calibration with grouped folds, leave-one-configuration-out",
+  "bounds": {
+    "rail_exit_alpha_deg": [
+      3.4,
+      67.6
+    ],
+    "max_alpha_deg": [
+      11.3,
+      180.0
+    ],
+    "alpha_over_10_duration_s": [
+      0.02223664,
+      2.34236479
+    ],
+    "alpha_over_20_duration_s": [
+      0.0,
+      2.28215799
+    ],
+    "lateral_impulse_proxy_pa_s": [
+      12.12335592,
+      510.29454135
+    ],
+    "rail_exit_speed_m_s": [
+      6.44704943,
+      21.11545815
+    ],
+    "rail_exit_wind_speed_ratio": [
+      0.06021477,
+      2.31324315
+    ],
+    "free_minimum_static_margin_cal": [
+      1.08,
+      2.46
+    ],
+    "negative_margin_exposure_cal_pa_s": [
+      0.0,
+      0.0
+    ]
+  },
+  "models": {
+    "landing_10": {
+      "intercept": -8.709657999169556,
+      "weights": {
+        "rail_exit_alpha_deg": 0.44244605773646883,
+        "max_alpha_deg": 0.449792850619328,
+        "alpha_over_10_duration_s": 0.0,
+        "alpha_over_20_duration_s": 0.7016970406489661,
+        "lateral_impulse_proxy_pa_s": 1.1899437160864454,
+        "rail_exit_speed_m_s": 0.0,
+        "rail_exit_wind_speed_ratio": 0.684580707462672,
+        "free_minimum_static_margin_cal": 0.8490834083891761,
+        "negative_margin_exposure_cal_pa_s": 0.0
+      },
+      "means": {
+        "rail_exit_alpha_deg": 3.1891358042133233,
+        "max_alpha_deg": 3.8590240276617065,
+        "alpha_over_10_duration_s": 0.5506889963743307,
+        "alpha_over_20_duration_s": 0.35337481422447087,
+        "lateral_impulse_proxy_pa_s": 4.18572102461196,
+        "rail_exit_speed_m_s": -2.5852430623634266,
+        "rail_exit_wind_speed_ratio": 0.42852364822199873,
+        "free_minimum_static_margin_cal": -1.7618194444444426,
+        "negative_margin_exposure_cal_pa_s": 0.0
+      },
+      "scales": {
+        "rail_exit_alpha_deg": 0.5931392815350388,
+        "max_alpha_deg": 0.6424246897482445,
+        "alpha_over_10_duration_s": 0.29704206810768796,
+        "alpha_over_20_duration_s": 0.29309288894589797,
+        "lateral_impulse_proxy_pa_s": 0.5683824398973616,
+        "rail_exit_speed_m_s": 0.36860398596994687,
+        "rail_exit_wind_speed_ratio": 0.23984923412563475,
+        "free_minimum_static_margin_cal": 0.35624803416178397,
+        "negative_margin_exposure_cal_pa_s": 1.0
+      },
+      "slope": 0.7354795545553537,
+      "offset": -0.5968237931310396,
+      "notice": 0.04980768849993305,
+      "exceeded": null,
+      "recall95_cut": 0.04980768849993305
+    }
+  },
+  "unavailable": {
+    "apogee_5": "single_class"
+  },
+  "counts": {
+    "apogee_5": {
+      "positives": 0,
+      "groups": 0
+    },
+    "landing_10": {
+      "positives": 7,
+      "groups": 6
+    }
+  },
+  "hard_exclusion": false,
+  "sha256": "db56aae3c5914213d3235b91e1727051a515e60796bb17b0419f34d8190ea4da"
+}

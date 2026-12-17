@@ -1,0 +1,214 @@
+"""One segmented ENU translation/axis kernel for single flight and dispersion."""
+import bisect
+import math
+import threading
+from contextlib import nullcontext
+import numpy as np
+from scipy.integrate import solve_ivp
+from scipy.optimize import brentq, minimize_scalar
+from .models import build_models
+from .recovery import RecoverySystem
+from ..project import ProjectError, without_source_fields
+from .dynamics import FlightDynamics, unit
+
+_LSODA_LOCK=threading.RLock()  # ODEPACK's Fortran state is not reentrant across GUI threads.
+
+
+def integrate_flight(project,motor,environment=None,cancel=None,models=None,
+                     retain_samples=True,ascent_only=False,initial_state=None,stop_at_rail_exit=False):
+    p=without_source_fields(project);env=environment or {};launch=p['launch'];q=p['solver']
+    models=models or build_models(p,env)
+    tilt,az=math.radians(launch['rail_tilt_deg']),math.radians(launch['rail_azimuth_deg'])
+    rail=(math.sin(tilt)*math.sin(az),math.sin(tilt)*math.cos(az),math.cos(tilt))
+    if 'tilt_east_deg' in env or 'tilt_north_deg' in env:
+        rail=unit(math.tan(math.radians(env.get('tilt_east_deg',0.))),math.tan(math.radians(env.get('tilt_north_deg',0.))),1.)
+    state=np.array([0.]*6+list(rail)+[0.]*3);rail_exited=initial_state is not None
+    if initial_state is not None:state[:len(initial_state)]=initial_state
+    deployments={};events=[];segments=[];phases=[];warnings=[];rail_diagnostics={}
+    dynamics=FlightDynamics(p,motor,env,models,rail,deployments)
+    start=dynamics.evaluate(0.,state,True,True)
+    minimum_margin=(start['coefficients'].cp_m-start['mass'].cg_m)/p['body']['diameter_m']
+    chutes=models.recovery.chutes if hasattr(models.recovery,'chutes') else RecoverySystem(p['recovery']).chutes
+    def check_cancel():
+        if cancel is not None and cancel.is_set():raise ProjectError('计算已取消')
+    def event(name,time,value):
+        events.append(dict(event=name,time_s=float(time),altitude_m=max(0.,float(value[2])),
+            velocity_m_s=float(value[5]),speed_m_s=math.sqrt(sum(float(v)**2 for v in value[3:6]))))
+        if name=='rail_exit':
+            # Evaluate before releasing the guide: A must not erase exit AoA.
+            detail=dynamics.evaluate(time,value,True,True)
+            wind=models.wind.velocity(time,tuple(map(float,value[:3])))
+            wind_speed=math.sqrt(sum(float(v)**2 for v in wind))
+            ground_speed=events[-1]['speed_m_s']
+            rail_diagnostics.update(rail_exit_alpha_deg=math.degrees(detail['alpha']),
+                rail_exit_wind_speed_m_s=wind_speed,
+                rail_exit_wind_speed_ratio=wind_speed/ground_speed if ground_speed>1e-9 else None)
+    event('ignition',0.,state);check_cancel()
+    end=q['max_time_s'];knots=sorted(set(map(float,motor.time))|{motor.burnout_time})
+    lift=0. if initial_state is not None else None
+    if lift is None:
+        def surplus(t):
+            return dynamics.evaluate(t,state,True,True)['rail_acceleration']
+        last=0.;last_force=surplus(0.)
+        for node in sorted(set(knots+[.5*(a+b) for a,b in zip(knots[:-1],knots[1:])])):
+            if node==0:continue
+            force=surplus(node)
+            if force>0:
+                lift=brentq(surplus,last,node,xtol=1e-13) if last_force<=0 else last
+                break
+            last,last_force=node,force
+    t=0.;apogee=None;landed=False;out_of_range=False;burnout_recorded=False
+    peak_height=max(0.,float(state[2]));peak_speed=peak_mach=opening_load=max_alpha=0.;nfev=0
+    alpha_time=alpha_q=None
+    max_frequency=max_period_fraction=max_q=0.;minimum_damping=math.inf
+    if lift is None:
+        status='no_liftoff';t=min(end,motor.duration);warnings.append('推力未克服重量，未起飞、未离轨。')
+    elif lift>=end:status='truncated';t=end
+    else:
+        t=float(lift);event('liftoff',t,state)
+        if not rail_exited and launch['rail_length_m']==0:
+            rail_exited=True
+            event('rail_exit',t,state)
+        while t<end-1e-10 and not landed and not out_of_range and not (stop_at_rail_exit and rail_exited):
+            check_cancel()
+            if not burnout_recorded and t>=motor.burnout_time-1e-9:
+                event('burnout',motor.burnout_time,state);burnout_recorded=True
+            for chute in chutes:
+                if chute.name in deployments or chute.name=='main' and 'primary' not in deployments:continue
+                scheduled=chute.scheduled_time(apogee,motor.burnout_time,p['motor']['ejection_delay_s'])
+                below=(chute.mode=='altitude' and apogee is not None and state[2]<=chute.deploy_altitude_m+1e-8 and p['attitude']['mode']!='fixed')
+                if t>=scheduled-1e-9 or below:
+                    if p['attitude']['mode']=='A':state[6:9]=dynamics.evaluate(t,state,not rail_exited,True)['axis']
+                    deployments[chute.name]=t;state[9:12]=0.
+                    event('deployment' if chute.name=='primary' else 'main_deployment',t,state)
+            candidates=[end];i=bisect.bisect_right(knots,t+1e-9)
+            if i<len(knots):candidates.append(knots[i])
+            for chute in chutes:
+                if chute.name in deployments:
+                    finish=deployments[chute.name]+chute.inflation_time_s
+                    if finish>t+1e-9:candidates.append(finish)
+                elif chute.name=='primary' or 'primary' in deployments:
+                    scheduled=chute.scheduled_time(apogee,motor.burnout_time,p['motor']['ejection_delay_s'])
+                    if scheduled>t+1e-9:candidates.append(scheduled)
+            target=min(candidates)
+            inflating=any(at<=t<at+chute.inflation_time_s-1e-8 for chute in chutes for at in [deployments.get(chute.name,math.inf)])
+            phase='rail' if not rail_exited else 'inflation' if inflating else 'descent' if deployments or apogee is not None and not chutes else 'delay' if apogee is not None else 'boost' if t<motor.burnout_time else 'coast'
+            if not phases or phases[-1]['phase']!=phase:phases.append(dict(phase=phase,time_s=t))
+            on_rail=not rail_exited;calls=0
+            def rhs(ti,yi):
+                nonlocal calls
+                calls+=1
+                if calls%64==0:check_cancel()
+                return dynamics.evaluate(ti,yi,on_rail)
+            functions=[];names=[]
+            def add(name,function,direction):
+                function.terminal=True;function.direction=direction;functions.append(function);names.append(name)
+            add('landing',lambda ti,yi:yi[2] if ti>lift+1e-7 else 1e-12,-1)
+            add('model_limit',lambda ti,yi:20000-launch['altitude_m']-yi[2],-1)
+            if on_rail:add('rail_exit',lambda ti,yi:yi[0]*rail[0]+yi[1]*rail[1]+yi[2]*rail[2]-launch['rail_length_m'],1)
+            if apogee is None:add('apogee',lambda ti,yi:yi[5] if ti>lift+1e-7 else 1e-12,-1)
+            for chute in chutes:
+                if (chute.name not in deployments and chute.mode=='altitude' and apogee is not None and state[2]>=chute.deploy_altitude_m-1e-8 and (chute.name=='primary' or 'primary' in deployments)):
+                    add('deployment' if chute.name=='primary' else 'main_deployment',lambda ti,yi,height=chute.deploy_altitude_m:yi[2]-height,-1)
+            step=q['max_step_s']
+            if p['attitude']['mode']=='B' and not deployments and not on_rail:step=min(step,p['attitude']['max_step_s'])
+            rotational=p['attitude']['mode']=='B' and not deployments and not on_rail
+            if rotational and max_frequency>0:step=min(step,.99*math.pi/(10*max_frequency))
+            while True:
+                with _LSODA_LOCK if q['method']=='LSODA' else nullcontext():
+                    sol=solve_ivp(rhs,(t,target),state,method=q['method'],dense_output=True,events=functions,max_step=step,rtol=q['rtol'],atol=q['atol'])
+                nfev+=sol.nfev;check_cancel()
+                if not sol.success:raise ProjectError('飞行积分未收敛：'+sol.message)
+                times=np.unique(np.r_[sol.t,(sol.t[:-1]+sol.t[1:])/2]);values=sol.sol(times)
+                details=[dynamics.evaluate(float(ti),value,on_rail,True) for ti,value in zip(times,values.T)]
+                frequency=max(max_frequency,max(d['natural_frequency'] for d in details))
+                if rotational and frequency>0 and max(np.diff(sol.t),default=0.)>.99*math.pi/(10*frequency)*(1+1e-10):
+                    # Re-integrate this segment before accepting it if a new
+                    # q maximum tightened T_n/20. No invalid step is retained.
+                    step=min(step,.99*math.pi/(10*frequency));continue
+                max_frequency=frequency
+                if rotational:max_period_fraction=max(max_period_fraction,max(np.diff(sol.t),default=0.)*frequency/(2*math.pi))
+                break
+            max_q=max(max_q,max(d['q'] for d in details))
+            if not deployments:
+                minimum_margin=min(minimum_margin,min((d['coefficients'].cp_m-d['mass'].cg_m)/p['body']['diameter_m'] for d in details))
+            minimum_damping=min(minimum_damping,min((d['damping_ratio'] for d in details if d['q']>1.),default=math.inf))
+            peak_height=max(peak_height,float(np.max(values[2])))
+            speeds=np.sqrt(np.sum(values[3:6]**2,axis=0));machs=np.array([d['mach'] for d in details])
+            for metric,kind in ((speeds,'speed'),(machs,'mach')):
+                best=float(np.max(metric));j=int(np.argmax(metric))
+                if 0<j<len(times)-1:
+                    def value_at(ti):
+                        value=sol.sol(ti)
+                        return math.sqrt(sum(float(v)**2 for v in value[3:6])) if kind=='speed' else dynamics.evaluate(ti,value,on_rail,True)['mach']
+                    optimum=minimize_scalar(lambda ti:-value_at(ti),bounds=(times[j-1],times[j+1]),method='bounded',options={'xatol':1e-10});best=max(best,-float(optimum.fun))
+                if kind=='speed':peak_speed=max(peak_speed,best)
+                else:peak_mach=max(peak_mach,best)
+            for ti,d in zip(times,details):
+                if not on_rail and not (deployments and ti>=min(deployments.values())) and d['speed']>p['attitude']['freeze_speed_m_s']:
+                    if alpha_time is None or d['alpha']>max_alpha:
+                        max_alpha=d['alpha'];alpha_time=float(ti);alpha_q=d['q']
+            for chute in chutes:
+                at=deployments.get(chute.name,math.inf)
+                if t<=at+chute.inflation_time_s and float(sol.t[-1])>=at:
+                    opening_load=max(opening_load,max((chute.opening_coefficient*d['q']*d['cda'] for ti,d in zip(times,details) if at-1e-9<=ti<=at+chute.inflation_time_s+1e-9),default=0.))
+            if retain_samples:segments.append((t,float(sol.t[-1]),sol.sol,on_rail))
+            previous=t;t=float(sol.t[-1]);state=sol.y[:,-1].copy();state[6:9]=unit(*state[6:9])
+            if p['attitude']['mode']=='A' and not deployments:state[6:9]=details[-1]['axis']
+            state[9:12]-=np.dot(state[9:12],state[6:9])*state[6:9]
+            triggered=next((names[i] for i,ts in enumerate(sol.t_events) if len(ts)),None)
+            if triggered:
+                event(triggered,t,state)
+                if triggered=='rail_exit':rail_exited=True
+                elif triggered=='apogee':
+                    apogee=t
+                    if ascent_only:break
+                elif triggered in ('deployment','main_deployment'):deployments['primary' if triggered=='deployment' else 'main']=t;state[9:12]=0.
+                elif triggered=='landing':landed=True
+                elif triggered=='model_limit':out_of_range=True
+            if t<=previous+1e-12 and triggered is None:raise ProjectError('飞行积分未推进')
+        status='rail_exit' if stop_at_rail_exit and rail_exited else 'apogee' if ascent_only and apogee is not None else 'landed' if landed else 'model_limit' if out_of_range else 'truncated'
+        if not rail_exited:status='no_rail_exit';warnings.append('未离轨；该次轨迹不能作为正常自由飞行结果。')
+        if status=='truncated':warnings.append('达到最大仿真时间，轨迹截断；尚未发生的事件不予推算。')
+        if out_of_range:warnings.append('超过大气模型 20000 m 上限，停止积分。')
+    if t>=motor.burnout_time and not burnout_recorded:event('burnout',motor.burnout_time,state)
+    events.sort(key=lambda e:e['time_s'])
+    if landed:phases.append(dict(phase='landed',time_s=t))
+    samples=[]
+    if retain_samples:
+        sample_times=np.unique(np.r_[np.arange(0,t,q['output_step_s']),t,[e['time_s'] for e in events]]);index=0
+        for ti in sample_times:
+            while index+1<len(segments) and segments[index][1]<ti-1e-9:index+=1
+            seg=segments[index] if segments else None
+            value=seg[2](ti) if seg and seg[0]-1e-9<=ti<=seg[1]+1e-9 else np.array([0.]*6+list(rail)+[0.]*3)
+            d=dynamics.evaluate(float(ti),value,seg[3] if seg else True,True);estimate=d['coefficients'].drag;mass=d['mass']
+            row=dict(time_s=float(ti),altitude_m=max(0.,float(value[2])),velocity_m_s=float(value[5]),
+                acceleration_m_s2=d['derivative'][5] if lift is not None and ti>=lift else 0.,mass_kg=mass.mass_kg,cg_m=mass.cg_m,inertia_kg_m2=mass.inertia_kg_m2,
+                thrust_n=d['thrust'],drag_n=d['drag_vertical'],dynamic_pressure_pa=d['q'],mach=d['mach'],density_kg_m3=d['air'].density,pressure_pa=d['pressure'],
+                remaining_propellant_kg=d['remaining'],cd_model=estimate.total,cd_body=dynamics.scale*d['coefficients'].axial,reynolds=d['reynolds'],
+                east_m=float(value[0]),north_m=float(value[1]),speed_m_s=math.sqrt(sum(float(v)**2 for v in value[3:6])),velocity_east_m_s=float(value[3]),velocity_north_m_s=float(value[4]),
+                axis_east=d['axis'][0],axis_north=d['axis'][1],axis_up=d['axis'][2],omega_east_rad_s=d['omega'][0],omega_north_rad_s=d['omega'][1],omega_up_rad_s=d['omega'][2],
+                alpha_deg=math.degrees(d['alpha']),recovery_cda_m2=d['cda'])
+            for name in ('friction','nose_pressure','fin_pressure','base','body_friction','fin_friction','nose_wave','fin_leading','fin_trailing','fin_interference','launch_lug','transition_pressure'):row['cd_'+name]=dynamics.scale*getattr(estimate,name,0.)
+            if landed and abs(ti-t)<1e-8:row['altitude_m']=0.
+            samples.append(row)
+    if peak_mach>2 and getattr(models.aerodynamics,'mode','constant')=='geometry':warnings.append('马赫数超过2，几何阻力关联式外推，未验证该速度范围。')
+    if models.recovery.mode!='none' and not deployments and landed:warnings.append('落地前未满足开伞条件。')
+    stable=minimum_margin>0
+    speed=math.sqrt(sum(float(v)**2 for v in state[3:6])) if landed else None
+    summary=dict(apogee_m=peak_height,max_speed_m_s=peak_speed,max_mach=peak_mach,flight_time_s=t,landing_speed_m_s=speed,
+        landing_vertical_speed_m_s=abs(float(state[5])) if landed else None,landing_energy_j=.5*dynamics.mass.at(t).mass_kg*speed**2 if landed else None,
+        rail_exit_speed_m_s=next((e['speed_m_s'] for e in events if e['event']=='rail_exit'),None),deployment_altitude_m=next((e['altitude_m'] for e in events if e['event']=='deployment'),None),
+        main_deployment_altitude_m=next((e['altitude_m'] for e in events if e['event']=='main_deployment'),None),opening_load_estimate_n=opening_load,
+        max_alpha_deg=math.degrees(max_alpha) if alpha_time is not None else None,max_alpha_time_s=alpha_time,max_alpha_dynamic_pressure_pa=alpha_q,
+        max_dynamic_pressure_pa=max_q,max_natural_frequency_rad_s=max_frequency,
+        minimum_static_margin_cal=minimum_margin,
+        minimum_damping_ratio=minimum_damping if math.isfinite(minimum_damping) else None,
+        max_rotation_step_period_fraction=max_period_fraction)
+    summary.update({key:rail_diagnostics.get(key) for key in ('rail_exit_alpha_deg','rail_exit_wind_speed_m_s','rail_exit_wind_speed_ratio')})
+    from ..validity import assess, messages
+    assessment=assess(summary,status,p['attitude']['mode'],out_of_range,project=p,environment=env,
+                      risk=dict(state='unassessed',reason='legacy16',outputs={}))
+    warnings.extend(messages(assessment))
+    return dict(status=status,valid_subsonic=bool(peak_mach<.8 and not out_of_range),statically_stable=stable,drag_model=getattr(models.aerodynamics,'mode','custom'),attitude_mode=p['attitude']['mode'],
+        summary=summary,assessment=assessment,samples=samples,events=events,phases=phases,warnings=warnings,nfev=nfev,east_m=float(state[0]) if landed else None,north_m=float(state[1]) if landed else None)

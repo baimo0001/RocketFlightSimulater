@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-17",
+  "platform": "macOS-arm64",
+  "package_id": "NebulaRocket-macOS-arm64-v1.6.0.zip",
+  "local_test_only": true,
+  "version": "1.6.0",
+  "package_sha256": "0ca5d034b3941300ca3299542cdf0ff5c9f0c9431d22c8d1ce4922cd440c919c",
+  "runner_sha256": "0f4fa4754a004dd1a8a861bba23eb348d29d7877ff0d82751b66e3d2709fdfba",
+  "python": "3.12.11",
+  "pyinstaller": "6.22.3",
+  "result": "passed",
+  "checks": [
+    "NebulaRocket-macOS-arm64-v1.6.0.zip: canonical documents, changelog and license passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip / 教学演示: GUI, four charts and aerodynamic report passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip / 内弹道演示: GUI, four charts and aerodynamic report passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip / 半椭圆双伞: GUI, four charts and aerodynamic report passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip / 抛物线收缩段: GUI, four charts and aerodynamic report passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip: packaged geometry-to-altimeter calibration and overlay passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip: stored calibration retained in both replay profiles",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip: public HX711 import, synthetic calibration and calibrated dispersion passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip: damping groups match the exported trial table",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip: runtime version 1.6.0 passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip: frozen Monte Carlo, seed replay, GUI three plots and geographic report passed"
+  ],
+  "notices": {
+    "system_sandbox_warning": 4,
+    "failure": false
+  },
+  "timing": {
+    "concurrent_workload": true,
+    "system_cache_cleared": false,
+    "launch": "First via open, subsequent via executable",
+    "samples": [
+      {
+        "project": "教学演示",
+        "ready_s": 1.8251,
+        "within_3s": true
+      },
+      {
+        "project": "内弹道演示",
+        "ready_s": 3.1801,
+        "within_3s": false
+      },
+      {
+        "project": "半椭圆双伞",
+        "ready_s": 1.7758,
+        "within_3s": true
+      },
+      {
+        "project": "抛物线收缩段",
+        "ready_s": 1.4648,
+        "within_3s": true
+      }
+    ]
+  },
+  "modules_modified_after_smoke_build": [
+    "rocket/launch_rules.py",
+    "rocket/launch_tools_ui.py",
+    "rocket/model_sensitivity.py",
+    "rocket/wind_scan.py"
+  ],
+  "extensions": {
+    "arm": {
+      "file": "_point.cpython-312-darwin.so",
+      "sha256": "0761875008a7018f87804c456eb760e3ff77982437fa06794db6654c7f31adac"
+    },
+    "rosetta": {
+      "file": "_point.cpython-312-darwin.so",
+      "sha256": "2eb568269f949cc2aced32bcc0b01476d458ee0eb964e148a46e1c02928a2f04"
+    }
+  },
+  "recheck": {
+    "package_sha256": "086b625baec2d365fc2f3d9c832c00237e4134928538d8bad89da298c7a17e57",
+    "same_checks": true,
+    "checks": [
+      "NebulaRocket-macOS-arm64-v1.6.0.zip: canonical documents, changelog and license passed",
+      "NebulaRocket-macOS-arm64-v1.6.0.zip / 教学演示: GUI, four charts and aerodynamic report passed",
+      "NebulaRocket-macOS-arm64-v1.6.0.zip / 内弹道演示: GUI, four charts and aerodynamic report passed",
+      "NebulaRocket-macOS-arm64-v1.6.0.zip / 半椭圆双伞: GUI, four charts and aerodynamic report passed",
+      "NebulaRocket-macOS-arm64-v1.6.0.zip / 抛物线收缩段: GUI, four charts and aerodynamic report passed",
+      "NebulaRocket-macOS-arm64-v1.6.0.zip: packaged geometry-to-altimeter calibration and overlay passed",
+      "NebulaRocket-macOS-arm64-v1.6.0.zip: stored calibration retained in both replay profiles",
+      "NebulaRocket-macOS-arm64-v1.6.0.zip: public HX711 import, synthetic calibration and calibrated dispersion passed",
+      "NebulaRocket-macOS-arm64-v1.6.0.zip: damping groups match the exported trial table",
+      "NebulaRocket-macOS-arm64-v1.6.0.zip: runtime version 1.6.0 passed",
+      "NebulaRocket-macOS-arm64-v1.6.0.zip: frozen Monte Carlo, seed replay, GUI three plots and geographic report passed"
+    ],
+    "result": "passed",
+    "notices": {
+      "system_sandbox_warning": 4
+    },
+    "timing": {
+      "concurrent_workload": true,
+      "system_cache_cleared": false,
+      "launch": "First via open, subsequent via executable",
+      "samples": [
+        {
+          "project": "教学演示",
+          "ready_s": 0.8878,
+          "within_3s": true
+        },
+        {
+          "project": "内弹道演示",
+          "ready_s": 1.0668,
+          "within_3s": true
+        },
+        {
+          "project": "半椭圆双伞",
+          "ready_s": 0.5741,
+          "within_3s": true
+        },
+        {
+          "project": "抛物线收缩段",
+          "ready_s": 0.784,
+          "within_3s": true
+        }
+      ]
+    },
+    "source_doc_or_example_deltas": [
+      "docs/V2_POSTHOC.md",
+      "docs/releases/v2.0.0-draft.md"
+    ],
+    "delta_note": "Only documentation of the second timing run added after building."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "platform": {
+    "version": "2.0.0",
+    "system": "Darwin",
+    "release": "27.2.0",
+    "architecture": "arm64",
+    "logical_cpus": 8,
+    "python": "3.12.11",
+    "numpy": "1.26.4",
+    "scipy": "1.14.1",
+    "extension": true,
+    "packaged": false,
+    "executable_sha256": "ee24a8666b2f675b465b799f4e173a62319f5ae41c011b8103925d0a7c9a886f"
+  },
+  "reference_sha256": "3e44b3c3083c2ee967a1185ccad8d8a1ec4385f441e2cb39af77b885829e0d74",
+  "seed": 2026121608,
+  "profile": "standard-gust",
+  "count": 100,
+  "landed": 96,
+  "tolerance_m": 0.001,
+  "tolerance_s": 0.001,
+  "max_delta": {
+    "horizontal_m": 0.0,
+    "apogee_m": 0.0,
+    "duration_s": 0.0
+  },
+  "failures": [],
+  "passed": true,
+  "output_sha256": "2e92433cc34747e6a02bf918f46e9ec3c95a5e794c0b5086a1baf718ca8be6d9"
+}

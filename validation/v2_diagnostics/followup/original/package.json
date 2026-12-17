@@ -1,0 +1,33 @@
+{
+  "os": "macOS arm64",
+  "distribution": "local test build only, runtime retained at 1.6.0",
+  "archive_sha256": "af0db6fedb90f476ab07dea0dd2d4e5fd561b120373d89b078f871240d5b1c29",
+  "binary_sha256": "a5367f333556b80585f9629b28212deb02139b0f2c127c1f20dd793ba724e0c7",
+  "script_sha256": "3d00039ee94795fafce44e8b1b8bb6e8a7c5e0098a2aa42a8ea63f146e2028b3",
+  "kernel_sha256": "2d7f02a014ac20ac3cbf962ac4a5a818f79ffabcb952544b057cc1bf0219dac9",
+  "desktop_sha256": "a3c4a88c8ff58a0ef56fd13d8d4d7bd567edbf0599f9996352030e04195912c4",
+  "window_s": {
+    "教学演示": 2.1338,
+    "内弹道演示": 2.0134,
+    "半椭圆双伞": 1.4059,
+    "抛物线收缩段": 0.8804
+  },
+  "load": "concurrent numeric checks; mixed commands and projects, excluded from startup protocol",
+  "bundle_checks": [
+    "NebulaRocket-macOS-arm64-v1.6.0.zip: canonical documents, changelog and license passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip / 教学演示: GUI, four charts and aerodynamic report passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip / 内弹道演示: GUI, four charts and aerodynamic report passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip / 半椭圆双伞: GUI, four charts and aerodynamic report passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip / 抛物线收缩段: GUI, four charts and aerodynamic report passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip: packaged geometry-to-altimeter calibration and overlay passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip: stored calibration retained in both replay profiles",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip: public HX711 import, synthetic calibration and calibrated dispersion passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip: damping groups match the exported trial table",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip: runtime version 1.6.0 passed",
+    "NebulaRocket-macOS-arm64-v1.6.0.zip: frozen Monte Carlo, seed replay, GUI three plots and geographic report passed"
+  ],
+  "matched_model_notice_exports_and_seeded_replay": true,
+  "sandbox_extension_warnings": 4,
+  "code_matches_checked_source": true,
+  "documentation": "final follow-up text and timings added to source after test packaging"
+}

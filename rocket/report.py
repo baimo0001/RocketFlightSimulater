@@ -3,13 +3,13 @@ from functools import cache
 import html
 import json
 from pathlib import Path
-from . import APP_NAME
 from .project import save_project
+from . import APP_NAME
 
 EVENT_LABELS = {'ignition':'点火', 'liftoff':'起飞', 'rail_exit':'离轨', 'burnout':'燃尽',
-                'apogee':'最高点', 'deployment':'首伞开伞', 'main_deployment':'主伞开伞', 'landing':'落地', 'model_limit':'模型高度上限'}
-STATUS_LABELS = {'landed':'已落地', 'apogee':'已到达最高点', 'truncated':'仿真截断', 'no_liftoff':'未起飞',
-                 'no_rail_exit':'未离轨', 'model_limit':'达到模型上限'}
+                'apogee':'最高点', 'recovery_trigger':'回收计时开始', 'deployment':'首伞开伞', 'main_deployment':'主伞开伞', 'landing':'落地', 'model_limit':'模型高度上限'}
+STATUS_LABELS = {'landed':'已落地', 'apogee':'已到达最高点', 'truncated':'仿真截断', 'no_liftoff':'未起飞', 'failed_ascent':'起飞失败',
+                 'no_rail_exit':'未离轨', 'rail_exit':'已离轨', 'model_limit':'达到模型上限'}
 STRUCTURE_LABELS = {'missing':'缺少压力输入，未计算', 'pass':'给定载荷下通过简化校核',
                     'fail':'简化校核不通过', 'not_applicable':'不满足薄壁假设，未计算'}
 
@@ -172,6 +172,15 @@ def summary_text(result, include_overview=True):
         lines.extend([f"环向 / 轴向应力：{st['hoop_stress_pa']/1e6:.3g} / {st['axial_stress_pa']/1e6:.3g} MPa",
                       f"连接件应力：{st['bolt_stress_pa']/1e6:.3g} MPa"])
     lines.extend(['', '模型提示：']+a['notes']+result['warnings'])
+    from .error_warnings import EXPERIMENTAL_NOTICE
+    from .compatibility import LABELS
+    lines.insert(1,EXPERIMENTAL_NOTICE)
+    lines.insert(1,'物理模型 · '+LABELS.get(f.get('physics','standard'),'未知'))
+    if f.get('attitude_mode')=='B':
+        lines.insert(2,'B 档采用无滚转五自由度模型，未评估尾翼偏角和滚转耦合。')
+    std=result['project']['body'].get('drag_scale_std')
+    if std is not None or result.get('calibration'):
+        lines.insert(2,f'传入散布的条件 σ_k = {std:.5g}' if std and std>0 else 'σ_k 不可用，当前没有可传播的标定不确定度')
     if 'calibration' in result:
         calibration=result['calibration'];metrics=calibration['metrics']
         lines.extend(['','实飞标定（拟合结果）：',f"k：{calibration['fitted_k']:.6g}",
@@ -181,6 +190,12 @@ def summary_text(result, include_overview=True):
                       f"上升段均方根误差：{fmt(metrics['ascent_rmse_m'])} m",
                       f"记录：{calibration['record']['source_name']}，中值窗口 {calibration['record']['filter_window']}",
                       calibration['notice']])
+        if 'k_std_components' in calibration:
+            labels=dict(measurement='测量',apogee='峰值识别',mass_factor='质量',thrust_factor='推力',cg_shift_m='重心')
+            lines.extend([f"综合 σ_k = {calibration['k_std']:.5g}，95% 区间 [{calibration['k_ci95'][0]:.5g}, {calibration['k_ci95'][1]:.5g}]",
+                          'σ_k 分量表（无量纲）'])
+            lines.extend(f"  {labels[k]}   {v:.5g}" for k,v in calibration['k_std_components'].items())
+            lines.append(calibration['uncertainty_notice'])
     if not include_overview:
         overview_labels = ('状态：', '最高高度：', '最大速度：', '仿真时长：', '落地速度：')
         lines = [line for line in lines if not line.startswith(overview_labels)]

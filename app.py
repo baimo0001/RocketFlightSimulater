@@ -6,10 +6,38 @@ from pathlib import Path
 from rocket import APP_NAME
 
 
+def _packaged_plot_cache():
+    """One-folder builds can reuse matplotlib's font list at the same location."""
+    if not getattr(sys, 'frozen', False) or not hasattr(sys, '_MEIPASS'):
+        return
+    import hashlib
+    import os
+    try:
+        install = Path(sys._MEIPASS).resolve()
+        executable = Path(sys.executable).resolve()
+        if sys.platform == 'darwin' and install.parent == executable.parent.parent:
+            parent = Path.home() / 'Library' / 'Caches'
+        elif sys.platform == 'win32' and install.parent == executable.parent and os.getenv('LOCALAPPDATA'):
+            parent = Path(os.environ['LOCALAPPDATA'])
+        else:
+            return
+        key = hashlib.sha256(os.fsencode(install)).hexdigest()[:16]
+        folder = parent / APP_NAME / 'matplotlib' / key
+        folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if os.access(folder, os.W_OK):
+            os.environ['MPLCONFIGDIR'] = str(folder)
+    except (OSError, RuntimeError):
+        # Retain PyInstaller's private, temporary directory on read-only hosts.
+        return
+
+
 def main():
+    _packaged_plot_cache()
     parser = argparse.ArgumentParser(prog=APP_NAME, description=f'{APP_NAME} · 模型火箭设计与仿真')
     parser.add_argument('--project', type=Path, help='载入 JSON 项目')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--platform-check', action='store_true', help='离线复算 100 组标准工况并核对平台差异')
+    parser.add_argument('--check-output', type=Path, help='平台自检结果另存为新 JSON 文件')
     mode.add_argument('--run', action='store_true', help='无界面竖直飞行计算')
     mode.add_argument('--monte-carlo', type=int, metavar='N', help='无界面落点散布仿真次数')
     mode.add_argument('--calibrate',type=Path,metavar='CSV',help='导入高度计记录，标定全局阻力倍率 k')
@@ -47,7 +75,15 @@ def main():
     parser.add_argument('--smoke-test', type=Path, help=argparse.SUPPRESS)
     parser.add_argument('--smoke-no-screenshots', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--smoke-dispersion', type=Path, help=argparse.SUPPRESS)
+    parser.add_argument('--trials-jsonl', type=Path, help='固定次数散布逐行写入新文件，关闭自动停止，不生成汇总椭圆')
     args = parser.parse_args()
+    if args.trials_jsonl and (args.monte_carlo is None or args.export):
+        parser.error('--trials-jsonl 只适用于 --monte-carlo，不能与 --export 同用')
+    if args.check_output and not args.platform_check:
+        parser.error('--check-output 需要 --platform-check')
+    if args.platform_check:
+        from rocket.platform_check import main as platform_check
+        return platform_check(args.check_output)
     from rocket.project import default_project, load_project, ProjectError
     try:
         p = load_project(args.project) if args.project else default_project()
@@ -152,7 +188,15 @@ def main():
             cancel = threading.Event()
             previous_signal = signal.signal(signal.SIGINT, lambda *_: cancel.set())
             try:
-                result = run_dispersion(p, config, cancel=cancel)
+                if args.trials_jsonl:
+                    config['auto_stop'] = False
+                    with args.trials_jsonl.open('x', encoding='utf-8', newline='\n') as stream:
+                        def emit_trial(row):
+                            stream.write(json.dumps(row, ensure_ascii=False, allow_nan=False,
+                                                    separators=(',', ':')) + '\n')
+                        result = run_dispersion(p, config, cancel=cancel, trial_sink=emit_trial)
+                else:
+                    result = run_dispersion(p, config, cancel=cancel)
             finally:
                 signal.signal(signal.SIGINT, previous_signal)
             if args.export:
@@ -186,7 +230,7 @@ def main():
         if sys.platform == 'win32':
             root.update_idletasks()
             root.attributes('-alpha', 1)
-        app.backend_job = root.after(150, app.warm_plot_backend)
+        app.schedule_warmup()
         if args.smoke_test:
             app.start_smoke_test(args.smoke_test, screenshots=not args.smoke_no_screenshots)
         if args.smoke_dispersion:

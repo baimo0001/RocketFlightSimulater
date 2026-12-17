@@ -32,6 +32,11 @@ def exclusion_allowed(name,label,tree,rules):
                 and gate['models'][name][label]['enabled'])
 
 
+EXPERIMENTAL_NOTICE = ('模型敏感度提示仅描述同一输入下的模型分歧，不能据此推断实飞精度。'
+                       '比较标准与兼容模式，以及当前模式的两种气动阻尼。'
+                       '最高点差超过 5%，或二维位置差同时超过 5 米和对照距离的 10% 时提示。')
+
+
 def score(model,features):
     node=model['tree']
     while 'feature' in node:
@@ -46,7 +51,7 @@ def evaluate_error_warnings(summary,project,status,attitude,environment=None):
         return dict(id=key,category='scope',metric='error_assessment',severity='warning',
                     value=None,threshold=None,message=message)
     if attitude!='B':
-        return [scope('error_rules_attitude_unassessed','误差预警按 B 档构型分组验证。当前姿态模式未评估')]
+        return [scope('error_rules_attitude_unassessed',('A 档落点不可靠，仅作快速预估。' if attitude=='A' else '')+'误差预警按 B 档构型分组验证。当前姿态模式未评估')]
     if status!='landed' or project is None:
         return [scope('error_rules_incomplete','完整飞行特征尚未取得，误差预警未评估')]
     rules=load_rules();name='crossflow' if project['body'].get('crossflow_enabled',False) else 'legacy'

@@ -1,0 +1,50 @@
+{
+  "protocol": "b761935033e6ea76d6717ba6fbbebd8b0d4d0a96f1cdc3f4918d0e073087a492",
+  "observations": "f7cdab391c46fa8ae1b66961036664dbc5f94f686f579dfac3b93a23d6994fb2",
+  "duration_pairs": {
+    "neither": 25,
+    "geometry_only": 31,
+    "matched_only": 2,
+    "both": 2
+  },
+  "duration_violations": 37,
+  "non_tumble_violations": 32,
+  "median_absolute_s": 0.01608363151837844,
+  "ascents": 12,
+  "confirmed_in_ascents": 1,
+  "checks": {
+    "vector_p95_pct": true,
+    "vector_max_pct": true,
+    "apogee_p95_pct": true,
+    "duration": false,
+    "along": true,
+    "apogee_5_recall": null,
+    "apogee_5_false_positive_rate": null,
+    "landing_10_recall": null,
+    "landing_10_false_positive_rate": true,
+    "noise": true,
+    "parabolic_control": false,
+    "joint": true,
+    "ellipse": true,
+    "flight_count": true,
+    "landing_count": false,
+    "arm64_invariants": true,
+    "single": true,
+    "batch": true,
+    "preview": true,
+    "full_plot": false,
+    "stalls": true,
+    "cancel": true
+  },
+  "failed": [
+    "duration",
+    "parabolic_control",
+    "landing_count",
+    "full_plot"
+  ],
+  "unassessed": [
+    "apogee_5_recall",
+    "apogee_5_false_positive_rate",
+    "landing_10_recall"
+  ]
+}

@@ -32,9 +32,16 @@ def comparison_metrics(flight, record):
     simulated_apogee_time = next(e['time_s'] for e in flight['events'] if e['event'] == 'apogee')
     ascent_end = min(simulated_apogee_time, record['measured_apogee_time_s'])
     paired = [row for row in measured if 0 <= row['time_s'] <= ascent_end]
-    times = [row['time_s'] for row in samples]
-    heights = [row['altitude_m'] for row in samples]
-    residuals = [float(np.interp(row['time_s'], times, heights))-row['altitude_m'] for row in paired]
+    if 'observed_heights_m' in flight:
+        prediction=flight['observed_heights_m'][:len(paired)]
+    else:
+        # Older serialized results do not retain the integrator interpolants.
+        from scipy.interpolate import CubicHermiteSpline
+        unique={s['time_s']:s for s in samples}
+        spline=CubicHermiteSpline(list(unique),[s['altitude_m'] for s in unique.values()],
+                                   [s['velocity_m_s'] for s in unique.values()])
+        prediction=spline([row['time_s'] for row in paired])
+    residuals=[float(h)-row['altitude_m'] for h,row in zip(prediction,paired,strict=True)]
     return {'measured_apogee_m': record['measured_apogee_m'],
             'simulated_apogee_m': flight['summary']['apogee_m'],
             'apogee_difference_m': flight['summary']['apogee_m']-record['measured_apogee_m'],
@@ -59,8 +66,11 @@ def attach_saved_calibration(result):
 
 def fit_drag_scale(project, record, k_bounds=(.05, 5.), launch_time_s=None,
                    altitude_offset_m=None, cancel=None, progress=None, method='apogee',
-                   filter_window=5, powered_weight=1., coast_weight=4.):
-    from .flight import simulate
+                   filter_window=5, powered_weight=1., coast_weight=4.,
+                   resolution_m=None, uncertainty_seed=20261213, draws=2048):
+    from .cancellable import integrate_flight
+    from .uncertainty import estimate_noise,local_apogee,inverse_uncertainty
+    from .dispersion import merged_parameters,parameter_preset
     from .motor import build_motor
     from .pipeline import run_project
 
@@ -80,14 +90,27 @@ def fit_drag_scale(project, record, k_bounds=(.05, 5.), launch_time_s=None,
     p = copy.deepcopy(without_source_fields(project))
     p.pop('flight_calibration', None)
     motor = build_motor(p, cancel)
-    target = aligned['measured_apogee_m']
+    if type(draws) is not int or not 100<=draws<=100000:
+        raise ProjectError('标定抽样次数范围为 100 至 100000')
+    rng=np.random.default_rng(uncertainty_seed)
+    t=np.array([row['time_s'] for row in aligned['samples']])
+    h=np.array([row['raw_altitude_m'] for row in aligned['samples']])
+    resolution=record.get('resolution_m',0.) if resolution_m is None else resolution_m
+    noise=estimate_noise(t,h,resolution)
+    height_noise=noise['sigma_m']
+    at,target,height_errors,peak_errors=local_apogee(t,h,aligned['measured_apogee_time_s'],height_noise,rng,draws)
+    aligned.update(measured_apogee_m=target,measured_apogee_time_s=at)
+    points=[row for row in aligned['samples'] if 0<=row['time_s']<=at]
+    times=np.array([row['time_s'] for row in points])
+    weights=np.ones(1)
     evaluations = 0
-    def evaluate(k, full=False):
+    def evaluate(k, full=False, environment=None):
         nonlocal evaluations
         if cancel is not None and cancel.is_set():
             raise ProjectError('标定已取消')
         p['body']['drag_scale'] = float(k)
-        flight = simulate(p, motor, cancel, ascent_only=not full)
+        flight = integrate_flight(p,motor,cancel=cancel,environment=dict(environment or {},skip_risk=True),retain_samples=False,
+                                  ascent_only=not full,observation_times=times if full else None)
         if not any(e['event']=='apogee' for e in flight['events']) or flight['status'] in ('no_liftoff','no_rail_exit','model_limit'):
             raise ProjectError('标定工况未正常离轨并到达最高点，请检查推力、质量和最大仿真时间')
         evaluations += 1
@@ -104,10 +127,23 @@ def fit_drag_scale(project, record, k_bounds=(.05, 5.), launch_time_s=None,
                            f'[{target+min(low_error, high_error):.3f}, {target+max(low_error, high_error):.3f}] m；'
                            '请核对基准、推力、质量或调整 k 搜索范围')
     fitted = brentq(evaluate, lower, upper, xtol=1e-7, rtol=1e-9, maxiter=60)
+    if method=='apogee':
+        # Estimate deterministic vertex bias, especially across a deployment.
+        from .uncertainty import peak_bias
+        p['body']['drag_scale']=float(fitted)
+        pilot=integrate_flight(p,motor,cancel=cancel,environment={'skip_risk':True},
+                               retain_samples=False,observation_times=t)
+        s=pilot['summary']
+        if t[-1]>s['apogee_time_s']+.25:
+            bias=peak_bias(t,pilot['observed_heights_m'],s['apogee_m'],s['apogee_time_s'],height_noise)
+            aligned.update(parabolic_peak_m=target,peak_operator_bias_m=bias)
+            target-=bias
+            aligned['measured_apogee_m']=target
+            if abs(bias)>1e-8:
+                fitted=brentq(evaluate,lower,upper,xtol=1e-7,rtol=1e-9,maxiter=60)
     apex_k = fitted
     if method == 'curve':
-        points=[row for row in aligned['samples'] if 0 <= row['time_s'] <= aligned['measured_apogee_time_s']]
-        times=np.array([row['time_s'] for row in points]); observed=np.array([row['altitude_m'] for row in points])
+        observed=np.array([row['altitude_m'] for row in points])
         coast=times > motor.burnout_time
         if np.count_nonzero(coast) < 3:
             raise ProjectError('曲线标定至少需要 3 个燃尽后、最高点前的滑行样本')
@@ -115,8 +151,7 @@ def fit_drag_scale(project, record, k_bounds=(.05, 5.), launch_time_s=None,
         weights/=np.sum(weights)
         def objective(k):
             flight=evaluate(k,full=True)
-            predicted=np.interp(times,[s['time_s'] for s in flight['samples']],
-                                [s['altitude_m'] for s in flight['samples']],left=0.,right=0.)
+            predicted=np.array(flight['observed_heights_m'])
             return float(np.sum(weights*(predicted-observed)**2))
         optimum=minimize_scalar(objective,bounds=(lower,upper),method='bounded',options={'xatol':1e-6,'maxiter':60})
         if not optimum.success or min(optimum.x-lower,upper-optimum.x) < (upper-lower)*1e-5:
@@ -124,23 +159,29 @@ def fit_drag_scale(project, record, k_bounds=(.05, 5.), launch_time_s=None,
         fitted=float(optimum.x)
     delta=min(max(fitted*1e-3,1e-5),(upper-lower)*.01)
     left=max(lower,fitted-delta);right=min(upper,fitted+delta)
-    sensitivity=(evaluate(right)-evaluate(left))/(right-left)
-    residual=np.array([row.get('raw_altitude_m',row['altitude_m'])-row['altitude_m']
-                       for row in aligned['samples'] if 0<=row['time_s']<=aligned['measured_apogee_time_s']])
-    height_noise=1.4826*float(np.median(abs(residual-np.median(residual)))) if len(residual) else 0.
-    k_std=height_noise/abs(sensitivity) if abs(sensitivity)>1e-12 else None
+    def response(k,env):
+        if method=='apogee':return np.array([evaluate(k,environment=env)+target])
+        return np.asarray(evaluate(k,full=True,environment=env)['observed_heights_m'])
+    params={s['name']:s for s in merged_parameters(p.get('montecarlo') or {})
+            if s['name'] in ('mass_factor','thrust_factor','cg_shift_m')}
+    params.setdefault('cg_shift_m',next(s for s in parameter_preset(p) if s['name']=='cg_shift_m'))
+    ground_std=height_noise*math.sqrt(math.pi/(2*max(1,np.count_nonzero(t<0)))) if altitude_offset_m is None else 0.
+    uncertainty=inverse_uncertainty(fitted,response,left,right,height_noise,(height_errors,peak_errors),
+                                    weights,rng,draws,list(params.values()),filter_window,ground_std)
     p['body']['drag_scale'] = float(f'{fitted:.10g}')
-    p['body']['drag_scale_std']=k_std
+    # Conditional uncertainty avoids re-sampling mass, thrust and CG twice.
+    p['body']['drag_scale_std']=uncertainty['k_std_noise_only']
     saved = {'method': method, 'fitted_k': p['body']['drag_scale'], 'apogee_brent_k': float(apex_k),
-             'k_std_noise_only':k_std,'height_noise_mad_m':height_noise,
-             'uncertainty_notice':'一阶传播高度计噪声的标准差估计；不包含质量、推力、风、对齐和模型系统误差，可在项目中手动覆盖。',
+             **uncertainty,'height_noise_mad_m':height_noise,'noise_estimate':noise,
+             'uncertainty_parameters':params,'uncertainty_seed':uncertainty_seed,'draws':draws,
+             'uncertainty_notice':'局部二次响应蒙特卡洛，忽略输入交互项、风和系统误差。时间对齐固定。曲线法固定拟合窗口，不以峰高为观测量。散布单独抽样质量、推力和重心，k 只传入测量条件标准差。',
              'k_bounds': [lower, upper], 'evaluations': evaluations, 'record': aligned,
              'raw_record': copy.deepcopy(record), 'powered_weight': powered_weight,'coast_weight': coast_weight,
              'drag_model': p['body']['drag_model'], 'drag_model_version': MODEL_VERSIONS[p['body']['drag_model']],
              'project_signature': project_signature(p),
              'notice': '只拟合全局倍率 k，Cd有效=k×Cd模型；最高点吻合是拟合目标，不是独立精度验证。'
                        '质量、推力及对齐误差也可能被 k 吸收。请使用起飞前称重和实测推力，并用其他飞行验证。'}
-    result = run_project(p, cancel)
+    result = run_project(p, cancel,observation_times=times)
     from .launch_rules import calibration_envelope
     saved['flight_envelope']=calibration_envelope(result['flight']['summary'])
     result['project']['flight_calibration']=copy.deepcopy(saved)
@@ -160,7 +201,8 @@ def validate_transfer(project, record, launch_time_s=None, altitude_offset_m=Non
     p=copy.deepcopy(project)
     p.pop('flight_calibration',None)
     aligned=align_altimeter(record,launch_time_s,altitude_offset_m,filter_window)
-    result=run_project(p)
+    result=run_project(p,observation_times=[r['time_s'] for r in aligned['samples']
+                                            if 0<=r['time_s']<=aligned['measured_apogee_time_s']])
     return {'fitted':False,'k':p['body'].get('drag_scale',1.),
             'source_name':aligned['source_name'],'source_sha256':aligned['source_sha256'],
             'metrics':comparison_metrics(result['flight'],aligned)}
@@ -174,7 +216,7 @@ altitude_offset_m. With two flights this is A->B and B->A. Larger training
 sets minimize the mean squared relative apogee residual across their projects.
 """
     from .motor import build_motor
-    from .kernel import integrate_flight
+    from .cancellable import integrate_flight
     if len(flights)<2:
         raise ProjectError('留一验证至少需要两次独立飞行')
     hashes=[f['record']['source_sha256'] for f in flights]

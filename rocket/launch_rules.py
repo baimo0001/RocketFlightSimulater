@@ -18,6 +18,12 @@ METRICS = {
     'rail_exit_wind_speed_ratio': ('离轨风速/地速', ''),
     'minimum_static_margin_cal': ('开伞前最小静稳定裕度', 'cal'),
     'max_alpha_deg': ('自由飞行最大攻角（开伞前）', '°'),
+    'alpha_over_10_duration_s': ('自由飞行攻角超过 10° 的时间','s'),
+    'alpha_over_20_duration_s': ('自由飞行攻角超过 20° 的时间','s'),
+    'free_minimum_static_margin_cal': ('自由飞行最小静稳定裕度','cal'),
+    'max_q_static_margin_cal': ('最大动压时静稳定裕度','cal'),
+    'burnout_static_margin_cal': ('燃尽静稳定裕度','cal'),
+    'negative_margin_exposure_cal_pa_s': ('负裕度动压积分','cal·Pa·s'),
     'max_alpha_dynamic_pressure_pa': ('最大攻角对应动压', 'Pa'),
     'max_alpha_all_deg': ('全程最大攻角（含导轨及回收段）', '°'),
     'max_mach': ('最大马赫数', ''),
@@ -116,8 +122,8 @@ def default_profile():
     result=migrate_profile(legacy_profile())
     result.pop('migrated_from')
     result['rules'].append(dict(id='small_angle_scope',category='scope',severity='warning',
-        metric='max_alpha_deg',operator='>',threshold=10.,enabled=True,
-        message='超过小攻角近似范围，需独立复核',source='模型适用范围提示，不参与误差预警统计'))
+        metric='alpha_over_10_duration_s',operator='>',threshold=0.,enabled=True,
+        message='自由飞行出现攻角超过 10° 的时段，请独立复核',source='模型适用范围提示，不参与误差预警统计'))
     return result
 
 
@@ -138,7 +144,7 @@ def validate_profile(profile):
             raise ProjectError('规则标识须为不重复的文字')
         ids.add(row['id'])
         if row.get('metric') not in METRICS or row.get('operator') not in OPERATORS or row.get('category') not in ('scope','safety'):
-            raise ProjectError('场地规则指标、比较符或类别无效；误差预警由冻结的 rules_v2.json 提供')
+            raise ProjectError('场地规则指标、比较符或类别无效；误差预警由对应模型的冻结规则提供')
         if row.get('severity') not in ('warning','fail') or not isinstance(row.get('enabled'),bool) or not isinstance(row.get('message'),str):
             raise ProjectError('规则须包含提示/越界等级、启用状态和文案')
         value=row.get('threshold')
@@ -211,6 +217,13 @@ def calibration_extrapolation(summary, saved):
             for key, limit in envelope.items() if summary.get(key) is not None and summary[key] > limit*(1+1e-6)+1e-8]
 
 
+def display_notice(text):
+    """Keep the original site profile intact for historical input hashes."""
+    return text.replace(
+        '范围提示不计入误差预警指标；误差预警仅表示与 OpenRocket 的差异风险，不能代替实飞验证。',
+        '范围与安全提示单独列示。模型敏感度提示不参与剔除。')
+
+
 def rule_lines(assessment):
     lines = ['场地规则 · '+assessment['profile_name'], assessment['profile_notice']]
     labels = {'pass': '通过', 'warning': '提示', 'fail': '越界', 'unavailable': '未取得'}
@@ -218,6 +231,8 @@ def rule_lines(assessment):
     rank={'unavailable':0,'pass':1,'warning':2,'fail':3}
     strongest={}
     for row in assessment['rules']:
+        if row['category']=='model_sensitivity':
+            continue  # Both deltas are shown together in the paired summary.
         key=(row['category'],row['metric'],row['message'])
         if key not in strongest or rank[row['severity']]>rank[strongest[key]['severity']]:strongest[key]=row
     for row in strongest.values():
@@ -225,7 +240,7 @@ def rule_lines(assessment):
             lines.append(f"适用范围 · {labels[row['severity']]} · {row['message']}")
             continue
         labels_by_metric={**METRICS,'error_score_apogee_label':('最高点差异预警分数',''),
-                          'error_score_landing_label':('落点距离差异预警分数','')}
+                          'error_score_landing_label':('二维落点差异概率','')}
         label, unit = labels_by_metric.get(row['metric'], (row['metric'], ''))
         value = '未取得' if row['value'] is None else f"{row['value']:.4g} {unit}".strip()
         threshold = '' if row.get('threshold') is None else f"，触发 {row.get('operator', '>')} {row['threshold']:.4g}"

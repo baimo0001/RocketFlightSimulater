@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from . import ui_style as ui
 from .project import ProjectError
-from .launch_rules import METRICS, validate_profile, migrate_profile
+from .launch_rules import METRICS, validate_profile, migrate_profile, display_notice
 
 
 def edit_site_rules(app):
@@ -18,7 +18,7 @@ def edit_site_rules(app):
     top=ttk.Frame(window,padding=12);top.pack(fill='x')
     ttk.Label(top,text='档案名称').pack(side='left')
     ttk.Entry(top,textvariable=name,width=32).pack(side='left',padx=8)
-    notice=tk.StringVar(value=profile['notice'])
+    notice=tk.StringVar(value=display_notice(profile['notice']))
     ttk.Label(window,textvariable=notice,wraplength=950,style='Subtitle.TLabel').pack(fill='x',padx=12)
     table=ttk.Treeview(window,columns=('category','metric','operator','threshold','severity','enabled'),show='headings')
     for key,label,width in [('category','类别',70),('metric','指标',300),('operator','比较',60),('threshold','阈值',120),('severity','等级',120),('enabled','启用',60)]:
@@ -32,7 +32,8 @@ def edit_site_rules(app):
             table.insert('', 'end',iid=str(i),values=('安全检查' if row['category']=='safety' else '适用范围',METRICS[row['metric']][0],row['operator'],row['threshold'],'提示' if row['severity']=='warning' else '越界','是' if row['enabled'] else '否'))
     def selected(event=None):
         if table.selection():
-            row=profile['rules'][int(table.selection()[0])];detail.set(row['message']+' · '+row.get('source',''))
+            row=profile['rules'][int(table.selection()[0])];detail.set(row['message']+' · '+row.get('source','').replace(
+                '模型适用范围提示，不参与误差预警统计','模型适用范围提示，独立于模型敏感度'))
     table.bind('<<TreeviewSelect>>',selected)
     def edit(event=None):
         if not table.selection():return
@@ -65,7 +66,7 @@ def edit_site_rules(app):
         if path:
             try:
                 loaded=migrate_profile(validate_profile(json.loads(Path(path).read_text(encoding='utf-8-sig'))))
-                profile.clear();profile.update(loaded);name.set(profile['name']);notice.set(profile['notice']);refresh()
+                profile.clear();profile.update(loaded);name.set(profile['name']);notice.set(display_notice(profile['notice']));refresh()
             except (OSError,ValueError,ProjectError) as error:messagebox.showerror('载入失败',str(error),parent=window)
     def save():
         profile['name']=name.get()

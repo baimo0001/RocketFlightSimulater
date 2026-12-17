@@ -1,0 +1,14 @@
+{
+  "os": "macOS-27.2.1-x86_64-i386-64bit",
+  "seed": 2026121608,
+  "attempted": 1000,
+  "errors": [],
+  "distinct": 1000,
+  "counts": {
+    "truncated": 44,
+    "landed": 956
+  },
+  "profile": "standard-gust",
+  "resumed_verified_rows": 515,
+  "checkpoint_sha256": "5b686f5e106306cd8deef81d133f6207b093fb0ce966dc894a228e1397bd6a5d"
+}

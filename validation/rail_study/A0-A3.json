@@ -1,0 +1,103 @@
+{
+  "A0": {
+    "app_repeat_m": {
+      "value": 0.0,
+      "id": "holdout_01_1"
+    },
+    "ref_repeat_m": {
+      "value": 1.499998347753717e-09,
+      "id": "holdout_13_3"
+    },
+    "app_repeat_height_pct": {
+      "value": 0.0,
+      "id": "holdout_01_1"
+    },
+    "ref_repeat_height_pct": {
+      "value": 0.0,
+      "id": "holdout_01_1"
+    }
+  },
+  "A1": {
+    "height_bias_pct": {
+      "value": 0.006335211160646281,
+      "id": "main_04_60_0"
+    },
+    "vector_error_m": {
+      "value": 0.0003617892139395194,
+      "id": "main_54_60_0"
+    }
+  },
+  "A2": {
+    "corners": {
+      "exit_dv_pct": {
+        "value": 0.27891081960201847,
+        "id": "main_01_04_8"
+      },
+      "exit_dt_pct": {
+        "value": 0.27484063330700526,
+        "id": "main_01_04_8"
+      },
+      "pitch_delta_deg": {
+        "value": 0.0,
+        "id": "main_01_04_8"
+      },
+      "exact_dv_pct": {
+        "value": 0.004254685766658106,
+        "id": "main_01_04_8"
+      }
+    },
+    "grid": {
+      "exit_dv_pct": {
+        "value": 0.3304834842205451,
+        "id": "main_04_04_8"
+      },
+      "exit_dt_pct": {
+        "value": 0.29589557320788273,
+        "id": "main_04_04_8"
+      },
+      "pitch_delta_deg": {
+        "value": 1.2074182649257637e-06,
+        "id": "main_44_04_0"
+      },
+      "exact_dv_pct": {
+        "value": 0.005014650876100646,
+        "id": "main_13_04_8"
+      }
+    }
+  },
+  "A3": {
+    "power": 1.6319273873380764,
+    "slope": -20.425317853647428,
+    "intercept": 2.7777999299626206,
+    "between_sd": 3.6485690127663815,
+    "within_sd": 3.0720963532667245,
+    "loglik_without_constant": -241.34461794295993,
+    "ci95": [
+      1.4545513547775508,
+      1.8589994452763479
+    ],
+    "resamples": 3000,
+    "leave_one_range": [
+      1.5551337096846198,
+      1.675153895328849
+    ],
+    "quadratic": {
+      "power": 2.0,
+      "slope": -17.205124013841917,
+      "intercept": 0.6426341871949344,
+      "between_sd": 3.6476354420246935,
+      "within_sd": 3.240272581394913,
+      "loglik_without_constant": -251.48785567307127
+    },
+    "rail_monotone": 35,
+    "rail_non_decreasing_1pp": 40,
+    "rail_reversals": 8,
+    "max_reverse_pp": 0.6452012774755151,
+    "wind_monotone": 50,
+    "wind_reversals": 0,
+    "rho": -0.9001890047251182,
+    "positive": 44,
+    "minimum_reference_m": 43.14243270742614,
+    "proxy_max_difference_deg": 7.105427357601002e-15
+  }
+}

@@ -8,7 +8,7 @@ from .geometry import GEOMETRY_DEFAULTS, NOSE_SHAPES, contraction
 WIND_DEFAULTS = dict(mode='power', speed_m_s=0., direction_deg=0., reference_height_m=10.,
                      shear_exponent=.14, table=[], gust_enabled=False, gust_fraction=.15,
                      gust_tau_s=2., gust_step_s=.1, seed=12345)
-ATTITUDE_DEFAULTS = dict(mode='A', freeze_speed_m_s=.5, max_step_s=.01,
+ATTITUDE_DEFAULTS = dict(physics='standard', mode='B', freeze_speed_m_s=.5, max_step_s=.01,
     pitch_damping_factor=1., jet_damping_factor=1.,
     thrust_tilt_east_deg=0., thrust_tilt_north_deg=0.,
     thrust_offset_east_m=0., thrust_offset_north_m=0.)
@@ -237,6 +237,11 @@ def validate_project(p):
     if wind['mode']=='table' and not wind['table']:
         raise ProjectError('高空风表不能为空')
     attitude=p['attitude']
+    from .compatibility import LABELS
+    if attitude['physics'] not in LABELS:
+        raise ProjectError('未知物理模型')
+    if attitude['physics']=='openrocket23' and attitude['mode']!='B':
+        raise ProjectError('OpenRocket 兼容模式需选择 B 档')
     if attitude['mode'] not in ('A','B','fixed'):
         raise ProjectError('姿态模式须为 A 或 B，fixed 仅用于旧项目兼容')
     if not 0 < attitude['freeze_speed_m_s'] <= 10 or not .0001 <= attitude['max_step_s'] <= .1:
@@ -293,7 +298,7 @@ def without_source_fields(project):
         updated['launch']={'ground_pressure_pa':None,'temperature_offset_k':0.,
              'variable_gravity':not legacy,'rail_tilt_deg':0.,'rail_azimuth_deg':0.,**updated['launch']}
     for key,defaults in [('wind',{**copy.deepcopy(WIND_DEFAULTS),**({'mode':'constant'} if legacy else {})}),
-                         ('attitude',{**ATTITUDE_DEFAULTS,**({'mode':'fixed'} if legacy else {})})]:
+                         ('attitude',{**ATTITUDE_DEFAULTS,'mode':'fixed' if legacy else 'A'})]:
         value=project.get(key,{})
         updated[key]={**defaults,**value} if isinstance(value,dict) else value
     updated.setdefault('montecarlo',{})

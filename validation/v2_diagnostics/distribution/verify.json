@@ -1,0 +1,12 @@
+{
+  "codesign": {
+    "status": 1,
+    "elapsed_s": 1.0870623329997215,
+    "response": "RocketFlightSimulator.app: resource fork, Finder information, or similar detritus not allowed"
+  },
+  "spctl": {
+    "status": 0,
+    "elapsed_s": 19.79132079100009,
+    "response": "RocketFlightSimulator.app: accepted\noverride=security disabled"
+  }
+}

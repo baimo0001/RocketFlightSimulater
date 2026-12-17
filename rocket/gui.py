@@ -61,6 +61,21 @@ def _plot_widgets():
     return ChineseToolbar, PlotCanvas
 
 
+def _warm_drawing():
+    # Run on the single rendering thread. Tk widgets stay on the main thread.
+    try:
+        _plot_widgets()
+        from matplotlib.backends.backend_agg import RendererAgg
+        from matplotlib.font_manager import FontProperties
+        from .report import _figure_class
+        _figure_class()
+        renderer = RendererAgg(16, 16, 100)
+        for size in (10, 11):
+            renderer.get_text_width_height_descent('0123456789.0', FontProperties(size=size), False)
+    except Exception:
+        log.debug('Plot warmup skipped', exc_info=True)
+
+
 class App:
     def __init__(self, root, project=None):
         self.root = root
@@ -74,6 +89,9 @@ class App:
         self.analysis_windows = []
         self.loading = False
         self.busy = False
+        self.workers = self.curve_future = self.flight_future = None
+        self.result_signal = None
+        self.curve_preview = self.compare_future = self.compare_job = self.compare_stop = None
         self.revision = 0
         self.variables, self.fields, self.pages = {}, {}, {}
         self.icons = {}
@@ -280,7 +298,7 @@ class App:
     def _show_help(self):
         messagebox.showinfo('模型说明',
                             '普通仿真与落点散布共用东北天三维平动和箭轴姿态内核。\n'
-                            'A 档准静态；B 档五自由度，含线性气动与喷流阻尼。\n'
+                            'A 档快速预估，落点不可靠。B 档五自由度，未建模滚转。\n'
                             '模型假设及公式见应用附带的模型说明。', parent=self.root)
 
     def open_dispersion(self):
@@ -625,7 +643,7 @@ class App:
                   style='Subtitle.TLabel',wraplength=360).pack(anchor='w',padx=12,pady=(3,10))
         aero=self._group(form,'阻力模型与全局标定倍率')
         self._field(aero,'body.drag_model','阻力模式',choices={'constant':'常数阻力系数','geometry':'按几何与速度估算'})
-        self._field(aero,'body.crossflow_enabled','横流附加力与力矩（验证中的可选模型）',boolean=True)
+        self._field(aero,'body.crossflow_enabled','标准模型实验横流（兼容模式自动启用，1.6 忽略）',boolean=True)
         self._field(aero,'body.drag_scale','全局倍率 k')
         self._field(aero,'body.drag_scale_std','k 标准差（未估计可留空）',optional=True)
         self._field(aero,'body.surface_roughness_m','表面粗糙度 / μm',1e6)
@@ -674,7 +692,9 @@ class App:
         self._field(group,'launch.rail_tilt_deg','导轨偏离竖直 / °')
         self._field(group,'launch.rail_azimuth_deg','导轨方位（北起顺时针）/ °')
         attitude=self._group(inner,'箭轴姿态')
-        self._field(attitude,'attitude.mode','姿态模型',choices={'A':'A 档 · 准静态对齐','B':'B 档 · 五自由度','fixed':'旧项目 · 固定箭轴'})
+        from .compatibility import LABELS
+        self._field(attitude,'attitude.physics','物理模型（兼容模式需 B 档）',choices=LABELS)
+        self._field(attitude,'attitude.mode','姿态模型',choices={'A':'A 档 · 快速预估（落点不可靠）','B':'B 档 · 五自由度','fixed':'旧项目 · 固定箭轴'})
         for path,label,factor in [('freeze_speed_m_s','低速冻结阈值 / m/s',1),('max_step_s','B 档最大步长 / s',1),
             ('pitch_damping_factor','分组件线性气动阻尼倍率',1),
             ('jet_damping_factor','喷流阻尼倍率',1),('thrust_tilt_east_deg','局部东向推力偏角 / °',1),
@@ -692,7 +712,7 @@ class App:
         self.wind_table_text.bind('<<Modified>>',lambda event:self._text_changed(self.wind_table_text))
         group = self._group(inner, '回收装置')
         self._field(group, 'recovery.mode', '首伞触发', choices={'apogee':'最高点后延时', 'altitude':'下降穿越指定高度', 'motor_delay':'燃尽后发动机延时', 'none':'不使用降落伞'})
-        for path, label in [('delay_s','最高点后延时 / s'), ('deploy_altitude_m','下降开伞高度 / m（相对发射点）'),
+        for path, label in [('delay_s','满足条件后延时 / s'), ('deploy_altitude_m','下降开伞高度 / m（相对发射点）'),
                             ('area_m2','降落伞有效面积 / m²'), ('drag_coefficient','降落伞阻力系数 Cd')]:
             self._field(group, 'recovery.'+path, label)
         self._field(group,'motor.ejection_delay_s','发动机药包延时 / s（可留空）',optional=True)
@@ -774,6 +794,8 @@ class App:
     def invalidate(self):
         if self.loading:
             return
+        self._stop_comparison()
+        self._remove_curve_preview()
         self.revision += 1
         self.dirty = True
         self.stale = True
@@ -782,7 +804,7 @@ class App:
         self.results_banner.set('参数已修改 · 以下数据来自上次仿真' if self.result else '等待运行仿真')
         if self.preview_job is not None:
             self.root.after_cancel(self.preview_job)
-        self.preview_job=self.root.after(350,self._update_live_preview)
+        self.preview_job=self.root.after(32,self._update_live_preview)
 
     def _update_live_preview(self):
         self.preview_job = None
@@ -848,6 +870,8 @@ class App:
             self.component_tree.delete(*children[len(parts):])
 
     def clear_results(self):
+        self._stop_comparison()
+        self._remove_curve_preview()
         self.result=None
         self.overview_text.set('等待有效的设计参数')
         self.structure_text.set('尚未运行当前项目的结构与静稳定计算。')
@@ -1111,7 +1135,9 @@ class App:
 
             p = self.get_project(); m = build_motor(p)
             self.project = p; self.draw_schematic()
-            flight=integrate_flight(p,m,retain_samples=False,stop_at_rail_exit=True)
+            from .model_sensitivity import annotate
+            flight=integrate_flight(p,m,{'skip_risk':True},retain_samples=False,stop_at_rail_exit=True)
+            annotate(flight,reason='incomplete')
             diagnostic=flight['assessment']
             warning=bool(diagnostic['model_flags'] or diagnostic['launch_flags'] or diagnostic.get('scope_flags') or diagnostic.get('error_flags'))
             self.status.set('发射条件检查完成 · '+('有提示，需复核' if warning else '未触发筛查提示'))
@@ -1171,6 +1197,80 @@ class App:
             self.status.set('已导入发动机曲线 · '+Path(path).name)
         self._guard(action)
 
+    def _remove_curve_preview(self):
+        if self.curve_preview is not None:
+            self.curve_preview.destroy()
+            self.curve_preview = None
+
+    def _show_curve_preview(self, points):
+        from .curve_preview import paint
+        parent = self.plot_frames['flight']
+        self._remove_curve_preview()
+        canvas = tk.Canvas(parent, background='#ffffff', highlightthickness=0)
+        self.curve_preview = canvas
+        canvas.place(x=0,y=0,relwidth=1.,relheight=1.)
+        paint(canvas, points, parent.winfo_width(), parent.winfo_height())
+        canvas.bind('<Configure>', lambda event: paint(canvas,points,event.width,event.height))
+        self.results_banner.set('粗步长预览 · 完整结果计算中')
+        canvas.update_idletasks()
+
+    def _stop_comparison(self):
+        if self.compare_stop is not None:
+            if self.workers is not None:
+                self.workers.cancel()
+            self.compare_stop.set()
+            self.compare_stop = None
+        if self.compare_job is not None:
+            self.root.after_cancel(self.compare_job)
+            self.compare_job = None
+        if self.compare_future is not None:
+            self.compare_future.cancel()
+            self.compare_future = None
+
+    def _start_comparison(self):
+        self.compare_job = None
+        if self.closed or self.stale or not self.result or self.compare_stop is None:
+            return
+        from .model_sensitivity import evaluate
+        from .motor import build_motor
+        project, flight, stop = self.result['project'], self.result['flight'], self.compare_stop
+        def compare():
+            return evaluate(project,build_motor(project,stop),{},flight,
+                            None if project['solver']['method']=='LSODA' else stop)
+        if self.workers is not None:
+            try:
+                self.compare_future = self.workers.comparison(project,flight)
+            except RuntimeError:
+                log.exception('Model comparison worker unavailable')
+                self.workers.close()
+                self.workers = None
+        if self.workers is None:
+            self.compare_future = self.preview_executor.submit(compare)
+        self._queue_poll()
+
+    def _poll_comparison(self):
+        if self.compare_future is None or not self.compare_future.done():
+            return
+        from .model_sensitivity import annotate
+        completed, self.compare_future = self.compare_future, None
+        self.compare_stop = None
+        if self.closed or self.stale or not self.result:
+            return
+        flight = self.result['flight']
+        try:
+            pairs = completed.result()
+        except Exception:
+            log.exception('Additional model diagnostics failed')
+            annotate(flight,reason='failed')
+        else:
+            annotate(flight,pairs)
+        self._write_summary(self.result)
+        self.status.set('仿真完成 · '+STATUS_LABELS[flight['status']])
+        if self.export_future is None:
+            self.export_button.state(['!disabled'])
+        if self.smoke_path:
+            self._finish_smoke()
+
     def run(self):
         if self.busy:
             return
@@ -1178,7 +1278,19 @@ class App:
         if p is None:
             return
         self.project=copy.deepcopy(p)
+        if self.preview_job is not None:
+            self.root.after_cancel(self.preview_job)
+            self.preview_job = None
+            self._sync_component_tree()
+        self._stop_comparison()
+        self._remove_curve_preview()
         self.busy=True; self.cancel.clear(); self.run_revision=self.revision
+        if self.main_tabs.select()!=str(self.simulation_tab) or self.sim_tabs.select()!=str(self.pages['结果']):
+            self.show_page('结果')
+        if self.plot_tabs.select()!=str(self.plot_frames['flight']):
+            self.plot_tabs.select(self.plot_frames['flight'])
+        self.results_banner.set('计算中 · 已有数据来自上次仿真' if self.result else '计算中')
+        self.popout_button.state(['disabled'])
         self.run_button.state(['disabled']); self.cancel_button.state(['!disabled']); self.export_button.state(['disabled'])
         self.cancel_button.pack(side='right', padx=(6, 6), before=self.run_button)
         self.progress.pack(side='right', padx=(6, 3))
@@ -1188,33 +1300,102 @@ class App:
             try:
                 from .pipeline import run_project
 
-                result = run_project(p, cancel)
+                from .curve_preview import quick_curve
+                try:
+                    points = quick_curve(p,cancel)
+                    if points:
+                        messages.put(('curve_preview',points))
+                except Exception:
+                    log.debug('Skipped provisional chart',exc_info=True)
+                result = run_project(p,None if p['solver']['method']=='LSODA' else cancel,compare_models=False)
+                if cancel.is_set():
+                    raise ProjectError('计算已取消')
                 _plot_widgets()
                 messages.put(('result', result))
             except Exception as e:
                 messages.put(('error',str(e)))
-        threading.Thread(target=work,daemon=True).start()
+        if self.workers is not None:
+            try:
+                self.curve_future, self.flight_future = self.workers.curves(p)
+                if self.result_signal is not None:
+                    self.result_signal.watch(self.curve_future, self.flight_future)
+            except Exception:
+                log.exception('Could not submit desktop jobs, using the local worker')
+                self.workers.close()
+                self.workers = None
+        if self.workers is None:
+            threading.Thread(target=work,daemon=True).start()
         self._queue_poll()
+
+    def _results_available(self):
+        if not self.closed and self.busy and self.poll_id is not None:
+            self.root.after_cancel(self.poll_id)
+            self._poll()
+
+    def _poll_flight(self):
+        if self.flight_future is None:
+            return
+        if self.cancel.is_set():
+            self.workers.cancel()
+            self.flight_future.cancel()
+            self.curve_future = self.flight_future = None
+            self.messages.put(('error','计算已取消'))
+            return
+        if self.flight_future.done():
+            self.curve_future = None
+            completed,self.flight_future = self.flight_future,None
+            try:
+                payload = completed.result()
+            except Exception as error:
+                self.messages.put(('error',str(error)))
+            else:
+                self.messages.put(('result',payload))
+        elif self.curve_future is not None and self.curve_future.done():
+            completed,self.curve_future = self.curve_future,None
+            try:
+                points = completed.result()
+                if points:
+                    self.messages.put(('curve_preview',points))
+            except Exception:
+                log.debug('Provisional chart unavailable',exc_info=True)
 
     def _queue_poll(self):
         if not self.closed and self.poll_id is None:
-            self.poll_id = self.root.after(25, self._poll)
+            self.poll_id = self.root.after(2 if self.busy else 16, self._poll)
 
     def _poll(self):
         self.poll_id = None
+        self._poll_flight()
         try:
             kind,payload=self.messages.get_nowait()
+            if kind=='curve_preview':
+                self._queue_poll()
+                if self.revision==self.run_revision and not self.cancel.is_set():
+                    self._show_curve_preview(payload)
+                return
             self.busy=False; self.progress.stop(); self.run_button.state(['!disabled']); self.cancel_button.state(['disabled'])
             self.progress.pack_forget()
             self.cancel_button.pack_forget()
             if kind=='result':
+                from .model_sensitivity import applicable, annotate
                 self.show_page('结果')
+                flight = payload['flight']
+                paired = self.revision==self.run_revision and applicable(payload['project'],flight)
+                if paired:
+                    annotate(flight,reason='pending')
                 self.apply_result(payload)
                 if self.revision != self.run_revision:
                     self.invalidate()
-                if self.smoke_path:
+                if paired:
+                    self.status.set('主曲线计算完成 · 正在比较模型敏感度')
+                    self.export_button.state(['disabled'])
+                    self.compare_stop = threading.Event()
+                    self.compare_job = self.root.after(500,self._start_comparison)
+                elif self.smoke_path:
                     self._finish_smoke()
             else:
+                self._remove_curve_preview()
+                self.results_banner.set('计算未完成 · 已有数据来自上次仿真')
                 self.status.set(payload)
                 if self.smoke_path:
                     self._smoke_failure(payload)
@@ -1227,23 +1408,21 @@ class App:
             return
         self._poll_preview()
         self._poll_export()
-        if self.busy or self.preview_future is not None or self.export_future is not None:
+        self._poll_comparison()
+        if self.busy or self.preview_future is not None or self.export_future is not None or self.compare_future is not None:
             self._queue_poll()
 
-    def apply_result(self, result):
-        self.result=result; self.stale=False
+    def _write_summary(self, result):
         flight = result['flight']
-        assessment=flight['assessment']
+        assessment = flight['assessment']
+        info = assessment.get('risk') or {}
         self.results_banner.set(STATUS_LABELS[flight['status']] +
             (' · 模型越界，仅作诊断' if not assessment['model_valid'] else ' · 未触发模型越界项')+
-            (' · 误差预警' if assessment.get('error_flags') else '')+
+            (' · A 档落点不可靠' if flight.get('attitude_mode')=='A' else '')+
+            (' · 模型敏感度提示' if assessment.get('error_flags') else '')+
+            (' · 正在比较模型' if info.get('reason')=='pending' else '')+
             (' · 适用范围提示' if assessment.get('scope_flags') else '')+
             (' · 发射条件需复核' if assessment['launch_flags'] else ''))
-        for key, variable in self.result_metrics.items():
-            value = flight['summary'][key]
-            unit = {'apogee_m': 'm', 'flight_time_s': 's'}.get(key, 'm/s')
-            variable.set(f'{value:.2f} {unit}' if value is not None else '未取得')
-        self.popout_button.state(['!disabled'])
         self.result_text.configure(state='normal'); self.result_text.delete('1.0','end')
         text = summary_text(result, include_overview=False)
         self.result_text.insert('1.0', text)
@@ -1252,6 +1431,17 @@ class App:
                 self.result_text.tag_add('diagnostic_warning', f'{number}.0', f'{number}.end')
         self.result_text.yview_moveto(0)
         self.result_text.configure(state='disabled')
+
+    def apply_result(self, result):
+        self._stop_comparison()
+        self.result=result; self.stale=False
+        flight = result['flight']
+        self._write_summary(result)
+        for key, variable in self.result_metrics.items():
+            value = flight['summary'][key]
+            unit = {'apogee_m': 'm', 'flight_time_s': 's'}.get(key, 'm/s')
+            variable.set(f'{value:.2f} {unit}' if value is not None else '未取得')
+        self.popout_button.state(['!disabled'])
         self._clear_plots()
         self._queue_visible_plot()
         for row in self.event_tree.get_children():
@@ -1272,7 +1462,8 @@ class App:
             self.motor_preload_job = None
         for kind in ('flight', 'motor', 'stability','aerodynamics','calibration'):
             for child in self.plot_frames[kind].winfo_children():
-                child.destroy()
+                if child is not self.curve_preview:
+                    child.destroy()
         self.canvases.clear()
         self.plots_built.clear()
 
@@ -1296,15 +1487,42 @@ class App:
         self.plots_built.add(kind)
         parent=self.plot_frames[kind]
         for child in parent.winfo_children():
-            child.destroy()
+            if child is not self.curve_preview:
+                child.destroy()
         canvas = self._mount_plot(parent, kind)
+        if kind=='flight' and self.curve_preview is not None:
+            self.curve_preview.tk.call('raise', self.curve_preview._w)
         self.canvases.append(canvas)
         return canvas
+
+    def schedule_warmup(self):
+        # Let the window map before spawning background processes. Do not
+        # hold back the first edit, even when the backend is still loading.
+        if self.closed or self.backend_job is not None:
+            return
+
+        def after_map():
+            self.backend_job = None
+            if not self.closed:
+                if self.root.winfo_viewable():
+                    self.backend_job = self.root.after_idle(self.warm_plot_backend)
+                else:
+                    self.backend_job = self.root.after(10, after_map)
+
+        self.backend_job = self.root.after_idle(after_map)
 
     def warm_plot_backend(self):
         self.backend_job = None
         if not self.closed:
-            self.render_executor.submit(_plot_widgets)
+            self.render_executor.submit(_warm_drawing)
+            if self.workers is None:
+                from .desktop_jobs import FlightWorkers, ResultSignal
+                try:
+                    self.workers = FlightWorkers()
+                    if self.result_signal is None and hasattr(self.root.tk,'createfilehandler'):
+                        self.result_signal = ResultSignal(self.root.tk,self._results_available)
+                except (OSError, RuntimeError):
+                    log.exception('Process workers unavailable, using the local worker')
 
     def _mount_plot(self, parent, kind):
         ChineseToolbar, PlotCanvas = _plot_widgets()
@@ -1317,6 +1535,10 @@ class App:
         return canvas
 
     def _queue_motor_preload(self, reference):
+        self._remove_curve_preview()
+        if self.compare_job is not None:
+            self.root.after_cancel(self.compare_job)
+            self.compare_job=self.root.after_idle(self._start_comparison)
         if self.motor_preload_job is not None:
             self.root.after_cancel(self.motor_preload_job)
         self.motor_preload_job = self.root.after(80, self._preload_motor, reference)
@@ -1357,7 +1579,7 @@ class App:
         self._mount_plot(top, kind)
 
     def export(self):
-        if not self.result or self.stale or self.export_future is not None:
+        if not self.result or self.stale or self.busy or self.compare_stop is not None or self.export_future is not None:
             return
         folder=filedialog.askdirectory(title='选择报告保存位置（将新建本次报告子目录）',parent=self.root)
         if folder:
@@ -1375,7 +1597,7 @@ class App:
         if self.export_future is None or not self.export_future.done():
             return
         completed, self.export_future = self.export_future, None
-        if self.result and not self.stale and not self.busy:
+        if self.result and not self.stale and not self.busy and self.compare_stop is None:
             self.export_button.state(['!disabled'])
         if self.smoke_path:
             try:
@@ -1396,6 +1618,12 @@ class App:
         if not self.smoke_path and not self._confirm_discard():
             return
         self.closed = True
+        self._stop_comparison()
+        if self.result_signal is not None:
+            self.result_signal.close()
+            self.result_signal = None
+        if self.workers is not None:
+            self.workers.close()
         self.cancel.set()
         for window in self.analysis_windows:
             if not window.closed:window.close()
@@ -1433,6 +1661,12 @@ class App:
         self.smoke_path=Path(path)
         self.smoke_path.mkdir(parents=True, exist_ok=True)
         self.smoke_screenshots = screenshots
+        def mark_window_ready():
+            if self.root.winfo_viewable() and float(self.root.attributes('-alpha')) >= .99:
+                self.smoke_window_ready_at = monotonic()
+            else:
+                self.root.after(5, mark_window_ready)
+        self.root.after_idle(mark_window_ready)
         if screenshots:
             self.root.after(720, self._capture_opening_view)
         self.root.after(1050 if screenshots else 80, self.run)
@@ -1496,6 +1730,7 @@ class App:
         d = self.smoke_path
         def finish():
             snapshot = {'ok': True, 'application': APP_NAME, 'title': self.root.title(), 'plots': self.smoke_plots, 'summary': self.result['flight']['summary'],
+                        'window_ready_at': getattr(self, 'smoke_window_ready_at', None),
                         'status': self.result['flight']['status']}
             (d / 'smoke.json').write_text(json.dumps(snapshot, ensure_ascii=False, indent=2), encoding='utf-8')
             self._close()

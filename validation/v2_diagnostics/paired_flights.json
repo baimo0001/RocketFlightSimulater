@@ -1,0 +1,31 @@
+{
+  "tag_commit": "009625d66a823b988c981e90326744b7b95abac1",
+  "cards_sha256": "9ed9a75e0bddeb894d57e2baf55af37f4c1f96c592a1e982d36ec14512d9e8c0",
+  "profile": "standard B",
+  "source_commit": "d703905101a7019ef54cc455af28d2dcff6b5dc2",
+  "adapter": "same weather, mass and drag providers",
+  "legacy_kernel_sha256": "2bd100347c7c2a7915fa4c577567b704eaa764f373db0a7e23e36e942b3478a9",
+  "bootstrap": "20,000 paired card resamples, seed 20261217, percentile",
+  "n": 12,
+  "tag": {
+    "median": 5.8691443768990155,
+    "mean": 5.3395204002469185,
+    "p95": 9.511806296069466,
+    "maximum": 9.744639214246586
+  },
+  "standard": {
+    "median": 5.868699423556755,
+    "mean": 5.313405027823839,
+    "p95": 9.511958911142523,
+    "maximum": 9.745043143683185
+  },
+  "difference_of_medians_pp": -0.00044495334226013483,
+  "paired_median_change_pp": -5.391617484207245e-05,
+  "bootstrap_difference_of_medians_95_pp": [
+    -0.287732674775798,
+    0.0002785258761850429
+  ],
+  "smaller": 7,
+  "larger": 5,
+  "largest_absolute_change_pp": 0.287732674775798
+}

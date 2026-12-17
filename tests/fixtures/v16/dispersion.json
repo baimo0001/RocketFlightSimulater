@@ -1,0 +1,18 @@
+{
+  "trials": 1000,
+  "seed": 20261207,
+  "workers": 0,
+  "wind_speed_mean_m_s": 3.0,
+  "wind_speed_std_m_s": 1.0,
+  "wind_direction_mean_deg": 0.0,
+  "wind_direction_std_deg": 10.0,
+  "thrust_error_pct": 3.0,
+  "mass_error_pct": 2.0,
+  "density_error_pct": 3.0,
+  "rail_tilt_deg": 0.0,
+  "rail_azimuth_deg": 0.0,
+  "rail_error_deg": 0.5,
+  "latitude_deg": null,
+  "longitude_deg": null,
+  "risk_zones": []
+}

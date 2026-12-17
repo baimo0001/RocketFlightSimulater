@@ -1,0 +1,60 @@
+{
+  "post_hoc": true,
+  "n": 1000,
+  "original_rows_outside": 759,
+  "exact_rows": 0,
+  "revised_pass": true,
+  "maximum": {
+    "horizontal_m": 2.9566625082887528e-05,
+    "apogee_m": 4.084333482978764e-06,
+    "time_s": 8.484005107334269e-07
+  },
+  "violations": [],
+  "profile": "standard-gust",
+  "seed": 2026121608,
+  "arm_counts": {
+    "truncated": 44,
+    "landed": 956
+  },
+  "other_counts": {
+    "truncated": 44,
+    "landed": 956
+  },
+  "same_status": 1000,
+  "same_events": 1000,
+  "identical_outputs": 0,
+  "rows_outside": 0,
+  "statistics": {
+    "horizontal_m": {
+      "n": 956,
+      "exceed": 0,
+      "fraction": 0.0,
+      "median": 3.826371382425741e-06,
+      "p90": 1.1167864235867146e-05,
+      "p95": 1.4494760036659943e-05,
+      "maximum": 2.9566625082887528e-05
+    },
+    "time_s": {
+      "n": 1000,
+      "exceed": 0,
+      "fraction": 0.0,
+      "median": 7.474326935152931e-08,
+      "p90": 2.484499404431518e-07,
+      "p95": 3.314485656602528e-07,
+      "maximum": 8.484005107334269e-07
+    },
+    "apogee_m": {
+      "n": 1000,
+      "exceed": 0,
+      "fraction": 0.0,
+      "median": 1.478832558632348e-07,
+      "p90": 7.791673738211104e-07,
+      "p95": 1.046963836870418e-06,
+      "maximum": 4.084333482978764e-06
+    }
+  },
+  "inputs_sha256": [
+    "fb37da9dfc6fb3e417a69442ac9aa6642f8a2bde975f3958d7978670b0881e1f",
+    "945e608c98453e488db154eeba78aa76f7f5f4bdf65104de4054e2707ba47274"
+  ]
+}

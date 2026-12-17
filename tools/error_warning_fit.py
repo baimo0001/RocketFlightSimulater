@@ -39,13 +39,23 @@ def roc(labels, scores):
     return dict(auc=float(auc),points=points,positives=pos,negatives=neg)
 
 
-def fit_tree(matrix, labels):
+def quantize(feature,value):
+    if not math.isfinite(value):return value
+    places=2 if feature.endswith('_cal') else 1 if feature.endswith('_deg') else 8
+    return round(round(float(value),10),places)
+
+
+def fit_tree(matrix, labels, groups, min_groups=2, minimum_gain=1.e-5):
     x=np.array(matrix,float,copy=True);y=np.asarray(labels,bool)
+    groups=np.asarray(groups)
+    if len(groups)!=len(y) or min_groups<1:raise ValueError('Invalid configuration groups')
+    for i,k in enumerate(FEATURES):
+        x[:,i]=[quantize(k,v) for v in x[:,i]]
     medians=[float(np.median(col[np.isfinite(col)])) if np.isfinite(col).any() else 0. for col in x.T]
     for i,m in enumerate(medians):x[~np.isfinite(x[:,i]),i]=m
     def build(indices,depth):
         n=len(indices);positives=int(y[indices].sum())
-        node=dict(n=n,positives=positives,score=(positives+1)/(n+2))
+        node=dict(n=n,groups=len(set(groups[indices])),positives=positives,score=(positives+1)/(n+2))
         if depth==2 or n<10 or positives in (0,n):return node
         best=None;impurity=2*positives*(n-positives)/n
         for feature in range(x.shape[1]):
@@ -53,16 +63,18 @@ def fit_tree(matrix, labels):
             values=x[order,feature];cumulative=np.cumsum(y[order])
             for cut in np.flatnonzero(values[1:]>values[:-1])+1:
                 if cut<5 or n-cut<5:continue
+                if min(len(set(groups[order[:cut]])),len(set(groups[order[cut:]])))<min_groups:continue
                 left=int(cumulative[cut-1]);right=positives-left
                 loss=2*left*(cut-left)/cut+2*right*(n-cut-right)/(n-cut)
                 threshold=float(values[cut-1]+(values[cut]-values[cut-1])/2)
                 candidate=(float(loss),feature,threshold)
                 if best is None or candidate<best[0]:best=(candidate,order[:cut],order[cut:])
-        if best is None or best[0][0]>=impurity-1e-12:return node
+        if best is None or best[0][0]>=impurity-minimum_gain*n:return node
         (_,feature,threshold),left,right=best
         node.update(feature=FEATURES[feature],threshold=threshold,left=build(left,depth+1),right=build(right,depth+1))
         return node
-    return dict(medians=dict(zip(FEATURES,medians)),tree=build(np.arange(len(y)),0),depth=2,minimum_leaf=5)
+    return dict(medians=dict(zip(FEATURES,medians)),tree=build(np.arange(len(y)),0),depth=2,minimum_leaf=5,
+                minimum_groups=min_groups,minimum_gain=minimum_gain,quantized=True)
 
 
 def score_tree(model, rows):
@@ -71,6 +83,7 @@ def score_tree(model, rows):
         while 'feature' in node:
             key=node['feature'];value=row.get(key)
             if value is None or not math.isfinite(value):value=model['medians'][key]
+            if model.get('quantized'):value=quantize(key,value)
             node=node['left' if value<=node['threshold'] else 'right']
         return node['score']
     return np.array([one(row) for row in rows])
@@ -86,7 +99,7 @@ def grouped_scores(rows,label):
         train=[r for r in rows if r['configuration']!=group]
         test=[i for i,r in enumerate(rows) if r['configuration']==group]
         if not train:raise ValueError('Need at least two independent configurations')
-        tree=fit_tree(matrix(train),[r[label] for r in train])
+        tree=fit_tree(matrix(train),[r[label] for r in train],[r['configuration'] for r in train])
         scores[test]=score_tree(tree,[rows[i] for i in test])
     return scores
 
@@ -123,7 +136,7 @@ def fit_output(rows,label):
         testing=[r for r in rows if r['configuration']==group]
         inner=grouped_scores(training,label)
         thresholds={kind:select_threshold([r[label] for r in training],inner,kind) for kind in ('operating','notice','exceeded')}
-        model=fit_tree(matrix(training),[r[label] for r in training]);scores=score_tree(model,testing)
+        model=fit_tree(matrix(training),[r[label] for r in training],[r['configuration'] for r in training]);scores=score_tree(model,testing)
         folds.append(dict(held_out=group,training_configurations=sorted({r['configuration'] for r in training}),thresholds=thresholds))
         for row,score in zip(testing,scores):
             outer.append(dict(id=row['id'],configuration=group,label=row[label],score=float(score),
@@ -131,7 +144,7 @@ def fit_output(rows,label):
     outer.sort(key=lambda r:r['id'])
     oof=grouped_scores(rows,label)
     thresholds={kind:select_threshold([r[label] for r in rows],oof,kind) for kind in ('operating','notice','exceeded')}
-    model=fit_tree(matrix(rows),[r[label] for r in rows])
+    model=fit_tree(matrix(rows),[r[label] for r in rows],[r['configuration'] for r in rows])
     metrics={kind:confusion([r['label'] for r in outer],[r[kind] for r in outer]) for kind in thresholds}
     # Precision gating uses OUTER predictions, never in-sample leaves.
     precision=metrics['exceeded']['precision']

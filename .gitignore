@@ -8,6 +8,11 @@ dist/
 release/
 /validation/*
 !/validation/rules_v2/
+!/validation/review/
+/validation/review/*
+!/validation/review/*.csv
+!/validation/review/*.json
+!/validation/rules_v3/
 /validation/rules_v2/*.partial.json
 /validation/rules_v2/reference_runs/
 /validation/rules_v2/reference_classes/
@@ -18,3 +23,16 @@ RocketFlightSimulator.spec
 *.tmp
 .idea/
 .vscode/
+
+!/validation/rail_study/
+
+/rocket/_point*.so
+/rocket/_point*.pyd
+
+!/validation/v2_release/
+
+!/validation/v2_diagnostics/
+
+# Local verification scratch and exports
+/.local-v2-review/
+/outputs/

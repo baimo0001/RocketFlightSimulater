@@ -1,0 +1,61 @@
+{
+  "arch": "x86_64",
+  "index": 444,
+  "kernel_sha256": "2d7f02a014ac20ac3cbf962ac4a5a818f79ffabcb952544b057cc1bf0219dac9",
+  "bounded_old_rule": {
+    "stopped": false,
+    "rejected": [
+      {
+        "start_s": 0.2447236096259937,
+        "requested_s": 0.01,
+        "largest_s": 0.010000000000000009,
+        "step_at_s": 0.37733573498417766,
+        "count": 474,
+        "grid": "e4afbf36b5785a005a681f2c71260aa5af1ef28879ea2cf50d4cd2ad0fd69963",
+        "limit_s": 0.008360161184319401,
+        "excess_s": 0.0016398388156806075
+      }
+    ],
+    "result": {
+      "index": 444,
+      "project_hash": "6f175a988bae59db93d78438f435a8e27d5e49e90b8fc1f6f0957ca841658b98",
+      "body_hash": "336669fafb3c9667aa0117159000713a85d611fdaf28d3cd12473cdb38bcf81c",
+      "physics": "standard",
+      "status": "landed",
+      "apogee_m": 207.50729935619114,
+      "time_s": 48.04225417700917,
+      "east_m": -48.10187724226087,
+      "north_m": -16.27752513879321,
+      "order": "ignition/liftoff/rail_exit/burnout/apogee/deployment/landing",
+      "result_sha256": "c19987765dc0c73fff39346632e2f5e1b7abbee072e4e17ce5ad6831694e6c72"
+    }
+  },
+  "current": {
+    "stopped": false,
+    "rejected": [
+      {
+        "start_s": 0.2447236096259937,
+        "requested_s": 0.01,
+        "largest_s": 0.010000000000000009,
+        "step_at_s": 0.37733573498417766,
+        "count": 474,
+        "grid": "e4afbf36b5785a005a681f2c71260aa5af1ef28879ea2cf50d4cd2ad0fd69963",
+        "limit_s": 0.008360161184319401,
+        "excess_s": 0.0016398388156806075
+      }
+    ],
+    "result": {
+      "index": 444,
+      "project_hash": "6f175a988bae59db93d78438f435a8e27d5e49e90b8fc1f6f0957ca841658b98",
+      "body_hash": "336669fafb3c9667aa0117159000713a85d611fdaf28d3cd12473cdb38bcf81c",
+      "physics": "standard",
+      "status": "landed",
+      "apogee_m": 207.50729935619114,
+      "time_s": 48.04225417700917,
+      "east_m": -48.10187724226087,
+      "north_m": -16.27752513879321,
+      "order": "ignition/liftoff/rail_exit/burnout/apogee/deployment/landing",
+      "result_sha256": "c19987765dc0c73fff39346632e2f5e1b7abbee072e4e17ce5ad6831694e6c72"
+    }
+  }
+}

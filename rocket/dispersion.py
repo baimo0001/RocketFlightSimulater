@@ -11,9 +11,10 @@ from . import __version__
 from .project import ProjectError, validate_project, without_source_fields
 
 
-MODEL_DESCRIPTION = ('共享 ENU 三维平动与箭轴姿态内核：风廓线、固定种子的 OU 阵风和渐进双伞回收；'
-                     '有风扫描的 A/B 落点差超过5%，默认 B 档；不含地形、滚转、科氏力或多级。分别显示有效样本与全部数值落点的95%椭圆及全部数值落点范围；'
-                     '样本覆盖不是均值置信区间，也不是实际安全区保证。')
+MODEL_DESCRIPTION = ('共享 ENU 三维平动与箭轴姿态内核。默认 B 档，A 档落点不可靠。'
+                     '模型包括风廓线、固定种子的 OU 阵风和渐进双伞回收，不含地形、滚转、科氏力或多级。'
+                     '分别统计全部数值落点、适用范围内的落点和其中的低风险子集。'
+                     '样本内覆盖率不能替代独立预测检验或实际安全评估。')
 
 
 def _finite_number(value):
@@ -32,7 +33,7 @@ def default_config():
                 thrust_error_pct=3., mass_error_pct=2., density_error_pct=3.,cd_std_fraction=0.,
                 rail_tilt_deg=0., rail_azimuth_deg=0., rail_error_deg=.5,
                 latitude_deg=None, longitude_deg=None, risk_zones=[],
-                parameters=[],attitude_mode='B',auto_stop=True,convergence_window=500,
+                parameters=[],attitude_mode='B',damping_uncertainty=False,compare_models=False,auto_stop=True,convergence_window=500,
                 convergence_min_trials=1000,convergence_tolerance=.02,convergence_check_every=50)
 
 
@@ -50,6 +51,7 @@ def project_config(project,config=None):
 
 
 PARAMETER_LIMITS = {
+    'density_factor':(0.,2.), 'rail_east_error_deg':(-5.,5.), 'rail_north_error_deg':(-5.,5.),
     'wind_speed_m_s':(0.,100.),'wind_direction_deg':(None,None),'wind_shear_exponent':(0.,1.),
     'gust_fraction':(0.,2.),'temperature_offset_k':(-60.,60.),'rail_tilt_deg':(0.,20.),
     'rail_azimuth_deg':(None,None),'thrust_factor':(.01,5.),'mass_factor':(.01,5.),
@@ -76,7 +78,9 @@ def parameter_preset(project, name='standard'):
     if name=='measured':sigmas.update(thrust_factor=.01,mass_factor=.005,cg_shift_m=.001)
     if project['body'].get('drag_scale_std') is not None:
         sigmas['cd_factor']=project['body']['drag_scale_std']/project['body']['drag_scale']
-    if name=='zero':sigmas={k:0. for k in means};means['gust_fraction']=0.
+    if name=='zero':
+        means.update(density_factor=1.,rail_east_error_deg=0.,rail_north_error_deg=0.,gust_fraction=0.)
+        sigmas={k:0. for k in means}
     return [dict(name=key,distribution='normal',mean=value,sigma=sigmas[key],
                  lower=PARAMETER_LIMITS[key][0],upper=PARAMETER_LIMITS[key][1]) for key,value in means.items()]
 
@@ -92,6 +96,15 @@ def validate_config(config=None):
     if result['attitude_mode'] not in ('A','B','fixed') or not isinstance(result['auto_stop'],bool):
         raise ProjectError('散布姿态或自动停止设置无效')
 
+    if not isinstance(result['compare_models'],bool):
+        raise ProjectError('逐次比较模型必须为布尔值')
+    if result['compare_models'] and result['attitude_mode']!='B':
+        raise ProjectError('逐次比较模型需要 B 档')
+    if not isinstance(result['damping_uncertainty'],bool):
+        raise ProjectError('阻尼模型抽样必须为布尔值')
+    if result['damping_uncertainty'] and result['attitude_mode']!='B':
+        raise ProjectError('气动阻尼抽样需要 B 档')
+
     def number(key, label, lower, upper, integer=False, upper_open=False):
         value = result[key]
         if not _finite_number(value) or (integer and int(value) != value):
@@ -100,7 +113,7 @@ def validate_config(config=None):
             raise ProjectError(f'{label}：范围为 {lower} 至 ' + ('小于 ' if upper_open else '') + str(upper))
         result[key] = int(value) if integer else float(value)
 
-    number('trials', '仿真次数', 1, 20000, True)
+    number('trials', '仿真次数', 1, 50000, True)
     number('seed', '随机种子', 0, 2**32-1, True)
     number('workers', '并行进程数', 0, 16, True)
     number('convergence_window','收敛观察窗口',50,10000,True)
@@ -167,71 +180,107 @@ def validate_config(config=None):
     return result
 
 
-def sample_inputs(config):
+def merged_parameters(config, project=None):
+    """Resolve basic distributions and sparse overrides without modifying either."""
+    c=validate_config(config)
+    table={}
+    def add(name,mean,sigma=0.,distribution='normal',limits=None):
+        lo,hi=limits if limits is not None else PARAMETER_LIMITS[name]
+        table[name]=dict(name=name,mean=mean,sigma=sigma,distribution=distribution,lower=lo,upper=hi)
+    add('wind_speed_m_s',c['wind_speed_mean_m_s'],c['wind_speed_std_m_s'],limits=PARAMETER_LIMITS['wind_speed_m_s'])
+    add('wind_direction_deg',c['wind_direction_mean_deg'],c['wind_direction_std_deg'])
+    add('rail_tilt_deg',c['rail_tilt_deg'])
+    add('rail_azimuth_deg',c['rail_azimuth_deg'])
+    for axis in ('east','north'):
+        add('rail_'+axis+'_error_deg',0.,c['rail_error_deg']/math.sqrt(3),'uniform')
+    for name in ('mass','density','thrust'):
+        add(name+'_factor',1.,c[name+'_error_pct']/100/math.sqrt(3),'uniform',limits=PARAMETER_LIMITS[name+'_factor'])
+    add('cd_factor',1.,c['cd_std_fraction'],limits=PARAMETER_LIMITS['cd_factor'])
+    if project is not None:
+        for spec in parameter_preset(project):
+            if spec['name'] not in table:
+                table[spec['name']]={**spec,'sigma':0.}
+    for override in c['parameters']:
+        table[override['name']]=override.copy()
+    return list(table.values())
+
+
+def draw_parameter(spec,rng,n):
+    """Shared bounded draws for forward dispersion and inverse uncertainty."""
     import numpy as np
-
-    c = validate_config(config)
-    slope = math.tan(math.radians(c['rail_tilt_deg']))
-    azimuth = math.radians(c['rail_azimuth_deg'])
-    inputs = []
-    # Separate per-trial streams preserve a run's prefix when N is increased.
-    for sequence in np.random.SeedSequence(c['seed']).spawn(c['trials']):
-        sample_sequence,gust_sequence=sequence.spawn(2)
-        rng = np.random.default_rng(sample_sequence)
-        speed = c['wind_speed_mean_m_s']
-        if c['wind_speed_std_m_s']:
-            speed = -1.
-            while speed < 0:
-                speed = float(rng.normal(c['wind_speed_mean_m_s'], c['wind_speed_std_m_s']))
-        direction = float((c['wind_direction_mean_deg'] + rng.normal(0, c['wind_direction_std_deg'])) % 360)
-        radians = math.radians(direction)
-        row = dict(wind_speed_m_s=speed, wind_direction_deg=direction,
-                   wind_east_m_s=-speed*math.sin(radians), wind_north_m_s=-speed*math.cos(radians))
-        for name in ('thrust', 'mass', 'density'):
-            deviation = c[name + '_error_pct'] / 100
-            row[name + '_factor'] = float(rng.uniform(1-deviation, 1+deviation))
-        for axis, nominal in [('east', slope*math.sin(azimuth)), ('north', slope*math.cos(azimuth))]:
-            perturbation = math.tan(math.radians(float(rng.uniform(-c['rail_error_deg'], c['rail_error_deg']))))
-            row['tilt_' + axis + '_deg'] = math.degrees(math.atan(nominal + perturbation))
-        if c['parameters']:
-            row.update(thrust_factor=1.,mass_factor=1.,density_factor=1.)
-            defaults=dict(wind_speed_m_s=c['wind_speed_mean_m_s'],wind_direction_deg=c['wind_direction_mean_deg'],
-                rail_tilt_deg=c['rail_tilt_deg'],rail_azimuth_deg=c['rail_azimuth_deg'])
-            for parameter in c['parameters']:
-                mean,sigma=parameter['mean'],parameter['sigma']
-                value=mean
-                if sigma:
-                    from scipy.stats import truncnorm
-                    if parameter['distribution']=='normal':
-                        low=(parameter['lower']-mean)/sigma if parameter['lower'] is not None else -np.inf
-                        high=(parameter['upper']-mean)/sigma if parameter['upper'] is not None else np.inf
-                        value=float(truncnorm.rvs(low,high,loc=mean,scale=sigma,random_state=rng))
-                    else:
-                        low,high=mean-math.sqrt(3)*sigma,mean+math.sqrt(3)*sigma
-                        if parameter['lower'] is not None:low=max(low,parameter['lower'])
-                        if parameter['upper'] is not None:high=min(high,parameter['upper'])
-                        value=float(rng.uniform(low,high))
-                defaults[parameter['name']]=value
-            row.update(defaults)
-            direction=math.radians(defaults['wind_direction_deg']%360)
-            speed=defaults['wind_speed_m_s']
-            row.update(wind_east_m_s=-speed*math.sin(direction),wind_north_m_s=-speed*math.cos(direction))
-            tilt=math.tan(math.radians(defaults['rail_tilt_deg']));az=math.radians(defaults['rail_azimuth_deg']%360)
-            row.update(tilt_east_deg=math.degrees(math.atan(tilt*math.sin(az))),tilt_north_deg=math.degrees(math.atan(tilt*math.cos(az))))
-            if 'gust_fraction' in defaults:row['gust_sigma_m_s']=speed*defaults.pop('gust_fraction')
-        row['gust_seed']=int(gust_sequence.generate_state(1)[0])
-        if not c['parameters']:
-            row['cd_factor']=1.
-            if c['cd_std_fraction']:
-                from scipy.stats import truncnorm
-                row['cd_factor']=float(truncnorm.rvs(-.999/c['cd_std_fraction'],math.inf,
-                    loc=1.,scale=c['cd_std_fraction'],random_state=rng))
-        inputs.append(row)
-    return inputs
+    from scipy.special import ndtr,ndtri
+    mean,sigma=spec['mean'],spec['sigma']
+    low,high=spec['lower'],spec['upper']
+    if not sigma:return np.full(n,mean,dtype=float)
+    if spec['distribution']=='uniform':
+        spread=math.sqrt(3)*sigma
+        a,b=mean-spread,mean+spread
+        return rng.uniform(max(a,low) if low is not None else a,min(b,high) if high is not None else b,n)
+    a=ndtr((low-mean)/sigma) if low is not None else 0.
+    b=ndtr((high-mean)/sigma) if high is not None else 1.
+    return mean+sigma*ndtri(np.clip(rng.uniform(a,b,n),np.nextafter(0.,1.),np.nextafter(1.,0.)))
 
 
-_worker_project = _worker_motor = _worker_stable = _worker_cancel = None
-_worker_models_factory = None
+def sample_inputs(config):
+    return list(iter_sample_inputs(config))
+
+
+def iter_sample_inputs(config):
+    import hashlib
+    import numpy as np
+    c=validate_config(config)
+    n=c['trials']
+    def stream(key):
+        tag=int.from_bytes(hashlib.sha256(key.encode()).digest()[:8],'big')
+        return np.random.default_rng(np.random.SeedSequence([c['seed'],tag]))
+    specs=merged_parameters(c)
+    streams={s['name']:stream(s['name']) for s in specs}
+    gust_rng, law_rng = stream('gust_seed'), stream('aero_damping')
+    for offset in range(0,n,256):
+        count=min(256,n-offset)
+        columns={s['name']:draw_parameter(s,streams[s['name']],count) for s in specs}
+        gust=gust_rng.integers(0,2**32,count,dtype=np.uint32)
+        laws=law_rng.integers(0,2,count) if c['damping_uncertainty'] else None
+        yield from _sample_rows(columns, gust, laws)
+
+
+def _sample_rows(columns, gust, laws):
+    for i in range(len(gust)):
+        row={key:float(col[i]) for key,col in columns.items()}
+        row['wind_direction_deg']%=360.
+        direction=math.radians(row['wind_direction_deg'])
+        speed=row['wind_speed_m_s']
+        row.update(wind_east_m_s=-speed*math.sin(direction),wind_north_m_s=-speed*math.cos(direction))
+        tilt=math.tan(math.radians(row['rail_tilt_deg']))
+        az=math.radians(row['rail_azimuth_deg'])
+        for axis,base in [('east',tilt*math.sin(az)),('north',tilt*math.cos(az))]:
+            error=math.tan(math.radians(row['rail_'+axis+'_error_deg']))
+            row['tilt_'+axis+'_deg']=math.degrees(math.atan(base+error))
+        if 'gust_fraction' in row:row['gust_sigma_m_s']=speed*row['gust_fraction']
+        row['gust_seed']=int(gust[i])
+        if laws is not None:
+            row['aero_damping']=('linear','reference')[laws[i]]
+        yield row
+
+
+def convergence_window(history,config):
+    from bisect import bisect_right
+    if not history:return []
+    boundary=history[-1]['trials']-config['convergence_window']
+    start=bisect_right(history,boundary,key=lambda r:r['trials'])-1
+    return history[start:] if start>=0 else []
+
+
+def convergence_reached(history,config):
+    recent=convergence_window(history,config)
+    if len(recent)<2 or recent[-1]['valid']<config['convergence_min_trials']:return False
+    tol=config['convergence_tolerance']
+    for key in ('area_m2','all_area_m2','valid_fraction'):
+        values=[r[key] for r in recent]
+        if any(v is None or not math.isfinite(v) for v in values):return False
+        scale=1. if key=='valid_fraction' else max(max(values),1e-12)
+        if max(values)-min(values)>=tol*scale:return False
+    return True
 
 
 def _initialize_worker(project, motor, stable, cancel, models_factory=None):
@@ -266,7 +315,27 @@ def _run_trial(index, environment):
         return row
 
 
-def run_dispersion(project, config=None, cancel=None, progress=None, models_factory=None):
+class _StreamRows:
+    """Keep only counters. The caller owns the stream and handles disk errors."""
+    def __init__(self,sink):
+        self.sink=sink
+        self.count=self.errors=self.landed=0
+
+    def __len__(self):
+        return self.count
+
+    def append(self,row):
+        self.sink(row)
+        self.count+=1
+        self.errors+=int(bool(row.get('error')))
+        self.landed+=int(row['status']=='landed')
+
+    def extend(self,rows):
+        for row in rows:
+            self.append(row)
+
+
+def run_dispersion(project, config=None, cancel=None, progress=None, models_factory=None, *, trial_sink=None):
     """Run on a coordinator thread or from CLI; the callback never runs in Tk.
 
     Completed rows and source settings are snapshots. Each worker receives a
@@ -278,10 +347,20 @@ def run_dispersion(project, config=None, cancel=None, progress=None, models_fact
     validate_project(project)
     p = copy.deepcopy(without_source_fields(project))
     c = project_config(p,config)
+    if trial_sink is None and c['trials']>20000:
+        raise ProjectError('超过 20000 次请使用命令行 --trials-jsonl 流式导出')
+    if trial_sink is not None and c['auto_stop']:
+        raise ProjectError('逐行导出需要固定次数，请关闭自动停止')
     p['attitude']['mode']=c['attitude_mode']
+    if c['compare_models'] and p['attitude']['physics']=='legacy16':
+        raise ProjectError('模型敏感度比较只适用于标准和兼容模式')
+    if c['damping_uncertainty'] and p['attitude']['physics']=='legacy16':
+        raise ProjectError('1.6 模型保留原始阻尼，不支持模型混合')
     p['montecarlo']=copy.deepcopy(c)
+    validate_project(p)
     workers = min(c['trials'], c['workers'] or min(4, max(1, (os.cpu_count() or 2)-1)))
-    rows = [];buffer={};convergence=[];converged=False
+    rows = [] if trial_sink is None else _StreamRows(trial_sink)
+    buffer={};convergence=[];converged=False
     cancelled = lambda: cancel is not None and cancel.is_set()
     if progress is not None:
         progress(0, c['trials'])
@@ -300,7 +379,7 @@ def run_dispersion(project, config=None, cancel=None, progress=None, models_fact
         if motor is not None and not cancelled():
             analysis = analyze(p, motor)
             stable = min(analysis['stability_initial_cal'], analysis['stability_burnout_cal']) > 0
-            environments = sample_inputs(c)
+            environments = iter_sample_inputs(c)
         context = multiprocessing.get_context('spawn')
         stop = context.Event()
         pool = None
@@ -314,7 +393,7 @@ def run_dispersion(project, config=None, cancel=None, progress=None, models_fact
                     if cancelled():
                         break
                     while next_index < c['trials'] and len(pending)+len(buffer) < workers * 2:
-                        future = pool.submit(_run_trial, next_index+1, environments[next_index])
+                        future = pool.submit(_run_trial, next_index+1, next(environments))
                         pending[future] = next_index
                         next_index += 1
                     done, _ = wait(pending, timeout=.05, return_when=FIRST_COMPLETED)
@@ -333,16 +412,10 @@ def run_dispersion(project, config=None, cancel=None, progress=None, models_fact
                             all_area,all_count=ellipse_area(rows,all_landings=True)
                             convergence.append(dict(trials=len(rows),valid=count,area_m2=area,
                                 all_area_m2=all_area,numerical_landings=all_count,valid_fraction=count/len(rows)))
-                            recent=[point for point in convergence if point['trials']>=len(rows)-c['convergence_window']]
-                            if (count>=c['convergence_min_trials'] and recent and recent[0]['trials']<=len(rows)-c['convergence_window']
-                                and all(point['area_m2'] is not None and point['all_area_m2'] is not None for point in recent)):
-                                areas=[point['area_m2'] for point in recent]
-                                all_areas=[point['all_area_m2'] for point in recent]
-                                fractions=[point['valid_fraction'] for point in recent]
-                                converged=((max(areas)-min(areas))/max(max(areas),1e-12)<c['convergence_tolerance']
-                                    and (max(all_areas)-min(all_areas))/max(max(all_areas),1e-12)<c['convergence_tolerance']
-                                    and max(fractions)-min(fractions)<c['convergence_tolerance'])
-                                if converged:break
+                            recent=convergence_window(convergence,c)
+                            convergence[-1]['actual_window']=len(rows)-recent[0]['trials'] if recent else None
+                            converged=convergence_reached(convergence,c)
+                            if converged:break
         finally:
             stop.set()
             for future in pending:
@@ -354,16 +427,23 @@ def run_dispersion(project, config=None, cancel=None, progress=None, models_fact
                 # are both already complete. Retain every successfully returned
                 # trial; interrupted/queued work has no fictional landing row.
                 before = len(rows)
-                rows.extend(buffer.values())
+                remaining = list(buffer.values())
                 for future in sorted(pending, key=lambda item: pending[item]):
                     if future.cancelled():
                         continue
                     try:
-                        rows.append(future.result())
+                        remaining.append(future.result())
                     except Exception:
                         continue  # Shared stop event interrupted this trial.
+                rows.extend(sorted(remaining, key=lambda r:r['index']))
                 if progress is not None and len(rows) != before:
                     progress(len(rows), c['trials'])
+    if trial_sink is not None:
+        summary=dict(requested=c['trials'],completed=len(rows),landed=rows.landed,
+                     errors=rows.errors,seed=c['seed'],streamed=True)
+        return dict(version=__version__,project=p,config=c,summary=summary,requested=c['trials'],
+                    completed=len(rows),cancelled=bool(cancelled()),workers=workers,
+                    stop_reason='cancelled' if cancelled() else 'maximum_trials',elapsed_s=perf_counter()-started)
     rows.sort(key=lambda row: row['index'])
     return dict(version=__version__, created_at=datetime.now().astimezone().isoformat(),
                 project=p, config=c, model=MODEL_DESCRIPTION, trials=rows,

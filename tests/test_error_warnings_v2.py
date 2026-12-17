@@ -86,7 +86,7 @@ class ErrorWarningsV2Tests(unittest.TestCase):
         project=default_project()
         project['attitude']['mode']='B'
         project['wind']['speed_m_s']=0.
-        env={'wind_east_m_s':3.,'wind_north_m_s':-4.}
+        env={'wind_east_m_s':3.,'wind_north_m_s':-4.,'archived_v2':True}
         with patch('rocket.error_warnings.score',wraps=score) as scoring:
             flight=integrate_flight(project,build_motor(project),environment=env,retain_samples=False)
         self.assertEqual(flight['status'],'landed')

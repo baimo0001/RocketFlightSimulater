@@ -36,7 +36,7 @@ class ValidityTests(unittest.TestCase):
         self.assertIsNone(preflight['summary']['max_alpha_deg'])
         self.assertEqual(preflight['summary']['rail_exit_alpha_deg'],full['summary']['rail_exit_alpha_deg'])
         self.assertGreater(full['summary']['rail_exit_alpha_deg'],30.)
-        self.assertLess(full['summary']['max_alpha_deg'],1e-5)
+        self.assertGreaterEqual(full['summary']['max_alpha_deg'],full['summary']['rail_exit_alpha_deg']-1e-6)
         self.assertIn('error_rules_attitude_unassessed',full['assessment']['scope_flags'])
         self.assertEqual(full['assessment']['error_flags'],[])
         self.assertIn('简化模式','\n'.join(flight_lines(full['summary'],full['assessment'])))
@@ -61,7 +61,7 @@ class ValidityTests(unittest.TestCase):
         good=assess(s,'landed','B');self.assertTrue(good['model_valid']);self.assertEqual(good['launch_flags'],[])
         for key,value,flag,kind in [
                 ('max_mach',.8,'mach_failure','scope_flags'),
-                ('max_alpha_deg',10.01,'small_angle_scope','scope_flags'),
+                ('alpha_over_10_duration_s',.01,'small_angle_scope','scope_flags'),
                 ('minimum_static_margin_cal',0.,'nonpositive_static_margin','launch_flags'),
                 ('rail_exit_speed_m_s',14.9,'rail_speed_warning','launch_flags'),
                 ('rail_exit_static_margin_cal',.99,'static_margin_failure','launch_flags')]:

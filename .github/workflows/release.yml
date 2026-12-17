@@ -17,10 +17,91 @@ permissions:
 
 env:
   PYTHONUTF8: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  VECLIB_MAXIMUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONIOENCODING: 'utf-8'
 
 jobs:
   build:
     name: Build and test ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows-x64
+            os: windows-2025
+            python: '3.10'
+            python-arch: x64
+          - platform: macOS-arm64
+            os: macos-15
+            python: '3.12'
+            python-arch: arm64
+          - platform: macOS-x86_64
+            os: macos-15-intel
+            python: '3.12'
+            python-arch: x64
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: ${{ matrix.python-arch }}
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pyinstaller==6.22.3 Cython==3.0.12 setuptools==75.8.0 pytest==9.2.0
+      - name: Build optional B-mode acceleration
+        run: python tools/build_native.py build_ext --inplace
+      - name: Run regression tests
+        timeout-minutes: 95
+        run: python -m tools.ci_tests
+      - name: Run numerical validation matrix
+        run: python validate_matrix.py
+      - name: Verify attribution tests and archived distribution decision
+        shell: bash
+        run: |
+          python -m pytest -q tests/test_rail_coefficients.py tests/test_rail_full_readonly.py tests/test_rail_factorial.py tests/test_rail_nose.py tests/test_rail_phase_check.py tests/test_rail_study.py
+          python -m tools.v2_followup_audit
+          python -m tools.v2_release_check
+      - name: Package and launch Windows build
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./build.ps1 -Python (Get-Command python).Source
+          $version = python -c 'from rocket import __version__; print(__version__)'
+          New-Item -ItemType Directory -Path release -Force | Out-Null
+          $archive = "release/RocketFlightSimulator-Windows-v$version.zip"
+          Compress-Archive -LiteralPath 'dist/RocketFlightSimulator' -DestinationPath $archive
+          python tools/smoke_package.py $archive
+      - name: Package and launch macOS build
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          PYTHON="$(command -v python)" bash build_macos.sh
+          python tools/smoke_package.py release/RocketFlightSimulator-macOS-*.zip
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        id: upload
+        continue-on-error: true
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: release/*.zip
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: steps.upload.outcome == 'failure'
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: release/*.zip
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+  packaged:
+    name: First launch and two packaged checks on ${{ matrix.platform }}
+    needs: build
     runs-on: ${{ matrix.os }}
     timeout-minutes: 55
     strategy:
@@ -47,61 +128,96 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           architecture: ${{ matrix.python-arch }}
-      - name: Install dependencies
-        run: python -m pip install -r requirements.txt pyinstaller==6.22.3
-      - name: Run regression tests
-        timeout-minutes: 18
-        run: python -m tools.ci_tests
-      - name: Run numerical validation matrix
-        run: python validate_matrix.py
-      - name: Regenerate grouped error-warning baseline
-        # The Intel runner can need over 12 minutes for the 180 integrations.
-        timeout-minutes: 28
-        env:
-          OPENBLAS_NUM_THREADS: '1'
-          VECLIB_MAXIMUM_THREADS: '1'
-        run: python -m tools.check_rules_baseline --workers 2
-      - name: Keep regenerated error-warning features
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: release
+      - run: python -m tools.v2_package_check release validation/generated-rules
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
-          name: rules-features-${{ matrix.platform }}
-          path: |
-            validation/generated-rules/*.csv
-            validation/generated-rules/*.json
-          if-no-files-found: ignore
-      - name: Package and launch Windows build
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          ./build.ps1 -Python (Get-Command python).Source
-          $version = python -c 'from rocket import __version__; print(__version__)'
-          New-Item -ItemType Directory -Path release -Force | Out-Null
-          $archive = "release/RocketFlightSimulator-Windows-v$version.zip"
-          Compress-Archive -LiteralPath 'dist/RocketFlightSimulator' -DestinationPath $archive
-          python tools/smoke_package.py $archive
-      - name: Package and launch macOS build
-        if: runner.os == 'macOS'
+          name: platform-${{ matrix.platform }}
+          path: validation/generated-rules/
+          if-no-files-found: warn
+
+  features:
+    name: Rebuild development features for ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [check_review, v2_check]
+        python: ['3.12']
+        python-arch: [x64]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: ${{ matrix.python-arch }}
+      - run: python -m pip install -r requirements.txt Cython==3.0.12 setuptools==75.8.0
+      - run: python tools/build_native.py build_ext --inplace
+      - run: python -m tools.${{ matrix.suite }} --workers 3
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: baseline-${{ matrix.suite }}
+          path: validation/generated-rules/
+          if-no-files-found: warn
+
+  parity:
+    name: Cross-platform regressions on ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows-x64
+            os: windows-2025
+            python: '3.10'
+            python-arch: x64
+          - platform: macOS-arm64
+            os: macos-15
+            python: '3.12'
+            python-arch: arm64
+          - platform: macOS-x86_64
+            os: macos-15-intel
+            python: '3.12'
+            python-arch: x64
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: ${{ matrix.python-arch }}
+      - run: python -m pip install -r requirements.txt Cython==3.0.12 setuptools==75.8.0
+      - run: python tools/build_native.py build_ext --inplace
+      - run: python -c "from pathlib import Path; Path('validation/generated-rules').mkdir(exist_ok=True)"
+      - name: Repeat 1000 standard B cases with gusts
         shell: bash
         run: |
-          PYTHON="$(command -v python)" bash build_macos.sh
-          python tools/smoke_package.py release/RocketFlightSimulator-macOS-*.zip
+          python -m tools.v2_invariants validation/generated-rules/standard.csv --workers 3 --detailed --profile standard-gust
+          python -m tools.v2_invariants validation/generated-rules/standard_repeat.csv --workers 3 --detailed --profile standard-gust
+          python -m tools.v2_revised_checks validation/generated-rules/standard.csv validation/generated-rules/standard_repeat.csv validation/generated-rules/standard_parity.json --reference validation/v2_diagnostics/followup/standard_arm.csv
+      - name: Repeat mixed suite and isolate gusty compatibility descents
+        shell: bash
+        if: ${{ !cancelled() }}
+        run: |
+          python -m tools.v2_invariants validation/generated-rules/invariants.csv --workers 3 --detailed
+          python -m tools.v2_invariants validation/generated-rules/repeat.csv --workers 3 --detailed
+          python -m tools.v2_mixed_check validation/generated-rules/invariants.csv validation/generated-rules/repeat.csv validation/generated-rules/mixed_parity.json
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        id: upload
-        continue-on-error: true
+        if: always()
         with:
-          name: ${{ matrix.platform }}
-          path: release/*.zip
-          if-no-files-found: error
-          compression-level: 0
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: steps.upload.outcome == 'failure'
-        with:
-          name: ${{ matrix.platform }}
-          path: release/*.zip
-          if-no-files-found: error
-          compression-level: 0
-          overwrite: true
+          name: parity-${{ matrix.platform }}
+          path: validation/generated-rules/
+          if-no-files-found: warn
 
   publish:
     name: Publish GitHub Release
@@ -110,7 +226,7 @@ jobs:
       startsWith(github.ref, 'refs/heads/release/v') ||
       (github.event_name == 'workflow_dispatch' &&
        github.ref == 'refs/heads/main' && inputs.release_tag != '')
-    needs: build
+    needs: [build, packaged, features, parity]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -121,6 +237,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
+          pattern: desktop-*
           path: release
           merge-multiple: true
       - name: Publish verified downloads
@@ -140,6 +257,9 @@ jobs:
             REQUESTED_RELEASE_TAG="${REQUESTED_RELEASE_TAG#release/}"
           fi
           test "$release_tag" = "$REQUESTED_RELEASE_TAG"
+          if [[ "$release_tag" == "v2.0.0" ]]; then
+            python3 -m tools.v2_release_check
+          fi
           existing_ref="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$release_tag" \
             --jq ".[] | select(.ref == \"refs/tags/$release_tag\") | .ref")"
           if [ -n "$existing_ref" ]; then

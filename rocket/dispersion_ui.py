@@ -41,7 +41,7 @@ ADVANCED_FIELDS=(('attitude_mode','散布姿态档位（A / B）',str),
     ('convergence_window','收敛观察窗口 / 次',int),('convergence_min_trials','最少有效收敛样本',int),
     ('convergence_check_every','收敛检查间隔 / 次',int),('convergence_tolerance','面积相对变化 / 有效比例变化上限',float))
 CONFIG_FIELDS = RUN_FIELDS + UNCERTAINTY_FIELDS + LOCATION_FIELDS + ADVANCED_FIELDS
-PARAMETER_LABELS=dict(wind_speed_m_s='测风风速（m/s）',wind_direction_deg='风来向（度）',
+PARAMETER_LABELS=dict(density_factor='空气密度倍率',rail_east_error_deg='东向导轨偏差（度）',rail_north_error_deg='北向导轨偏差（度）',wind_speed_m_s='测风风速（m/s）',wind_direction_deg='风来向（度）',
     wind_shear_exponent='风切指数',gust_fraction='阵风强度比例',temperature_offset_k='温度偏差（K）',
     rail_tilt_deg='导轨倾角（度）',rail_azimuth_deg='导轨方位（度）',thrust_factor='总冲倍率',
     mass_factor='质量倍率',cg_shift_m='重心偏移（m）',cd_factor='已标定 k 的倍率',
@@ -80,17 +80,21 @@ def _percent(value):
     return '—' if value is None else f'{value:.1%}'
 
 
+from .error_warnings import EXPERIMENTAL_NOTICE
+
+
 def _summary(result):
     from .validity import dispersion_lines
     from .dispersion_stats import summarize_trials
     config = result['config']
-    stats = result['summary'] if 'all_landings' in result['summary'] else summarize_trials(result['trials'],config)
+    stats = result['summary'] if 'low_risk' in result['summary'] else summarize_trials(result['trials'],config)
     counts = stats['counts']
     lines = [
         f"项目快照 · {result['project']['name']}",
         f"试验时间 {result['created_at']}  ·  耗时 {result['elapsed_s']:.2f} s  ·  "
         f"进程数 {result['workers']}",
         MODEL_NOTE,
+        ('A 档落点不可靠，仅供快速预估。' if config.get('attitude_mode')=='A' else '')+EXPERIMENTAL_NOTICE,
         '',
         '试验结果',
         f"{'已取消' if result['cancelled'] else '面积已收敛' if result.get('converged') else '已完成'}  ·  "
@@ -125,6 +129,14 @@ def _summary(result):
         ])
     else:
         lines.append('没有开伞且有效落地的试验。')
+    rates=stats.get('model_notice_rates')
+    if rates and any(rates[0][k]['assessed'] for k in ('profile_height','profile_position','damping_height','damping_position')):
+        from .notice_rates import CHANNELS, display
+        lines.extend(['','模型敏感度提示出现率（分母为该项已评估数）'])
+        lines.extend(f"{label}  {display(rates[0][k])}" for k,label in CHANNELS.items())
+        lines.extend(f"离轨攻角 {r['band']}  任一提示 {display(r['any'])}" for r in rates[1:])
+    else:
+        lines.extend(['', '模型敏感度提示出现率未评估'])
     lines.extend(['', '风险区命中率（分母为有效落地试验数）'])
     if not stats['risks']:
         lines.append('本次试验未设置风险区。')
@@ -156,6 +168,15 @@ def _summary(result):
            f"有效样本95%椭圆覆盖全部数值落点 {_percent(selection['valid_ellipse_coverage_all_landings'])}",
            '筛选可能删去漂移较大的轨迹；有效椭圆只描述筛选后的样本。',
            '', '全部数值落点范围（含越界诊断点）']
+    layers=stats['layers']
+    risk=layers['error_risk']
+    cal=layers['calibration']
+    scope[:0]=[f"数值落地 {layers['numerical']}  ·  适用范围内 {layers['in_scope']}",
+               f"模型敏感度  低 {risk['low']} / 高 {risk['high']} / 未评估 {risk['unassessed']}",
+               f"标定范围  内 {cal['inside']} / 外 {cal['outside']} / 未评估 {cal['unassessed']}"]
+    if e:=stats['low_risk']['ellipse']:
+        scope.append(f"低敏感度子集椭圆  ·  半长轴 {e['semi_major_m']:.2f} m  ·  半短轴 {e['semi_minor_m']:.2f} m")
+    else:scope.append('没有可用于低敏感度子集椭圆的落点。')
     if bounds := full['bounds']:
         scope += [f"东向 {bounds['east_min_m']:.2f} 至 {bounds['east_max_m']:.2f} m  ·  "
                   f"北向 {bounds['north_min_m']:.2f} 至 {bounds['north_max_m']:.2f} m",
@@ -199,7 +220,7 @@ class DispersionWindow:
         self._layout()
         from .dispersion import project_config
         self._set_config(project_config(app.project))
-        for variable in [*self.variables.values(),self.auto_stop]:
+        for variable in [*self.variables.values(),self.auto_stop,self.damping_uncertainty,self.compare_models]:
             variable.trace_add('write',self._config_changed)
         for widget in (self.risk_text,self.parameters_text):
             widget.edit_modified(False)
@@ -289,14 +310,45 @@ class DispersionWindow:
         buttons=ttk.Frame(parameters);buttons.pack(fill='x')
         for label,name in [('标准预设','standard'),('实测后预设','measured'),('零不确定度','zero')]:
             ttk.Button(buttons,text=label,command=lambda value=name:self._load_parameter_preset(value)).pack(side='left',padx=(0,5))
+        ttk.Button(buttons,text='查看合并后的完整表',command=self._show_effective).pack(side='left')
         self._note(parameters,'每行：参数, 分布（正态/均匀）, 均值, 标准差, 下界, 上界；无界留空。'
-            '完整表优先于基础表单，未列出的扰动取名义值；清空表格可恢复基础表单。'
+            '只覆盖列出的参数，其他变量继承基础设置。固定变量需显式填 0 标准差。'
             'k 使用相对已标定值的倍率，标准差应采用标定不确定度。').pack(fill='x',pady=6)
         self.parameters_text=self._text_panel(parameters,height=15)
         convergence=ttk.Frame(tabs);tabs.add(convergence,text='姿态与收敛')
         form=self._scrollable_form(convergence);self._form_fields(form,ADVANCED_FIELDS)
         self.auto_stop=tk.BooleanVar(self.window,value=True)
         ttk.Checkbutton(form,text='两组95%椭圆面积及有效比例稳定后停止',variable=self.auto_stop).grid(row=100,column=0,columnspan=2,sticky='w')
+
+        self.damping_uncertainty=tk.BooleanVar(self.window,value=False)
+        ttk.Checkbutton(form,text='B 档气动阻尼各按 50% 抽样（线性 / 参考）',
+                        variable=self.damping_uncertainty).grid(row=101,column=0,columnspan=2,sticky='w')
+
+        self.compare_models=tk.BooleanVar(self.window,value=False)
+        ttk.Checkbutton(form,text='逐次比较模型敏感度（B 档，增加计算时间）',
+                        variable=self.compare_models).grid(row=102,column=0,columnspan=2,sticky='w')
+
+    def _show_effective(self):
+        from .dispersion import merged_parameters
+        from tkinter import messagebox
+        try:
+            config=self.get_config(False)
+            rows=merged_parameters(config,self.app.get_project(include_montecarlo=False))
+        except ProjectError as exc:
+            messagebox.showerror('参数无效',str(exc),parent=self.window)
+            return
+        top=tk.Toplevel(self.window)
+        top.title('实际使用的随机参数')
+        box=ttk.Treeview(top,columns=('var','dist','mean','std','lo','hi','source'),show='headings',height=len(rows))
+        for col,label in zip(box['columns'],['变量','分布','均值','标准差','下限','上限','来源']):
+            box.heading(col,text=label)
+            box.column(col,width=185 if col=='var' else 94)
+        keys={r['name'] for r in config['parameters']}
+        for r in rows:
+            vals=[PARAMETER_LABELS[r['name']], '均匀' if r['distribution']=='uniform' else '正态']
+            vals += ['—' if r[k] is None else f'{r[k]:.7g}' for k in ('mean','sigma','lower','upper')]
+            box.insert('','end',values=vals+['覆盖' if r['name'] in keys else '继承'])
+        box.pack(fill='both',expand=True)
 
     def _load_parameter_preset(self,name):
         from .dispersion import parameter_preset
@@ -413,6 +465,8 @@ class DispersionWindow:
         except (ValueError, csv.Error) as error:
             raise ProjectError(f'风险区第 {zones.line_num} 行需要名称、东偏移、北偏移和半径') from error
         config['parameters']=[];config['auto_stop']=self.auto_stop.get()
+        config['damping_uncertainty']=self.damping_uncertainty.get()
+        config['compare_models']=self.compare_models.get()
         try:
             names={value:key for key,value in PARAMETER_LABELS.items()}
             for row in csv.reader(io.StringIO(self.parameters_text.get('1.0','end-1c')),skipinitialspace=True):
@@ -437,6 +491,8 @@ class DispersionWindow:
         self.risk_text.delete('1.0', 'end')
         self.risk_text.insert('1.0', text.getvalue())
         self._write_parameter_table(config['parameters']);self.auto_stop.set(config['auto_stop'])
+        self.damping_uncertainty.set(config.get('damping_uncertainty',False))
+        self.compare_models.set(config.get('compare_models',False))
         self.risk_text.edit_modified(False);self.parameters_text.edit_modified(False)
         self.loading_config=False;self.config_dirty=False
 
@@ -609,6 +665,6 @@ class DispersionWindow:
         self.status = self.window = self.app = None
         self.run_button = self.cancel_button = self.export_button = self.progress = None
         self.summary_text = self.risk_text = self.snapshot_label = self.settings_page = self.results_page = None
-        self.parameters_text=self.auto_stop=None
+        self.parameters_text=self.auto_stop=self.damping_uncertainty=self.compare_models=None
         self.tabs = self.result_tabs = None
         self.export_future = self.result = None

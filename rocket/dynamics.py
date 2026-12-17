@@ -2,9 +2,11 @@
 import math
 import inspect
 from .aerodynamics import AeroCoefficients, DragEstimate, stability_coefficients
-from .atmosphere import dynamic_viscosity, G0
+from .atmosphere import G0
+from .environment import flow_numbers
 from .mass import MassModel
-from .attitude import rotation_parameters
+from .compatibility import ReferenceLoads, damping_cm, damping_multiplier
+from .attitude import rotation_parameters,AngularLoads
 
 
 def unit(x,y,z):
@@ -21,6 +23,27 @@ class FlightDynamics:
         self.scale=p['body']['drag_scale']*env.get('cd_factor',1.)
         self.tf=env.get('thrust_factor',1.);self.mode=p['attitude']['mode']
         self.cna,self.cp=stability_coefficients(p['body'])
+        from .aerodynamics import ConstantDrag
+        from .crossflow import BodyLift
+        self.aero=models.aerodynamics
+        self.angular=None
+        if self.mode in ('A','B'):
+            lift=self.aero if isinstance(self.aero,BodyLift) else None
+            if lift is not None:self.aero=lift.base
+            if isinstance(self.aero,ConstantDrag):
+                self.angular=AngularLoads(self.aero.components,lift.lift_scale if lift else 0.,
+                                          lift.planform_cp_m if lift else 0.,env.get('ablation','both'))
+        self.compatible=p['attitude'].get('physics')=='openrocket23'
+        self.reference_damping=env.get('aero_damping','reference' if self.compatible else 'linear')=='reference'
+        self.multiplier=0.
+        if self.compatible or self.reference_damping:
+            if not self.angular or self.mode!='B':
+                from .project import ProjectError
+                raise ProjectError('兼容模式与阻尼抽样仅支持 B 档内置气动模型')
+            side=lift or BodyLift(self.aero,p['body'])
+            self.multiplier=damping_multiplier(p['body'],side)
+            if self.compatible:
+                self.angular=ReferenceLoads(self.aero.components,side)
         self.supports_powered=False
         if hasattr(models.aerodynamics,'coeffs'):
             try:
@@ -37,16 +60,16 @@ class FlightDynamics:
         wind=models.wind.velocity(t,(x,n,z));re,rn,ru=vx-wind[0],vy-wind[1],vz-wind[2]
         speed=math.sqrt(re*re+rn*rn+ru*ru);q=.5*air.density*speed*speed
         deployed=any(at<=t+1e-10 for at in self.deployments.values())
-        # A is quasi-static, with no rotational ODE or artificial time constant.
-        if self.mode=='A' and not on_rail and not deployed and speed>p['attitude']['freeze_speed_m_s']:
-            ae,an,au=re/speed,rn/speed,ru/speed
-            we=wn=wu=0.
-        mach=speed/air.sound_speed;reynolds=air.density*speed*p['body']['length_m']/dynamic_viscosity(air.temperature)
-        dot=min(1.,max(-1.,(ae*re+an*rn+au*ru)/speed)) if speed>1e-12 else 1.
-        alpha=math.acos(dot);thrust,remaining,pressure=self.motor.at(t);thrust*=self.tf
+        # Axis in state is continuous. Off-axis wind cannot unlock alignment.
+        mach,reynolds=flow_numbers(air,speed,p['body']['length_m'])
+        axial_speed=ae*re+an*rn+au*ru
+        pe,pn,pu=re-axial_speed*ae,rn-axial_speed*an,ru-axial_speed*au
+        perpendicular=math.sqrt(pe*pe+pn*pn+pu*pu)
+        alpha=math.atan2(perpendicular,axial_speed) if speed>1e-12 else 0.
+        thrust,remaining,pressure=self.motor.at(t);thrust*=self.tf
         if hasattr(models.aerodynamics,'coeffs'):
-            coeff=(models.aerodynamics.coeffs(mach,reynolds,alpha,powered=thrust>0) if self.supports_powered
-                   else models.aerodynamics.coeffs(mach,reynolds,alpha))
+            coeff=(self.aero.coeffs(mach,reynolds,alpha,powered=thrust>0) if self.supports_powered
+                   else self.aero.coeffs(mach,reynolds,alpha))
             if not isinstance(coeff,AeroCoefficients):coeff=AeroCoefficients(*coeff)
             if coeff.drag is None:coeff=coeff._replace(drag=DragEstimate(coeff.axial,0.,0.,0.,0.,reynolds))
         else:
@@ -57,22 +80,31 @@ class FlightDynamics:
         recovery=models.recovery
         chute=recovery.cd_area_at(t,self.deployments) if hasattr(recovery,'cd_area_at') else recovery.cd_area(t-self.deployments.get('primary',math.inf))
         be,bn,bu=unit(1-ae*ae,-ae*an,-ae*au)
-        ce,cn,cu=an*bu-au*bn,au*be-ae*bu,ae*bn-an*be
+        ce,basis_n,cu=an*bu-au*bn,au*be-ae*bu,ae*bn-an*be
         settings=p['attitude']
         te=math.tan(math.radians(settings['thrust_tilt_east_deg']+self.env.get('thrust_tilt_east_deg',0.)))
         tn=math.tan(math.radians(settings['thrust_tilt_north_deg']+self.env.get('thrust_tilt_north_deg',0.)))
-        tx,ty,tz=unit(ae+te*be+tn*ce,an+te*bn+tn*cn,au+te*bu+tn*cu);tx,ty,tz=thrust*tx,thrust*ty,thrust*tz
+        tx,ty,tz=unit(ae+te*be+tn*ce,an+te*bn+tn*basis_n,au+te*bu+tn*cu);tx,ty,tz=thrust*tx,thrust*ty,thrust*tz
         ne=nn=nu=0.
+        signed_axial=coeff.axial
+        cn=pitch=0.
         if deployed or self.mode=='fixed':
-            factor=-.5*air.density*(self.scale*coeff.axial*self.area+chute)*speed
+            # 23.09 BasicLandingStepper sums deployed recovery devices only.
+            body_cda=0. if self.compatible and deployed else self.scale*coeff.axial*self.area
+            factor=-.5*air.density*(body_cda+chute)*speed
             fe,fn,fu=factor*re,factor*rn,factor*ru
         else:
-            pe,pn,pu=re-speed*dot*ae,rn-speed*dot*an,ru-speed*dot*au
-            perpendicular=math.sqrt(pe*pe+pn*pn+pu*pu)
-            if perpendicular>1e-10:
-                normal=-q*self.area*coeff.normal_gradient*alpha/perpendicular
+            if self.angular:
+                if self.compatible:self.angular.mach=mach
+                signed_axial,cn,pitch=self.angular.load(alpha,coeff.axial,mass.cg_m)
+            else:
+                cn=coeff.normal_gradient*alpha
+                pitch=cn*(coeff.cp_m-mass.cg_m)
+                signed_axial=coeff.axial if axial_speed>=0 else -coeff.axial
+            if perpendicular>1e-12:
+                normal=-q*self.area*cn/perpendicular
                 ne,nn,nu=normal*pe,normal*pn,normal*pu
-            axial=q*self.area*self.scale*coeff.axial*(1. if dot>=0 else -1.)
+            axial=q*self.area*self.scale*signed_axial
             fe,fn,fu=-axial*ae+ne,-axial*an+nn,-axial*au+nu
         ax,ay,az=(tx+fe)/mass.mass_kg,(ty+fn)/mass.mass_kg,(tz+fu)/mass.mass_kg-gravity
         dae=dan=dau=dwe=dwn=dwu=0.;arm=coeff.cp_m-mass.cg_m
@@ -81,20 +113,37 @@ class FlightDynamics:
         nozzle=p['motor']['nozzle_position_m'] if p['motor']['nozzle_position_m'] is not None else p['body']['length_m']
         rotation=rotation_parameters(q,self.area,speed,components,mass.cg_m,mass.inertia_kg_m2,
             mass.mass_flow_kg_s,nozzle,
-            settings['pitch_damping_factor'],settings['jet_damping_factor'])
+            0. if self.reference_damping else settings['pitch_damping_factor'],
+            0. if self.compatible else settings['jet_damping_factor'])
         natural=rotation.natural_frequency_rad_s
-        if hasattr(models.aerodynamics, 'normal_stiffness_components'):
+        if details and self.mode=='B' and self.angular and not deployed and not on_rail:
+            rotation=self.angular.tangent(alpha,mass.cg_m,q*self.area,mass.inertia_kg_m2,rotation.damping_nms_rad)
+            natural=rotation.natural_frequency_rad_s
+        elif not self.angular and hasattr(models.aerodynamics, 'normal_stiffness_components'):
             tangent = models.aerodynamics.normal_stiffness_components(mach, reynolds, alpha)
             stiffness = q*self.area*sum(gradient*(position-mass.cg_m) for gradient, position in tangent)
             natural = max(natural, math.sqrt(abs(stiffness)/mass.inertia_kg_m2))
         if not on_rail and not deployed:
+            if self.mode=='A':
+                # Kinematic preview only. Smoothstep gate, bounded angular speed.
+                u = min(1.,max(0.,(axial_speed-15.)/5.))
+                if u>0 and perpendicular>1e-12:
+                    rate=u*u*(3.-2.*u)*math.pi*math.tanh(alpha/(.15*math.pi))
+                    dae,dan,dau=(rate*x/perpendicular for x in (pe,pn,pu))
             if self.mode=='B':
                 dae,dan,dau=wn*au-wu*an,wu*ae-we*au,we*an-wn*ae
                 # r_cp=-arm*a. Stable CP aft of CG rotates a toward v_rel.
-                me,mn,mu=arm*(au*nn-an*nu),arm*(ae*nu-au*ne),arm*(an*ne-ae*nn)
+                net_pitch=pitch
+                if self.reference_damping and perpendicular>=.001:
+                    rate=((an*pu-au*pn)*we+(au*pe-ae*pu)*wn+(ae*pn-an*pe)*wu)/perpendicular
+                    diameter=p['body']['diameter_m']
+                    tip=(pitch+cn*mass.cg_m)/diameter
+                    net_pitch-=diameter*damping_cm(self.multiplier,rate,speed,tip)
+                torque=q*self.area*net_pitch/perpendicular if perpendicular>1e-12 else 0.
+                me,mn,mu=torque*(an*pu-au*pn),torque*(au*pe-ae*pu),torque*(ae*pn-an*pe)
                 damping=rotation.damping_nms_rad
                 oe,on=settings['thrust_offset_east_m'],settings['thrust_offset_north_m'];lever=nozzle-mass.cg_m
-                le,ln,lu=-lever*ae+oe*be+on*ce,-lever*an+oe*bn+on*cn,-lever*au+oe*bu+on*cu
+                le,ln,lu=-lever*ae+oe*be+on*ce,-lever*an+oe*bn+on*basis_n,-lever*au+oe*bu+on*cu
                 me+=ln*tz-lu*ty;mn+=lu*tx-le*tz;mu+=le*ty-ln*tx
                 projection=me*ae+mn*an+mu*au
                 dwe,dwn,dwu=(me-projection*ae-damping*we)/mass.inertia_kg_m2,(mn-projection*an-damping*wn)/mass.inertia_kg_m2,(mu-projection*au-damping*wu)/mass.inertia_kg_m2
@@ -108,4 +157,6 @@ class FlightDynamics:
         return dict(air=air,speed=speed,q=q,mach=mach,reynolds=reynolds,coefficients=coeff,mass=mass,
             thrust=thrust,pressure=pressure,remaining=remaining,cda=chute,alpha=alpha,axis=(ae,an,au),
             omega=(we,wn,wu),derivative=derivative,drag_vertical=fu,natural_frequency=natural,
-            damping_ratio=rotation.damping_ratio,rotation=rotation,rail_acceleration=rail_acceleration)
+            damping_ratio=None if self.reference_damping else rotation.damping_ratio,rotation=rotation,rail_acceleration=rail_acceleration,
+            signed_axial=signed_axial,cn=cn,normal_force_n=q*self.area*cn,
+            pitch_moment_nm=q*self.area*pitch)

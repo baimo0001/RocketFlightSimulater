@@ -48,6 +48,13 @@ class PlotRenderer:
         figure = self.canvas.figure
         figure.set_dpi(view.dpi)
         figure.set_size_inches(view.width / view.dpi, view.height / view.dpi, forward=False)
+        if self.kind=='flight_combined' and not view.limits:
+            # The dual-axis layout is fixed. Reserve physical space for both
+            # labels once rather than solve constrained layout on every draw.
+            w,h = figure.get_size_inches()
+            if w>=4.5 and h>=2.4:
+                figure.set_layout_engine('none')
+                figure.subplots_adjust(left=.87/w,right=1.-.94/w,bottom=.62/h,top=1.-.22/h)
         for axis, limits in zip(figure.axes, view.limits):
             axis._set_view(limits)
         return figure
@@ -107,7 +114,7 @@ class PlotCanvas(FigureCanvasTkAgg):
             widget.coords(self.loading, widget.winfo_width() / 2, widget.winfo_height() / 2)
         if self.resize_job is not None:
             widget.after_cancel(self.resize_job)
-        self.resize_job = widget.after(16 if self.loading is not None else 55, self._draw_after_resize)
+        self.resize_job = widget.after(3 if self.loading is not None else 55, self._draw_after_resize)
 
     def _draw_after_resize(self):
         self.resize_job = None
@@ -136,7 +143,7 @@ class PlotCanvas(FigureCanvasTkAgg):
 
     def _queue_poll(self):
         if self.poll_job is None and (self.render_future is not None or self.save_future is not None):
-            self.poll_job = self.get_tk_widget().after(16, self._poll)
+            self.poll_job = self.get_tk_widget().after(5 if self.loading is not None else 16, self._poll)
 
     def _poll(self):
         self.poll_job = None

@@ -1,0 +1,141 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>导轨归因与离轨回放 · RocketFlightSimulator</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.72 system-ui,"PingFang SC",sans-serif;margin:0;color:#182c3a;background:#f6f8f8}
+main{max-width:1120px;margin:auto;padding:32px 32px 80px}header,section{margin:0 0 24px;padding:30px 34px;background:white;border:1px solid #dbe4e6;border-radius:14px}header{background:#133248;color:white}
+h1,h2,h3{line-height:1.35;margin:12px 0}h1{font-size:32px}h2{font-size:23px}h3{font-size:17px}p{margin:10px 0}small,.note{font-size:14px;color:#536774}header small{color:#a2d7ce}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:18px}nav a{color:#a8e3da;text-underline-offset:4px;font-size:14px}
+.insight{padding:12px 16px;background:#ebf7f4;border-left:4px solid #097d70}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;min-width:0}figcaption{font-size:14px;font-weight:600;margin-left:10px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0;align-items:center}select,button{font:inherit;font-size:14px;padding:6px 9px;border:1px solid #aac0c8;border-radius:6px;background:white;color:#173c50}
+svg{display:block;width:100%;font-size:12px;overflow:visible}.wide svg{font-size:15px}.scroll{overflow:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:9px 10px;border-bottom:1px solid #e2eaeb;text-align:right}td:first-child,th:first-child{text-align:left}th{background:#eef4f5;color:#325367}tr:hover td{background:#f2f9f8}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin:6px 0 12px}.legend b:before{content:"";display:inline-block;width:18px;height:3px;background:currentColor;margin:0 6px 4px 0}
+code{font-size:14px}strong{font-weight:650}details{margin:15px 0 0}summary{cursor:pointer;color:#136f6b}
+@media(max-width:760px){main{padding:12px}section,header{padding:18px}h1{font-size:25px}h2{font-size:20px}.grid{grid-template-columns:1fr}.wide{overflow:auto}.wide svg{min-width:680px}}
+@media print{header{background:white;color:#163246}main,section{padding:8px}section{break-inside:avoid}nav,.controls{display:none}}
+</style>
+<main><header><small>RocketFlightSimulator　/　OpenRocket 23.09　/　B 档对照</small>
+<h1>离轨后，顺风位移差从哪里开始？</h1>
+<p>两个大偏差工况在燃尽时就给出了相反的水平运动方向。燃尽到最高点这段时间贡献了最终顺风差的 68% 和 59%。单独复算伞降后，差值降至 1.30 m 和 0.57 m。</p>
+<nav><a href="#history">离轨曲线</a><a href="#segments">四段分解</a><a href="#replay">回放注入</a><a href="#alpha">攻角与横流</a><a href="#risk">预警对照</a><a href="#audit">数据口径</a></nav></header>
+<section id="history"><h2>01　离轨后 3 秒</h2>
+<p>两边都把各自的离轨时刻记为 0。曲线每 0.01 秒取一个点，差值为本软件减 OpenRocket。顺风为正。倾角取箭轴偏离竖直方向的角度，空间夹角另行展示。</p>
+<div class="controls"><select aria-label="选择比较工况" id="pick">
+<option>01 与 03 · 0.4 m，8 m/s</option><option>01 与 03 · 6 m，2 m/s</option>
+<option>04 · 0.4 m 与 3 m，2 m/s</option><option>01 · 0.4 m 与 3 m，2 m/s</option><option>03 · 0.4 m 与 3 m，2 m/s</option></select>
+<select aria-label="选择本软件模型" id="mode"><option value="app">基线</option><option value="cross">横流变体</option></select>
+<select aria-label="选择观察时间" id="window"><option value="300">前 3 秒</option><option value="50">前 0.5 秒</option></select></div>
+<div class="legend" id="leg"></div><div class="grid" id="graphs"></div>
+<details><summary>查看水平速率差、水平位置差模长和两箭轴的空间夹角</summary><div id="extra" class="grid"></div></details>
+<p class="note" id="onset"></p>
+<p class="note">图中的竖虚线为燃尽时刻。构型 04 的低偏差对照取相同风速的两个导轨长度，在 10 个构型中，这一对的最大绝对相对差最小。另保留 01、03 的同构型对照。</p>
+</section>
+<section id="segments"><h2>02　分开看速度差与位移差</h2>
+<p>两组短导轨强风工况离轨速度相近。01 的本软件与参考分别为 6.742、6.761 m/s，估计攻角为 49.88°、49.80°。03 分别为 6.843、6.846 m/s 和 49.46°、49.44°。</p>
+<div id="vel"></div><div id="parts"></div>
+<p class="insight">01 和 03 在燃尽时的顺风速度相差 −26.98 和 −26.40 m/s。之后数秒，速度差持续累积为位置差。开伞时已形成最终顺风差的 88.9% 和 75.0%。</p>
+<p class="note">分段时各取两边自己的事件位置。最高点使用程序发出的最高点事件，开伞取装置实际切换时的状态。先计算每段位移，再相减，因而各段可以相加。两组 6 m 对照的总差很小，分段用米表示，避免相消放大。</p></section>
+<section id="replay"><h2>03　把参考轨迹逐项代入平动方程</h2>
+<p class="insight">0.4 m、8 m/s 的 10 个构型中，倾角差首次超过 1° 的时间为离轨后 0.09 至 0.31 秒。10 组中位移差最大的一段都在燃尽到最高点。开伞时已累积总差的 64% 至 89%。离轨后 2 秒，顺风位置差绝对值中位数从 29.85 m 降至只替换姿态时的 0.54 m。只替换法向力时为 24.17 m。</p>
+<p>从本软件自身的离轨位置和速度出发，保留本软件的质量、推力、轴向阻力和时钟。表中给出离轨后 2 秒的顺风位置差与顺风速度差。每列都对照同一条 OpenRocket 轨迹。</p>
+<div id="replaytable"></div>
+<p>只替换姿态，位置差幅度已减少约 96% 和 99%。只替换法向力，仍分别残留约 27 m 和 29 m。姿态变化既改变推力投影，也改变气动力方向。强制输入轨迹会切断反馈，因此结果不能直接区分俯仰阻尼、压心或法向力梯度各自的作用。</p>
+<h3>从相同开伞状态单独比较下降</h3>
+<div id="fall"></div><p>相同开伞位置、地速、质量状态和恒定风下，两组短导轨强风先导工况中本软件的漂移略大。原始伞降段的负差包含进入伞降时已经存在的高度与速度差。把同状态漂移差拆成平均风速乘下降时长差，以及相对空气运动的积分，后者在两组中均小于 0.24 m。</p>
+<p class="note">10 个强风构型同状态伞降差为 +0.57 至 +1.70 m。姿态回放使用完整单位轴向量。法向力由 OpenRocket 原生动压、法向力系数和相对气流方向重建。离轨瞬间缺失的自由飞行系数用离轨后第一个值。回放终点止于 2 秒，表中数字不代表最终落点。</p></section>
+<section id="alpha"><h2>04　横流压低大偏差，同时增加小攻角偏差</h2>
+<p>每个点代表一个有风工况。纵轴是有符号的顺风位移差除以 OpenRocket 的二维落点距离，横轴是 atan(平均风速 / 离轨地速)。调整构型可以查看相同输入下的两组结果。</p>
+<div class="controls"><select id="cfg" aria-label="选择构型"><option value="">全部 10 个构型</option></select><span class="note">点上悬停显示工况，曲线始终使用全部构型。</span></div>
+<div class="legend" id="powerleg"></div><div class="wide" id="dose"></div>
+<div id="powertable"></div><p class="note">拟合 y = a + b (α/30°)ᵖ + 构型随机截距 + 残差。表中交点是固定效应曲线到达 −10% 的位置，区间由 10 个构型整组重抽 3,000 次得到。只对有风工况拟合。曲线有截距，角度翻倍只会让幂项按 2ᵖ 倍变化。横流交点靠近网格上限 50.08°，部分自助样本需外推。</p>
+<div id="crossstats"></div>
+<p class="insight">有风工况中 |顺风偏差| &gt;10% 的数量从 67/200 降到 2/200。小攻角 45 组的绝对偏差全部增大。1.5 m 组的中位数降幅仅约 38%，3 m 和 6 m 的退化也超过 1 个百分点。横流未通过 A5，默认模型保持不变。</p>
+<p>基线最早的超差点出现在 19.22°，37.01° 仍有未超差工况。22.51° 是这组样本的平均趋势交点，无法作为单个工况的硬边界或发射依据。离轨攻角也不能直接替代现有的自由飞行全程适用范围判据。</p>
+<details><summary>查看 A0–A3 和不单调的组合</summary>
+<p>原始 10 组两边均通过复现。零风 50 组最高点最大差 0.00634%，位置最大差 0.000362 m。全 250 组离轨时刻和离轨地速最大相对差分别为 0.296% 和 0.330%。按有效行程线性插值后，最大地速差为 0.0051% 以内。横流与基线零风时的最高点及落点一致。</p>
+<p>固定导轨扫非零风速的 50 条曲线全部单调。固定风速扫导轨的 40 条有 5 条反向，分别为 04、37、41、45 在 2 m/s，45 在 4 m/s。8 个逆向相邻步骤中 5 个出现在 3 m 至 6 m，最大逆向变化为 0.645 个百分点。构型 45 在 2 m/s 下连续 4 步反向，现有数据不足以判定为随机噪声。</p></details>
+</section>
+<section id="risk"><h2>05　单一离轨攻角能否替代预警分数？</h2>
+<p>沿用 60 个独立构型的存档，直接计算 atan(平均风速 / 离轨地速)，与冻结的 rules_v3 落点风险分数比较。标签是二维落点差大于 max(5 m, 参考距离的 10%)。全样本包含 30 个超差、30 个未超差工况。</p>
+<div id="auctable"></div>
+<p>在 60 组的经验 ROC 上，同样命中 29/30 个超差工况时，单一攻角误报 5/30，v3 误报 2/30。这是事后比较排名能力的工作点，与产品原有阈值的成绩分开。建议保留 v3，离轨速度和攻角可以作为更直观的解释。</p>
+<p class="note">95% 区间按标签分层、以构型配对重抽 20,000 次。全 60 组用规则原始分数，含两条超出训练范围的记录。58 组只保留可评估工况。两种口径都保留 3 条参考提前到顶的记录。全程没有用这些标签重新拟合。该回看与构型选择共用历史数据，不能作为新一轮前瞻成绩。</p>
+</section>
+<section id="audit"><h2>06　可追溯范围</h2>
+<p>10 个构型每个 25 个主网格工况，匹配常数 Cd、竖直、均匀风、无阵风，各自保留原构型风向。另含原始复现 10 组、几何气动切片 40 组、倾角切片 20 组。两套程序各 320 次，另有本软件横流 250 次。每个模型的每条主轨迹记录 5 个事件和离轨后 301 个采样点，含 0 与 3 秒。</p>
+<p>OpenRocket 23.09，Zulu JDK 25.0.4.1，macOS 27.2.1 arm64。归档列出输入 SHA-256、版本和环境。本批在仿真完成后于同一会话核对运行环境。构型 54 的 8 个主网格和 2 个几何气动工况触发 OpenRocket 翻滚事件，全部保留，缺失的气动量留空。去掉构型 54 后基线幂指数为 1.68。</p>
+<p>零风下的落点接近原点，不能据此推断开伞时刻和下降速度完全一致。这批诊断衡量程序间差异，实飞误差与发射安全需要独立证据。阵风的短窗口积分时间尺度尚未对齐，报告不包含二期阵风飞行结论。</p></section>
+</main>
+<script>
+const d=/*STUDY*/;
+const el=id=>document.getElementById(id), colors=['#006d70','#ba4c21'];
+const fmt=(x,n=2)=>x==null?'—':x.toFixed(n).replace(/^-/,'−');
+const pair=(arr,n=2)=>arr.map(x=>fmt(x,n)).join(' – ');
+const leg=names=>names.map((l,i)=>'<b style="color:'+colors[i]+'">'+l+'</b>').join('');
+function tab(id,cols,rows){
+ el(id).innerHTML='<div class="scroll"><table><thead><tr>'+cols.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+function svg(xmax,lo,hi,series,options={}){
+ const big=!!options.scatter, w=big?960:470,h=big?398:222,l=big?60:52,r=w-22,u=20,b=h-42;
+ const x=v=>l+v/xmax*(r-l),y=v=>b-(v-lo)/(hi-lo)*(b-u);
+ let buf='<svg role="img" aria-label="'+options.name+'" viewBox="0 0 '+w+' '+h+'">';
+ function line(x1,y1,x2,y2,c,dash=''){buf+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-dasharray="'+dash+'"/>'}
+ function label(xx,yy,v,anchor='middle'){buf+='<text x="'+xx+'" y="'+yy+'" text-anchor="'+anchor+'" fill="#415a67">'+v+'</text>'}
+ for(let j=0;j<=4;j++){
+  let v=lo+(hi-lo)*j/4;
+  line(l,y(v),r,y(v),'#e1e9e9');label(l-7,y(v)+4,fmt(v,hi-lo>12?1:hi-lo>1?2:3),'end')
+ }
+ line(l,y(0),r,y(0),'#8297a1');
+ const nx=xmax==3?6:5;
+ for(let j=0;j<=nx;j++)label(x(j*xmax/nx),b+18,(j*xmax/nx).toFixed(xmax>3?0:1))
+ label((r+l)/2,h-3,big?'估计离轨攻角 (°)':'离轨后时间 (s)')
+ if(big){
+  line(l,y(-10),r,y(-10),'#a33d3d','6,4');label(r-3,y(-10)-6,'−10%','end');
+  for(const [id,a,v1,v2] of options.scatter){
+   [v1,v2].forEach((v,k)=>{buf+='<circle cx="'+x(a)+'" cy="'+y(v)+'" r="3.6" fill="'+colors[k]+'" opacity=".48"><title>'+id+' · '+(k?'横流':'基线')+'　'+fmt(a)+'°　'+fmt(v)+'%</title></circle>'})
+  }
+ }
+ for(let j=0;j<series.length;j++){
+  if(options.burn&&options.burn[j]<=xmax)line(x(options.burn[j]),u,x(options.burn[j]),b,colors[j],'3,5')
+  let points=series[j].map(([a,v])=>x(a).toFixed(2)+','+y(v).toFixed(2)).join(' ');
+  buf+='<polyline points="'+points+'" fill="none" stroke="'+colors[j]+'" stroke-width="'+(big?3:2)+'" stroke-linejoin="round"/>'
+ }
+ return buf+'</svg>'
+}
+function nameOf(id){let v=id.split('_');return v[1]+' · '+(+v[2]/10)+' m · '+v[3]+' m/s'}
+const cases=d.ids.slice(0,4), phase=id=>d.phases[id+'app'];
+function redraw(){
+ const start=2*el('pick').selectedIndex,keys=d.ids.slice(start,start+2),tag=el('mode').value,n=Number(el('window').value);
+ el('leg').innerHTML=leg(keys.map(nameOf));
+ const names=['倾角差 (°)','攻角差 (°)','水平速度差 · 顺风分量 (m/s)','位置差 · 顺风分量 (m)','水平速率之差 (m/s)','水平位置差模长 (m)','两箭轴空间夹角 (°)','水平速度向量差模长 (m/s)'];
+ const plots=names.map((name,j)=>{
+  const arr=keys.map(id=>d.curves[id+tag].slice(0,n+1).map((r,i)=>[i/100,r[j]]));
+  const z=arr.flat().map(p=>p[1]),min=Math.min(0,...z),max=Math.max(0,...z),gap=Math.max(.0001,(max-min)*.06);
+  return '<figure><figcaption>'+name+'</figcaption>'+svg(n/100,min-gap,max+gap,arr,{name,burn:keys.map(id=>1.5-d.exits[id+tag])})+'</figure>'
+ });
+ el('graphs').innerHTML=plots.slice(0,4).join('');el('extra').innerHTML=plots.slice(4).join('');
+ el('onset').textContent='倾角差绝对值首次超过 1° 的时刻　'+keys.map(id=>{let t=d.phases[id+tag].first_tilt_s;return nameOf(id)+'　'+(t==null?'3 秒内未超过':fmt(t)+' s')}).join('　／　')
+}
+function scatter(){
+ const selected=el('cfg').value;
+ const dots=d.dots.filter(z=>!selected||z[0].split('_')[1]==selected);
+ const extrema=[Math.min(...d.dots.map(v=>v[1])),Math.max(...d.dots.map(v=>v[1]))];
+ const fits=['baseline','cross'].map(k=>d.metrics.crossflow[k]);
+ const lines=fits.map(f=>Array.from({length:200},(_,i)=>{const a=extrema[0]+(extrema[1]-extrema[0])*i/199;return [a,f.intercept+f.slope*(a/30)**f.power]}));
+ el('dose').innerHTML=svg(55,-60,12,lines,{scatter:dots,name:'顺风差占参考距离 (%)'});
+ el('powerleg').innerHTML=leg(['基线 (%)','横流 (%)']);
+}
+d.exits=/*EXITS*/;
+for(const k of ['pick','mode','window'])el(k).onchange=redraw;
+for(const cfg of new Set(d.dots.map(x=>x[0].split('_')[1])))el('cfg').add(new Option('构型 '+cfg,cfg));
+el('cfg').onchange=scatter;redraw();scatter();
+tab('vel',['工况','倾角差 >1° / s','空间夹角 >1° / s','软件燃尽顺风速度 m/s','参考 m/s','速度差 m/s'],cases.map(id=>{const p=phase(id);return [nameOf(id),...['first_tilt_s','first_axis_s','burnout_app_v','burnout_ref_v','burnout_dv'].map(k=>fmt(p[k]))]}))
+tab('parts',['顺风位移差 (m)','离轨到燃尽','燃尽到最高点','最高点到开伞','伞降','合计','基线 %','横流 %'],cases.map(id=>{let p=phase(id);return [nameOf(id),...['boost_m','coast_m','delay_m','recovery_m','total_m','along_pct'].map(k=>fmt(p[k])),fmt(d.phases[id+'cross'].along_pct)]}))
+const variants={baseline:'原始轨迹',self:'回放本软件姿态 · 自检',axis:'仅参考姿态',normal:'仅参考法向力向量',axis_normal:'参考姿态与法向力',axis_normal_air:'再加入参考相对空气速度'};
+tab('replaytable',['回放条件','01 位置差 m','01 速度差 m/s','03 位置差 m','03 速度差 m/s'],Object.entries(variants).map(([key,l])=>[l,...cases.slice(0,2).flatMap(id=>{let row=d.replay.find(v=>v.id==id&&v.variant==key);return [fmt(row.along_m,3),fmt(row.dv_along_m_s,3)]})]));
+tab('fall',['工况','参考漂移 m','软件漂移 m','同状态差 m','时长影响 m','相对运动差 m'],cases.map(id=>{let row=d.recovery.find(x=>x.id==id);return [nameOf(id),...['or_drift_m','app_drift_m','delta_m','wind_duration_m','relative_motion_m'].map(k=>fmt(row[k],3))]}));
+tab('powertable',['拟合','指数','指数 95% 区间','−10% 交点','交点 95% 区间','超差数'],['baseline','cross'].map((k,i)=>{let a=d.metrics.crossflow[k];return [i?'横流':'基线',fmt(a.power),pair(a.ci95),fmt(a.negative10_deg)+'°',pair(a.negative10_ci95)+'°',a.above_10+'/200']}));
+tab('crossstats',['分组','组数','基线中位 %','横流中位 %','基线 P95 %','横流 P95 %','改善数','变差 >1 百分点'],d.summary.map(v=>[v.group=='all'?'全部有风':v.group=='below10'?'攻角 <10°':v.group+' m',v.n,...['base_median','cross_median','base_p95','cross_p95'].map(k=>fmt(v[k])),v.improved,v.worse_1pp]));
+tab('auctable',['样本','单攻角 AUC','v3 AUC','v3 减单攻角','配对 95% 区间'],Object.values(d.metrics.auc).map(a=>[a.n+' 组',fmt(a.angle.auc,4),fmt(a.v3.auc,4),fmt(a.v3_minus_angle.delta,4),pair(a.v3_minus_angle.ci95,4)]));
+</script></html>

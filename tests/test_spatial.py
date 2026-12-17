@@ -42,7 +42,7 @@ class SpatialTests(unittest.TestCase):
 
     def test_deployment_modes_and_recovery_absence(self):
         p = default_project()
-        p['recovery'].update(mode='altitude', deploy_altitude_m=80)
+        p['recovery'].update(mode='altitude', deploy_altitude_m=80, delay_s=0.)
         result = self.solve(p)
         self.assertAlmostEqual(result['deployment_altitude_m'], 80, places=5)
         p['recovery']['mode'] = 'none'

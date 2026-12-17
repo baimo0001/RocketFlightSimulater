@@ -44,7 +44,7 @@ def load_tables():
     return tables
 
 
-def simulate(tables, enabled):
+def simulate(tables, enabled, archived=False, wind=None, lag=1.):
     project = default_project()
     project['name'] = 'Valetudo 2019 (retrospective summary only)'
     project['attitude']['mode'] = 'B'
@@ -73,7 +73,8 @@ def simulate(tables, enabled):
     project['launch'].update(altitude_m=668., rail_length_m=5.7-(.224+1.024),
                              rail_tilt_deg=90.-84.7, rail_azimuth_deg=53.)
     project['wind'].update(mode='constant', speed_m_s=0., gust_enabled=False)
-    project['recovery'].update(mode='apogee', delay_s=1., inflation_time_s=0.,
+    if wind is not None:project['wind'].update(wind)
+    project['recovery'].update(mode='apogee', delay_s=lag, inflation_time_s=0.,
                                area_m2=.349*1.3, drag_coefficient=1.)
     validate_project(project)
     motor = build_motor(project)
@@ -91,12 +92,18 @@ def simulate(tables, enabled):
     # Override this fixture's axial drag only. No production class is patched.
     base = aero.base if enabled else aero
     base.coefficients = MethodType(coefficients, base)
+    if archived:
+        # Preserve the published v2 replay with its linear normal law.
+        class ArchivedProvider:
+            def __init__(self,base):self.provider=base
+            def __getattr__(self,name):return getattr(self.provider,name)
+        aero=ArchivedProvider(aero)
     models = replace(build_models(project), mass=mass, aerodynamics=aero)
-    flight = integrate_flight(project, motor, models=models, retain_samples=False)
+    flight = integrate_flight(project, motor,models=models,environment={'archived_v2':archived},retain_samples=False)
     if flight['status'] != 'landed':
         raise ValueError(f"Valetudo replay incomplete: {flight['status']}")
     summary = flight['summary']
-    features = {**summary, 'wind_m_s': 0., 'rail_length_m': project['launch']['rail_length_m']}
+    features = {**summary, 'wind_m_s': project['wind']['speed_m_s'], 'rail_length_m': project['launch']['rail_length_m']}
     return dict(model='crossflow' if enabled else 'legacy', apogee_m=summary['apogee_m'],
                 distance_m=math.hypot(flight['east_m'], flight['north_m']),
                 features={k: features[k] for k in FEATURES},
@@ -106,7 +113,7 @@ def simulate(tables, enabled):
 
 def replay():
     tables = load_tables()
-    rows = [simulate(tables, enabled) for enabled in (False, True)]
+    rows = [simulate(tables, enabled,archived=True) for enabled in (False, True)]
     # Kept separate from model inputs. Rounded recovery summary, not a track.
     reference = dict(apogee_m=860., distance_m=350.9, east_west_m=350., north_south_m=25.)
     for row in rows:

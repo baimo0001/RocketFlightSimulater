@@ -61,7 +61,7 @@ class FlightTests(unittest.TestCase):
 
     def test_altitude_trigger_only_on_descent_and_step_convergence(self):
         p = default_project()
-        p['recovery'].update(mode='altitude', deploy_altitude_m=30)
+        p['recovery'].update(mode='altitude', deploy_altitude_m=30, delay_s=0.)
         f = run_project(p)['flight']
         e = next(e for e in f['events'] if e['event'] == 'deployment')
         self.assertAlmostEqual(e['altitude_m'], 30, places=5)

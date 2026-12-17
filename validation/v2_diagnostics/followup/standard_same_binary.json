@@ -1,0 +1,18 @@
+{
+  "post_hoc": true,
+  "n": 1000,
+  "original_rows_outside": 0,
+  "exact_rows": 1000,
+  "revised_pass": true,
+  "maximum": {
+    "horizontal_m": 0.0,
+    "apogee_m": 0.0,
+    "time_s": 0.0
+  },
+  "violations": [],
+  "same_build_exact": true,
+  "same_build_rows": 1000,
+  "first_sha256": "fb37da9dfc6fb3e417a69442ac9aa6642f8a2bde975f3958d7978670b0881e1f",
+  "second_sha256": "fb37da9dfc6fb3e417a69442ac9aa6642f8a2bde975f3958d7978670b0881e1f",
+  "reference_sha256": "fb37da9dfc6fb3e417a69442ac9aa6642f8a2bde975f3958d7978670b0881e1f"
+}

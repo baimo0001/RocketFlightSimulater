@@ -1,0 +1,11 @@
+{
+  "os": "macOS-27.2.1-x86_64-i386-64bit",
+  "seed": 2026121608,
+  "attempted": 1000,
+  "errors": [],
+  "distinct": 1000,
+  "counts": {
+    "truncated": 44,
+    "landed": 956
+  }
+}

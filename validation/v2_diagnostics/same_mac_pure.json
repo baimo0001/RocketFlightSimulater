@@ -1,0 +1,13 @@
+{
+  "post_hoc": true,
+  "n": 1000,
+  "original_rows_outside": 69,
+  "exact_rows": 229,
+  "revised_pass": true,
+  "maximum": {
+    "horizontal_m": 0.0002523275117701099,
+    "apogee_m": 8.294421860455259e-06,
+    "time_s": 1.8671841530704114e-06
+  },
+  "violations": []
+}

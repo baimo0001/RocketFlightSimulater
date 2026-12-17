@@ -1,0 +1,168 @@
+{
+  "version": 3,
+  "development_sha256": "ff9be488b61d8a8793bb6f66cf043e8b9901a9c69e5879776698457edcd035ff",
+  "models": {
+    "apogee_5": {
+      "intercept": -2.1768671833833118,
+      "weights": {
+        "rail_exit_alpha_deg": 0.6937431053795505,
+        "max_alpha_deg": 0.45377774330458015,
+        "alpha_over_10_duration_s": 0.0,
+        "alpha_over_20_duration_s": 0.0,
+        "lateral_impulse_proxy_pa_s": 1.2336380537629634,
+        "rail_exit_speed_m_s": 0.0,
+        "rail_exit_wind_speed_ratio": 0.6658173675363295,
+        "free_minimum_static_margin_cal": 0.4194878209713764,
+        "negative_margin_exposure_cal_pa_s": 0.0,
+        "cross_height_delta": 1.7357494139475265,
+        "cross_position_delta": 0.8368717311274014,
+        "attitude_height_delta": 2.182799423432499,
+        "attitude_position_delta": 0.0
+      },
+      "means": {
+        "rail_exit_alpha_deg": 3.188020163305635,
+        "max_alpha_deg": 3.6111763252506743,
+        "alpha_over_10_duration_s": 0.3545134905226199,
+        "alpha_over_20_duration_s": 0.20567403701841888,
+        "lateral_impulse_proxy_pa_s": 4.040589778536051,
+        "rail_exit_speed_m_s": -2.585247350965874,
+        "rail_exit_wind_speed_ratio": 0.42730240793382845,
+        "free_minimum_static_margin_cal": -1.7110833333333337,
+        "negative_margin_exposure_cal_pa_s": 0.0,
+        "cross_height_delta": 0.0522482689373435,
+        "cross_position_delta": 0.21373354453740856,
+        "attitude_height_delta": 0.06229391124613866,
+        "attitude_position_delta": 0.2663640218535185
+      },
+      "scales": {
+        "rail_exit_alpha_deg": 0.5914976622341603,
+        "max_alpha_deg": 0.5309793357030568,
+        "alpha_over_10_duration_s": 0.262496263718295,
+        "alpha_over_20_duration_s": 0.22314303748049216,
+        "lateral_impulse_proxy_pa_s": 0.5115716419990167,
+        "rail_exit_speed_m_s": 0.3684765305475476,
+        "rail_exit_wind_speed_ratio": 0.2384150077737239,
+        "free_minimum_static_margin_cal": 0.3521066658935422,
+        "negative_margin_exposure_cal_pa_s": 1.0,
+        "cross_height_delta": 0.08945771846795163,
+        "cross_position_delta": 0.21455966155566053,
+        "attitude_height_delta": 0.06598971494046128,
+        "attitude_position_delta": 0.17663938741613727
+      },
+      "slope": 1.0296866120972663,
+      "offset": 0.08612225980247601,
+      "notice": 0.40032719363442487,
+      "exceeded": 0.40032719363442487,
+      "recall95_cut": 0.4525324837634146
+    },
+    "landing_10": {
+      "intercept": 2.3547389281084095,
+      "weights": {
+        "rail_exit_alpha_deg": 0.6976778672906081,
+        "max_alpha_deg": 0.18487067330341986,
+        "alpha_over_10_duration_s": 0.0,
+        "alpha_over_20_duration_s": 0.0,
+        "lateral_impulse_proxy_pa_s": 1.1029372378385183,
+        "rail_exit_speed_m_s": 0.0,
+        "rail_exit_wind_speed_ratio": 0.6714474682245164,
+        "free_minimum_static_margin_cal": 0.49826392180467927,
+        "negative_margin_exposure_cal_pa_s": 0.0,
+        "cross_height_delta": 1.2419987998468294,
+        "cross_position_delta": 4.380518514212173,
+        "attitude_height_delta": 0.40885886658768616,
+        "attitude_position_delta": 0.9604372789179273
+      },
+      "means": {
+        "rail_exit_alpha_deg": 3.188020163305635,
+        "max_alpha_deg": 3.6111763252506743,
+        "alpha_over_10_duration_s": 0.3545134905226199,
+        "alpha_over_20_duration_s": 0.20567403701841888,
+        "lateral_impulse_proxy_pa_s": 4.040589778536051,
+        "rail_exit_speed_m_s": -2.585247350965874,
+        "rail_exit_wind_speed_ratio": 0.42730240793382845,
+        "free_minimum_static_margin_cal": -1.7110833333333337,
+        "negative_margin_exposure_cal_pa_s": 0.0,
+        "cross_height_delta": 0.0522482689373435,
+        "cross_position_delta": 0.21373354453740856,
+        "attitude_height_delta": 0.06229391124613866,
+        "attitude_position_delta": 0.2663640218535185
+      },
+      "scales": {
+        "rail_exit_alpha_deg": 0.5914976622341603,
+        "max_alpha_deg": 0.5309793357030568,
+        "alpha_over_10_duration_s": 0.262496263718295,
+        "alpha_over_20_duration_s": 0.22314303748049216,
+        "lateral_impulse_proxy_pa_s": 0.5115716419990167,
+        "rail_exit_speed_m_s": 0.3684765305475476,
+        "rail_exit_wind_speed_ratio": 0.2384150077737239,
+        "free_minimum_static_margin_cal": 0.3521066658935422,
+        "negative_margin_exposure_cal_pa_s": 1.0,
+        "cross_height_delta": 0.08945771846795163,
+        "cross_position_delta": 0.21455966155566053,
+        "attitude_height_delta": 0.06598971494046128,
+        "attitude_position_delta": 0.17663938741613727
+      },
+      "slope": 1.2618798118571621,
+      "offset": 0.010827106190146374,
+      "notice": 0.17062004010083018,
+      "exceeded": 0.28085198655603644,
+      "recall95_cut": 0.46509530644790165
+    }
+  },
+  "bounds": {
+    "rail_exit_alpha_deg": [
+      3.4,
+      64.3
+    ],
+    "max_alpha_deg": [
+      11.3,
+      167.1
+    ],
+    "alpha_over_10_duration_s": [
+      0.02372289,
+      1.59492533
+    ],
+    "alpha_over_20_duration_s": [
+      0.0,
+      1.17320984
+    ],
+    "lateral_impulse_proxy_pa_s": [
+      11.10269171,
+      182.41986798
+    ],
+    "rail_exit_speed_m_s": [
+      6.46978954,
+      21.11545815
+    ],
+    "rail_exit_wind_speed_ratio": [
+      0.06021477,
+      2.02157692
+    ],
+    "free_minimum_static_margin_cal": [
+      1.08,
+      2.35
+    ],
+    "negative_margin_exposure_cal_pa_s": [
+      0.0,
+      0.0
+    ],
+    "cross_height_delta": [
+      6.1e-06,
+      0.92562453
+    ],
+    "cross_position_delta": [
+      0.01040442,
+      4.26417253
+    ],
+    "attitude_height_delta": [
+      6.523e-05,
+      0.4039454
+    ],
+    "attitude_position_delta": [
+      0.00405818,
+      2.1032872
+    ]
+  },
+  "method": "monotone logistic, grouped Platt calibration, nested leave-one-configuration-out",
+  "sha256": "fb722a0e3a8f69e1229d454de60fed6741eb7efd75d2ba84d86bb920b2843a43"
+}

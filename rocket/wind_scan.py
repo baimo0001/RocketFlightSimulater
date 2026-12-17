@@ -9,7 +9,7 @@ from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
 from pathlib import Path
 from .project import ProjectError, validate_project, without_source_fields
 from .motor import build_motor
-from .kernel import integrate_flight
+from .cancellable import integrate_flight
 
 _WORKER_PROJECT = None
 _WORKER_MOTOR = None
@@ -26,7 +26,9 @@ def _initialize(project, cancel):
 def _flight(project, motor, speed, cancel=None):
     case = copy.deepcopy(project)
     case['wind'].update(speed_m_s=float(speed), gust_enabled=False)
-    flight = integrate_flight(case, motor, cancel=cancel, retain_samples=False)
+    from .model_sensitivity import annotate
+    flight = integrate_flight(case, motor, {'skip_risk':True}, cancel=cancel, retain_samples=False)
+    annotate(flight,reason='disabled')
     return dict(wind_m_s=float(speed), distance_m=math.hypot(flight['east_m'], flight['north_m'])
                 if flight['east_m'] is not None else None,
                 status=flight['status'], passed=bool(flight['assessment']['overall_pass'] and flight['status']=='landed'),
@@ -149,7 +151,8 @@ def make_scan_figure(result):
 
 
 def scan_lines(result):
-    lines=[result['reason'],result['project']['site_rules']['notice'],
+    from .launch_rules import display_notice
+    lines=[result['reason'],display_notice(result['project']['site_rules']['notice']),
            f"姿态档位 {result['settings']['attitude_mode']}，阵风关闭"]
     for key,label in [('apogee_m','最高点'),('distance_m','落点距离'),('max_alpha_deg','最大攻角')]:
         check=result['monotonicity'][key]

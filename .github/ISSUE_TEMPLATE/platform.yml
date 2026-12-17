@@ -1,0 +1,18 @@
+name: 平台自检
+description: 提交 RocketFlightSimulator 离线平台对照结果
+title: "[平台自检] "
+body:
+  - type: markdown
+    attributes:
+      value: 请粘贴完整自检输出，提交前检查是否含有私人路径或标识。无需上传用户项目或整机日志。
+  - type: textarea
+    id: output
+    attributes:
+      label: 自检输出
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 安装包来源或其他现象

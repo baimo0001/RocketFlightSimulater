@@ -1,0 +1,24 @@
+{
+  "host": "macOS-27.2.1-arm64-arm-64bit",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "command": "CFLAGS=-ffp-contract=off ARCHFLAGS=\"-arch <arch>\" python tools/build_native.py build_ext --inplace --force",
+  "cython": "3.0.12",
+  "builds": {
+    "arm64": {
+      "compiler": "/Library/Developer/CommandLineTools/usr/bin/clang -ffp-contract=off -arch arm64 -I… -I… -c build/cython/rocket/_point.c -o build/temp.macosx-11.0-arm64-cpython-312/build/cython/rocket/_point.o -ffp-contract=off",
+      "native_extension": "dedaec7b562965262c3df75f8f1955cdc78ec49286354938ac63117bfe30baf5",
+      "used_gust": 0,
+      "python": "3.12.11",
+      "numpy": "1.26.4",
+      "scipy": "1.14.1"
+    },
+    "x86_64": {
+      "compiler": "/Library/Developer/CommandLineTools/usr/bin/clang -ffp-contract=off -arch x86_64 -I… -c build/cython/rocket/_point.c -o build/temp.macosx-10.15-x86_64-cpython-312/build/cython/rocket/_point.o -ffp-contract=off",
+      "native_extension": "78991f4c68972066fe6864e85d358bb0c492c98689b3b21049563da026917df6",
+      "used_gust": 0,
+      "python": "3.12.11",
+      "numpy": "1.26.4",
+      "scipy": "1.14.1"
+    }
+  }
+}

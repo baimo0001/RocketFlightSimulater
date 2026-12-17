@@ -1,0 +1,145 @@
+{
+  "seed": 20261213,
+  "noise": [
+    {
+      "sigma_m": 0.02,
+      "projection_bias_m": -0.00767107830759528,
+      "mean_estimate_m": 0.02048022207750445,
+      "relative_bias": 0.024011103875222428,
+      "hits": 465,
+      "trials": 500,
+      "coverage": 0.93,
+      "wilson95": [
+        0.9042028101480832,
+        0.949240257054982
+      ],
+      "accepted": true
+    },
+    {
+      "sigma_m": 0.08,
+      "projection_bias_m": -0.00767107830759528,
+      "mean_estimate_m": 0.08163808382628039,
+      "relative_bias": 0.020476047828504873,
+      "hits": 468,
+      "trials": 500,
+      "coverage": 0.936,
+      "wilson95": [
+        0.911047591162316,
+        0.9543039839552107
+      ],
+      "accepted": true
+    },
+    {
+      "sigma_m": 0.3,
+      "projection_bias_m": -0.00767107830759528,
+      "mean_estimate_m": 0.30697447213311546,
+      "relative_bias": 0.023248240443718204,
+      "hits": 478,
+      "trials": 500,
+      "coverage": 0.956,
+      "wilson95": [
+        0.9342805571276716,
+        0.9707660443713928
+      ],
+      "accepted": true
+    },
+    {
+      "sigma_m": 1.0,
+      "projection_bias_m": -0.00767107830759528,
+      "mean_estimate_m": 1.0245781975919694,
+      "relative_bias": 0.024578197591969442,
+      "hits": 469,
+      "trials": 500,
+      "coverage": 0.938,
+      "wilson95": [
+        0.9133402868983618,
+        0.9559807908573184
+      ],
+      "accepted": true
+    }
+  ],
+  "parabolic_control": [
+    {
+      "sigma_m": 0.02,
+      "projection_bias_m": 0.0,
+      "mean_estimate_m": 0.020350692680882604,
+      "relative_bias": 0.01753463404413025,
+      "hits": 473,
+      "trials": 500,
+      "coverage": 0.946,
+      "wilson95": [
+        0.9225734384893529,
+        0.9626256498189425
+      ],
+      "accepted": true
+    },
+    {
+      "sigma_m": 0.08,
+      "projection_bias_m": 0.0,
+      "mean_estimate_m": 0.08130636669837618,
+      "relative_bias": 0.01632958372970217,
+      "hits": 488,
+      "trials": 500,
+      "coverage": 0.976,
+      "wilson95": [
+        0.9585229425360993,
+        0.986218685344503
+      ],
+      "accepted": false
+    },
+    {
+      "sigma_m": 0.3,
+      "projection_bias_m": 0.0,
+      "mean_estimate_m": 0.3050471256642656,
+      "relative_bias": 0.016823752214218723,
+      "hits": 470,
+      "trials": 500,
+      "coverage": 0.94,
+      "wilson95": [
+        0.9156389368747802,
+        0.9576516435190539
+      ],
+      "accepted": true
+    },
+    {
+      "sigma_m": 1.0,
+      "projection_bias_m": 0.0,
+      "mean_estimate_m": 1.0174345147447081,
+      "relative_bias": 0.01743451474470814,
+      "hits": 470,
+      "trials": 500,
+      "coverage": 0.94,
+      "wilson95": [
+        0.9156389368747802,
+        0.9576516435190539
+      ],
+      "accepted": true
+    }
+  ],
+  "ellipse": {
+    "loo": {
+      "coverage": 0.9650688171386719,
+      "se": 0.0004347061869701788,
+      "repetitions": 4096,
+      "fit_n": 48,
+      "test_n": 512,
+      "accepted": false
+    },
+    "gaussian": {
+      "coverage": 0.9498229026794434,
+      "se": 0.0003864168450210906,
+      "repetitions": 4096,
+      "fit_n": 48,
+      "test_n": 512,
+      "accepted": true
+    },
+    "split": {
+      "coverage": 0.9497194290161133,
+      "se": 0.0005489173166989937,
+      "repetitions": 4096,
+      "fit_n": 48,
+      "test_n": 512,
+      "accepted": true
+    }
+  }
+}

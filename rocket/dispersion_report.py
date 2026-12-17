@@ -6,6 +6,7 @@ import html
 import json
 from math import asin, atan2, cos, degrees, hypot, log10, radians, sin, tau
 from pathlib import Path
+from .error_warnings import EXPERIMENTAL_NOTICE
 from . import APP_NAME
 import re
 from xml.etree import ElementTree
@@ -14,6 +15,7 @@ import numpy as np
 
 from .dispersion_stats import valid_landings, numerical_landings, summarize_trials
 from .report import _figure_class
+from .notice_rates import CHANNELS, table_rows, csv_rows, from_landings
 
 
 PLOT_TITLES = {
@@ -29,7 +31,7 @@ STATISTICS_NOTE = (
     "有效统计仅包含已落地且未触发本次场地档案有效性规则的样本；同时检查正静裕度和大气范围。"
     "发射条件筛查提示另行计数；数值落地不等于模型有效。"
     "有效样本椭圆是筛选后的条件统计，排除越界点可能缩小范围；同时报告全部数值落点的范围和椭圆。"
-    "两类95%椭圆都只描述本次样本，不能用作实际安全边界；失败、未落地或未完成试验没有可统计的落点。"
+    "默认椭圆使用拆分保形法估计 95% 预测区域。固定样本数且样本可交换时有边际覆盖保证，自动停止时不作保证。样本不足或退化时仅描述本次样本。不能用作实际安全边界。失败、未落地或未完成试验没有可统计的落点。"
     "风险区为用户指定的圆，分别以有效落点数和全部数值落点数为分母，不代表对水域、道路或人群的识别。"
     "Spearman 秩相关量化关联程度，无法据此确定因果关系或方差贡献。"
 )
@@ -49,7 +51,7 @@ pre{overflow:auto;background:#f3f7f8;padding:16px}a{color:#087f8c}
 _INPUT_COLUMNS = (
     "wind_speed_m_s", "wind_direction_deg", "wind_east_m_s", "wind_north_m_s",
     "thrust_factor", "mass_factor", "density_factor", "tilt_east_deg", "tilt_north_deg",
-    'wind_shear_exponent','gust_sigma_m_s','gust_seed','temperature_offset_k','cg_shift_m',
+    'wind_shear_exponent','gust_sigma_m_s','gust_seed','aero_damping','temperature_offset_k','cg_shift_m',
     'cd_factor','deployment_delay_offset_s','parachute_factor','thrust_tilt_east_deg','thrust_tilt_north_deg',
 )
 _TRIAL_COLUMNS = (
@@ -64,6 +66,10 @@ _TRIAL_COLUMNS = (
     'main_deployment_speed_m_s','main_deployment_airspeed_m_s','main_deployment_flight_path_angle_deg',
     'deployment_apogee_offset_s',
     'alpha_over_5_duration_s','lateral_impulse_proxy_pa_s',
+    'alpha_over_10_duration_s','alpha_over_20_duration_s','negative_margin_exposure_cal_pa_s',
+    'free_minimum_static_margin_cal','max_q_static_margin_cal','burnout_static_margin_cal',
+    'error_risk','calibration_state','model_sensitivity','profile_height_pct','profile_distance_m',
+    'profile_limit_m','damping_height_pct','damping_distance_m','damping_limit_m',
     'alpha_over_5_all_duration_s','lateral_impulse_proxy_all_pa_s',
     'model_flags','launch_flags','scope_flags','error_flags',
 )
@@ -84,8 +90,15 @@ def _scatter(ax, result, landed):
     axis_unit = 10.0 ** int(log10(extent)) if extent > 1e100 else 1.0
     unit_label = "m" if axis_unit == 1.0 else f"{axis_unit:.0e} m"
     if landed:
-        ax.scatter([row["east_m"] / axis_unit for row in landed], [row["north_m"] / axis_unit for row in landed],
-                   s=12, alpha=0.6, color=_COLOR, label=f"有效落点（{len(landed)}）")
+        for state,color,label in [('low',_COLOR,'低敏感度'),('high','#c1660a','高敏感度'),('unassessed','#6e7685','未评估')]:
+            subset=[r for r in landed if (r.get('assessment') or {}).get('error_risk','unassessed')==state]
+            if subset:
+                ax.scatter([row["east_m"]/axis_unit for row in subset],[row["north_m"]/axis_unit for row in subset],
+                           s=15,alpha=.68,color=color,label=f'{label}（{len(subset)}）')
+        extrapolated=[r for r in landed if (r.get('assessment') or {}).get('calibration_state')=='outside']
+        if extrapolated:
+            ax.scatter([r['east_m']/axis_unit for r in extrapolated],[r['north_m']/axis_unit for r in extrapolated],
+                       s=34,facecolors='none',edgecolors='#7d4292',label='超出标定范围')
     else:
         _empty(ax, "没有有效落点")
     diagnostic=[r for r in numerical_landings(result['trials']) if not r['valid']]
@@ -95,12 +108,12 @@ def _scatter(ax, result, landed):
     ax.scatter(0, 0, marker="^", s=55, zorder=4, color="#243c51", label="发射点")
     for ellipse, color, style, name in (
             (summary['all_landings']['ellipse'], '#b53333', '--', '全部数值落点'),
-            (summary['ellipse'], _ACCENT, '-', '有效样本（条件统计）')):
+            (summary['low_risk']['ellipse'], _COLOR, '-', '低敏感度子集')):
         if not ellipse:
             continue
         east, north, major, minor = (ellipse[key] / axis_unit for key in
                                      ("center_east_m", "center_north_m", "semi_major_m", "semi_minor_m"))
-        label = f"{name} 95%椭圆（{ellipse['coverage']:.1%}）"
+        label = f"{name} {'95% 预测估计' if ellipse.get('predictive') else '描述椭圆'}（样本内 {ellipse['coverage']:.1%}）"
         if ellipse["rank"] == 2:
             ax.add_patch(Ellipse((east, north), 2 * major, 2 * minor, angle=ellipse["angle_deg"],
                                  facecolor="none", edgecolor=color, linestyle=style, linewidth=1.6, label=label))
@@ -193,7 +206,7 @@ def _display(value, format_spec=".4g"):
 
 def _with_population(result):
     summary=result['summary']
-    return summary if 'all_landings' in summary else summarize_trials(result['trials'],result['config'])
+    return summary if 'low_risk' in summary else summarize_trials(result['trials'],result['config'])
 
 
 def _table(headers, rows):
@@ -202,6 +215,22 @@ def _table(headers, rows):
 
     return ("<table><thead>" + cells("th", headers) + "</thead><tbody>"
             + "".join(cells("td", row) for row in rows) + "</tbody></table>")
+
+
+def _notice_rates(result):
+    return result['summary'].get('model_notice_rates') or from_landings(numerical_landings(result['trials']))
+
+
+def _notices_html(result):
+    rates=_notice_rates(result)
+    if not any(rates[0][k]['assessed'] for k in CHANNELS):
+        return '<p>模型敏感度出现率未评估。需开启逐次比较并取得完整的配对结果。</p>'
+    return ('<h3>按离轨攻角分组的模型敏感度提示</h3>'
+            '<p>单元格为提示数 / 该项已评估数（出现率）。按主计算的离轨攻角分组，'
+            '区间含下限。模式比较标准与兼容计算，阻尼比较当前模式的两种气动阻尼。'
+            '任一提示每次最多计一次。未评估不计入分母。出现率不代表实飞超差概率。</p>'
+            '<div style="overflow-x:auto">'+_table(('离轨攻角','数值落地',*CHANNELS.values()),
+                                                  table_rows(rates))+'</div>')
 
 
 def _summary_html(result):
@@ -215,6 +244,30 @@ def _summary_html(result):
           counts["failed"], counts["non_landed"], counts["invalid_model"])],
     )
     output = f"<h2>试验状态</h2><p>{completed_title} · 随机种子 {result['config']['seed']}</p>{count_table}"
+    from .compatibility import LABELS
+    model=result.get('project',{}).get('attitude',{}).get('physics','standard')
+    output+='<p>物理模型 · '+LABELS.get(model,'未知')+'</p>'
+    if summary.get('damping_groups'):
+        output+='<p>仅气动阻尼按等概率独立抽样。两组中心差包含抽样波动，权重未经实飞标定。</p>'
+        output+=_table(('气动阻尼','落地样本','东向均值 / m','北向均值 / m'),
+                       [(label,g['count'],_display(g['east_m']),_display(g['north_m']))
+                        for key,label in [('linear','线性'),('reference','参考')]
+                        for g in [summary['damping_groups'][key]]])
+    layers=summary['layers']
+    risk=layers['error_risk']
+    calibration=layers['calibration']
+    low=summary['low_risk']
+    output+=_table(('数值落地','适用范围内','模型敏感度（低 / 高 / 未评估）','标定范围（内 / 外 / 未评估）'),
+                   [(layers['numerical'],layers['in_scope'],
+                     f"{risk['low']} / {risk['high']} / {risk['unassessed']}",
+                     f"{calibration['inside']} / {calibration['outside']} / {calibration['unassessed']}")])
+    output+='<p>模型敏感度与标定统计以全部数值落点为分母。高敏感度和标定外推仅作标注，未评估不计入低敏感度。</p>'
+    if low['ellipse']:
+        e=low['ellipse']
+        output+=f"<p>低敏感度子集椭圆（{low['count']} 组） 半长轴 {e['semi_major_m']:.3g} m，半短轴 {e['semi_minor_m']:.3g} m，样本内覆盖 {e['coverage']:.1%}。{'拆分保形估计' if e['predictive'] else '仅作描述'}。</p>"
+    else:
+        output+='<p>低敏感度子集为空，无法估计该子集椭圆。</p>'
+    output+=_notices_html(result)
     all_landings, selection = summary['all_landings'], summary['selection']
     output += (f"<p class='selection'>有效样本比例 {_display(selection['valid_fraction_completed'], '.1%')}"
                f"（{counts['valid_landings']}/{counts['completed']} 次已完成）；"
@@ -231,7 +284,7 @@ def _summary_html(result):
               _display(all_landings['max_distance_m']),_display(all_landings['radius95_m']))])
         full=all_landings['ellipse']
         output += (f"<p>全部数值落点95%椭圆：半长轴 {full['semi_major_m']:.4g} m，半短轴 {full['semi_minor_m']:.4g} m，"
-                   f"实际覆盖 {full['coverage']:.1%}；100%范围采用上表坐标极值。</p>")
+                   f"样本内覆盖 {full['coverage']:.1%}（{'拆分保形估计' if full.get('predictive') else '仅描述'}）。100% 范围采用上表坐标极值。</p>")
     else:
         output += '<p>没有取得数值落点，不能给出范围。</p>'
     if summary.get('validity'):
@@ -244,7 +297,7 @@ def _summary_html(result):
             f"（{ellipse['center_east_m']:.4g}，{ellipse['center_north_m']:.4g}）m。"
             f"最远落点：{summary['max_distance_m']:.4g} m。"
             f"离发射点的 95% 样本半径：{summary['radius95_m']:.4g} m。</p>"
-            f"<p>95% 样本覆盖椭圆实际覆盖率：{ellipse['coverage']:.1%}。"
+            f"<p>椭圆样本内覆盖 {ellipse['coverage']:.1%}（{'拆分保形估计' if ellipse.get('predictive') else '仅描述'}）。"
             f"长半轴 {ellipse['semi_major_m']:.4g} m，短半轴 {ellipse['semi_minor_m']:.4g} m，"
             f"由正东逆时针旋转 {ellipse['angle_deg']:.4g}°。</p>"
         )
@@ -285,12 +338,12 @@ def _report_html(result, geographic):
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{name} · 落点散布 · {APP_NAME}</title><style>{_STYLES}</style></head><body>
-<h1>{name} · 落点散布</h1>
+<h1>{name} · 落点散布</h1><p>{'A 档落点不可靠。' if result['config'].get('attitude_mode')=='A' else ''}{EXPERIMENTAL_NOTICE}</p>
 <p>{APP_NAME} 版本 {html.escape(result['version'])} · {html.escape(result['created_at'])}</p>
 <p>{html.escape(project.get('notes', ''))}</p><p>{MODEL_NOTE}</p><p>{STATISTICS_NOTE}</p>
 {_summary_html(result)}
 {plots}
-<h2>数据文件</h2><p><a href="trials.csv">逐次试验 CSV</a> · <a href="result.json">完整结果 JSON</a>{maps}</p>
+<h2>数据文件</h2><p><a href="trials.csv">逐次试验 CSV</a> · <a href="model_sensitivity_by_angle.csv">分层提示率 CSV</a> · <a href="result.json">完整结果 JSON</a>{maps}</p>
 <details><summary>本次输入</summary><pre>{config}</pre></details>
 </body></html>"""
 
@@ -361,7 +414,8 @@ def _geographic_features(result):
                   row["east_m"], row["north_m"], index=row["index"],valid=row['valid'])
     summary=_with_population(result)
     for ellipse, kind, name in ((summary['ellipse'],'ellipse','有效样本95%椭圆（条件统计）'),
-                               (summary['all_landings']['ellipse'],'all_ellipse','全部数值落点95%椭圆')):
+                               (summary['all_landings']['ellipse'],'all_ellipse','全部数值落点95%椭圆'),
+                               (summary['low_risk']['ellipse'],'low_risk_ellipse','低敏感度子集椭圆')):
         if not ellipse:continue
         east, north = ellipse["center_east_m"], ellipse["center_north_m"]
         if kind=='ellipse':add_point("有效落点质心", "center", east, north)
@@ -544,8 +598,12 @@ def export_dispersion(result, directory):
         writer = csv.writer(stream)
         writer.writerow(_TRIAL_COLUMNS + _INPUT_COLUMNS)
         for row in result["trials"]:
-            values = [row.get(key) for key in _TRIAL_COLUMNS] + [row["inputs"].get(key) for key in _INPUT_COLUMNS]
+            fields={**(row.get('assessment') or {}),**row}
+            values = [fields.get(key) for key in _TRIAL_COLUMNS] + [row["inputs"].get(key) for key in _INPUT_COLUMNS]
             writer.writerow([_csv_cell(value) for value in values])
+
+    with (out / "model_sensitivity_by_angle.csv").open("w",encoding="utf-8-sig",newline="") as stream:
+        csv.writer(stream).writerows(csv_rows(_notice_rates(result)))
 
     for kind in PLOT_TITLES:
         fig = make_figure(result, kind)

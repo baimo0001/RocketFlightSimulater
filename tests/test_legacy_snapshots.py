@@ -15,7 +15,12 @@ class LegacySnapshotTests(unittest.TestCase):
         for case in snapshot['cases']:
             for project_key, expected_key in [('project','expected'),('fine_project','fine_expected')]:
                 with self.subTest(case=case['name'],settings=project_key):
-                    result=run_project(case[project_key])
+                    project=case[project_key]
+                    if case['name']=='下降30m开伞':
+                        # v1.3 ignored the stored 0.5 s. Replay its actual zero-delay law.
+                        self.assertEqual(project['recovery']['delay_s'],.5)
+                        project={**project,'recovery':dict(project['recovery'],delay_s=0.)}
+                    result=run_project(project)
                     expected=case[expected_key]
                     flight=result['flight']
                     self.assertEqual(flight['status'],expected['status'])

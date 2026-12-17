@@ -1,0 +1,240 @@
+{
+  "latitude": 32.977547,
+  "longitude": -106.875,
+  "utc_offset_seconds": 0,
+  "timezone": "GMT",
+  "timezone_abbreviation": "GMT",
+  "elevation": 1401.0,
+  "hourly_units": {
+    "time": "iso8601",
+    "surface_pressure": "hPa",
+    "temperature_2m": "°C",
+    "wind_speed_10m": "m/s",
+    "wind_direction_10m": "°",
+    "temperature_950hPa": "°C",
+    "geopotential_height_950hPa": "m",
+    "wind_speed_950hPa": "m/s",
+    "wind_direction_950hPa": "°",
+    "temperature_925hPa": "°C",
+    "geopotential_height_925hPa": "m",
+    "wind_speed_925hPa": "m/s",
+    "wind_direction_925hPa": "°",
+    "temperature_900hPa": "°C",
+    "geopotential_height_900hPa": "m",
+    "wind_speed_900hPa": "m/s",
+    "wind_direction_900hPa": "°",
+    "temperature_850hPa": "°C",
+    "geopotential_height_850hPa": "m",
+    "wind_speed_850hPa": "m/s",
+    "wind_direction_850hPa": "°",
+    "temperature_800hPa": "°C",
+    "geopotential_height_800hPa": "m",
+    "wind_speed_800hPa": "m/s",
+    "wind_direction_800hPa": "°",
+    "temperature_700hPa": "°C",
+    "geopotential_height_700hPa": "m",
+    "wind_speed_700hPa": "m/s",
+    "wind_direction_700hPa": "°",
+    "temperature_600hPa": "°C",
+    "geopotential_height_600hPa": "m",
+    "wind_speed_600hPa": "m/s",
+    "wind_direction_600hPa": "°",
+    "temperature_500hPa": "°C",
+    "geopotential_height_500hPa": "m",
+    "wind_speed_500hPa": "m/s",
+    "wind_direction_500hPa": "°",
+    "temperature_400hPa": "°C",
+    "geopotential_height_400hPa": "m",
+    "wind_speed_400hPa": "m/s",
+    "wind_direction_400hPa": "°",
+    "temperature_300hPa": "°C",
+    "geopotential_height_300hPa": "m",
+    "wind_speed_300hPa": "m/s",
+    "wind_direction_300hPa": "°"
+  },
+  "hourly": {
+    "time": [
+      "2022-06-24T15:00",
+      "2022-06-24T16:00"
+    ],
+    "surface_pressure": [
+      862.3,
+      862.8
+    ],
+    "temperature_2m": [
+      25.4,
+      26.9
+    ],
+    "wind_speed_10m": [
+      2.87,
+      5.85
+    ],
+    "wind_direction_10m": [
+      299,
+      250
+    ],
+    "temperature_950hPa": [
+      30.3,
+      31.1
+    ],
+    "geopotential_height_950hPa": [
+      554.0,
+      554.0
+    ],
+    "wind_speed_950hPa": [
+      2.9,
+      6.06
+    ],
+    "wind_direction_950hPa": [
+      292,
+      243
+    ],
+    "temperature_925hPa": [
+      28.9,
+      29.6
+    ],
+    "geopotential_height_925hPa": [
+      784.0,
+      784.0
+    ],
+    "wind_speed_925hPa": [
+      2.91,
+      6.05
+    ],
+    "wind_direction_925hPa": [
+      293,
+      242
+    ],
+    "temperature_900hPa": [
+      27.3,
+      28.1
+    ],
+    "geopotential_height_900hPa": [
+      1021.0,
+      1022.0
+    ],
+    "wind_speed_900hPa": [
+      2.92,
+      6.14
+    ],
+    "wind_direction_900hPa": [
+      293,
+      243
+    ],
+    "temperature_850hPa": [
+      23.8,
+      24.4
+    ],
+    "geopotential_height_850hPa": [
+      1519.0,
+      1522.0
+    ],
+    "wind_speed_850hPa": [
+      3.17,
+      6.68
+    ],
+    "wind_direction_850hPa": [
+      293,
+      243
+    ],
+    "temperature_800hPa": [
+      20.1,
+      19.2
+    ],
+    "geopotential_height_800hPa": [
+      2045.0,
+      2048.0
+    ],
+    "wind_speed_800hPa": [
+      4.54,
+      6.28
+    ],
+    "wind_direction_800hPa": [
+      293,
+      245
+    ],
+    "temperature_700hPa": [
+      11.3,
+      10.3
+    ],
+    "geopotential_height_700hPa": [
+      3180.0,
+      3178.0
+    ],
+    "wind_speed_700hPa": [
+      5.59,
+      3.32
+    ],
+    "wind_direction_700hPa": [
+      214,
+      261
+    ],
+    "temperature_600hPa": [
+      0.9,
+      1.1
+    ],
+    "geopotential_height_600hPa": [
+      4445.0,
+      4440.0
+    ],
+    "wind_speed_600hPa": [
+      5.05,
+      5.49
+    ],
+    "wind_direction_600hPa": [
+      172,
+      156
+    ],
+    "temperature_500hPa": [
+      -7.2,
+      -6.8
+    ],
+    "geopotential_height_500hPa": [
+      5887.0,
+      5886.0
+    ],
+    "wind_speed_500hPa": [
+      6.04,
+      7.01
+    ],
+    "wind_direction_500hPa": [
+      186,
+      183
+    ],
+    "temperature_400hPa": [
+      -17.2,
+      -17.2
+    ],
+    "geopotential_height_400hPa": [
+      7593.83,
+      7592.59
+    ],
+    "wind_speed_400hPa": [
+      7.28,
+      12.13
+    ],
+    "wind_direction_400hPa": [
+      196,
+      196
+    ],
+    "temperature_300hPa": [
+      -32.5,
+      -32.0
+    ],
+    "geopotential_height_300hPa": [
+      9688.71,
+      9688.71
+    ],
+    "wind_speed_300hPa": [
+      11.94,
+      13.5
+    ],
+    "wind_direction_300hPa": [
+      216,
+      213
+    ]
+  },
+  "url": "https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=32.939377&longitude=-106.911986&elevation=1401&start_date=2022-06-24&end_date=2022-06-24&hourly=surface_pressure,temperature_2m,wind_speed_10m,wind_direction_10m,temperature_950hPa,geopotential_height_950hPa,wind_speed_950hPa,wind_direction_950hPa,temperature_925hPa,geopotential_height_925hPa,wind_speed_925hPa,wind_direction_925hPa,temperature_900hPa,geopotential_height_900hPa,wind_speed_900hPa,wind_direction_900hPa,temperature_850hPa,geopotential_height_850hPa,wind_speed_850hPa,wind_direction_850hPa,temperature_800hPa,geopotential_height_800hPa,wind_speed_800hPa,wind_direction_800hPa,temperature_700hPa,geopotential_height_700hPa,wind_speed_700hPa,wind_direction_700hPa,temperature_600hPa,geopotential_height_600hPa,wind_speed_600hPa,wind_direction_600hPa,temperature_500hPa,geopotential_height_500hPa,wind_speed_500hPa,wind_direction_500hPa,temperature_400hPa,geopotential_height_400hPa,wind_speed_400hPa,wind_direction_400hPa,temperature_300hPa,geopotential_height_300hPa,wind_speed_300hPa,wind_direction_300hPa&wind_speed_unit=ms&timezone=UTC&models=gfs_global",
+  "attribution": "NCEP GFS model forecasts via Open-Meteo (CC BY 4.0). Selected UTC hours only. https://open-meteo.com/en/docs/historical-forecast-api",
+  "sha256": "1beaac9849d7ab21ab7b458fb44e77adb379af2b60bc6ddbdf1fd3bc13378771"
+}

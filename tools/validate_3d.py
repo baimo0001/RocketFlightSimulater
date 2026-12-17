@@ -30,7 +30,8 @@ def isolated_rotation():
         def at(self,t):return 0.,0.,None
     models=replace(build_models(p),mass=FixedMass(),atmosphere=FixedAir())
     dynamics=FlightDynamics(p,NoThrust(),{},models,(0.,0.,1.),{})
-    theta0=.02;initial=[math.sin(theta0),0.,math.cos(theta0),0.,0.,0.]
+    # The full-angle law tends to the analytic linear oscillator as theta -> 0.
+    theta0=.0002;initial=[math.sin(theta0),0.,math.cos(theta0),0.,0.,0.]
     def state(rot):return [0.,0.,100.,0.,0.,50.,*rot]
     rotation=dynamics.evaluate(0.,state(initial),False,True)['rotation']
     omega=rotation.natural_frequency_rad_s;zeta=rotation.damping_ratio

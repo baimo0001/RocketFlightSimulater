@@ -32,11 +32,11 @@ class Chute:
     inflation_time_s: float = .5
     opening_coefficient: float = 1.5
 
-    def scheduled_time(self, apogee, burnout, motor_delay):
-        if self.mode == 'apogee' and apogee is not None:
-            return apogee+self.delay_s
-        if self.mode == 'motor_delay' and motor_delay is not None:
-            return burnout+motor_delay+self.delay_s
+    def scheduled_time(self, apogee, burnout, motor_delay, altitude_time=None):
+        trigger={'apogee':apogee, 'altitude':altitude_time,
+                 'motor_delay':None if motor_delay is None else burnout+motor_delay}.get(self.mode)
+        if trigger is not None:
+            return trigger+self.delay_s
         return math.inf
 
     def fraction(self, elapsed):

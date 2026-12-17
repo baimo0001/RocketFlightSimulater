@@ -1,0 +1,12 @@
+{
+  "trials": 48,
+  "compare_models": true,
+  "workers": 3,
+  "auto_stop": false,
+  "seed": 7688,
+  "attitude_mode": "B",
+  "wind_speed_mean_m_s": 3.1882017655298114,
+  "wind_speed_std_m_s": 1.0,
+  "wind_direction_mean_deg": 111.70061688870192,
+  "wind_direction_std_deg": 15.0
+}

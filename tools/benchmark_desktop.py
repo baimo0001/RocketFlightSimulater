@@ -62,7 +62,9 @@ def interaction():
     if sys.platform == 'win32':
         root.attributes('-alpha', 0)
     app = App(root)
-    if hasattr(app, 'warm_plot_backend'):
+    if hasattr(app, 'schedule_warmup'):
+        app.schedule_warmup()
+    elif hasattr(app, 'warm_plot_backend'):
         app.backend_job = root.after(150, app.warm_plot_backend)
     geometry = '1220x790+38+42'
     root.geometry(geometry)

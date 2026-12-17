@@ -14,17 +14,35 @@ from rocket.gui import App
 
 
 class GuiTests(unittest.TestCase):
+    def test_backend_waits_for_map_and_schedules_once(self):
+        with patch.object(self.app,'warm_plot_backend') as warm:
+            self.app.schedule_warmup()
+            first = self.app.backend_job
+            self.app.schedule_warmup()
+            self.assertEqual(self.app.backend_job,first)
+            self.root.update_idletasks()
+            warm.assert_not_called()
+            self.root.deiconify()
+            limit = monotonic()+3.
+            while not warm.called and monotonic()<limit:
+                self.root.update()
+            warm.assert_called_once_with()
+            self.assertIsNone(self.app.backend_job)
+
     def test_results_and_preflight_expose_angle_and_launch_warnings(self):
         from tools.validate_3d import wind_project
         p=wind_project(2.,8.);p['attitude']['mode']='B'
         self.app.load_into_form(p)
         self.app.apply_result(run_project(p))
-        self.assertIn('误差预警',self.app.results_banner.get())
+        self.assertIn('模型敏感度提示',self.app.results_banner.get())
         self.assertTrue(self.app.result['flight']['assessment']['model_valid'])
         text=self.app.result_text.get('1.0','end')
         self.assertRegex(text,r'离轨攻角：34\.56')
         self.assertRegex(text,r'安全 · 提示 · 离轨速度 11\.61')
-        self.assertIn('误差预警 · 提示 · 落点距离差异预警分数',text)
+        self.assertIn('标准与兼容模式 · 提示',text)
+        self.assertIn('线性与参考气动阻尼 · 未触发',text)
+        self.assertNotIn('召回率',text)
+        self.assertNotIn('二维落点差异概率',text)
         self.assertTrue(self.app.result_text.tag_ranges('diagnostic_warning'))
         with patch('rocket.gui.messagebox.showwarning') as warning:
             self.app.check()
@@ -386,7 +404,7 @@ class GuiTests(unittest.TestCase):
         started, finish = threading.Event(), threading.Event()
         workers = []
 
-        def blocked_solver(project, cancel):
+        def blocked_solver(project, cancel, **kwargs):
             workers.append(threading.current_thread())
             started.set()
             finish.wait(5)

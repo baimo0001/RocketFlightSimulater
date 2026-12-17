@@ -1,0 +1,58 @@
+name: 公开实飞数据卡
+description: 自愿提交经过脱敏的既有实飞数据，每次飞行单独填写
+title: "[实飞数据] "
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        提交内容和附件将公开。请删除经纬度、个人信息和元数据，仅提供相对位置。
+        参阅[字段说明](https://github.com/baimo0001/RocketFlightSimulator/blob/main/docs/FLIGHT_CARD.md)。缺测填未知。
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: 公开与许可
+      options:
+        - label: 我有权公开提供本记录，已检查脱敏，允许用于本项目验证。
+          required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 匿名编号、数据来源或链接、许可、署名和再分发限制
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: 构型、起飞和燃尽质量、重心、推力曲线及来源
+      description: 请注明单位、测量方法和不确定度。
+  - type: textarea
+    id: conditions
+    attributes:
+      label: 有效导轨长度、倾角、方位、海拔、气压、温度、测得的风
+      description: 注明时间、测风高度、风速、风向来向及误差。预报数据请另列。
+  - type: textarea
+    id: measurements
+    attributes:
+      label: 高度计记录、采样率、最高点、开伞和异常情况
+      description: 可附经过脱敏的时序文件。注明起飞基线、时间对齐及误差。
+    validations:
+      required: true
+  - type: dropdown
+    id: confirmation
+    attributes:
+      label: 实际着地点
+      options:
+        - 无记录或未确认
+        - GPS 确认
+        - 其他方法确认
+    validations:
+      required: true
+  - type: textarea
+    id: endpoint
+    attributes:
+      label: 落点东向和北向位移、水平误差（米）、确认方法及着地后移动情况
+  - type: textarea
+    id: model
+    attributes:
+      label: 项目文件、软件版本、模型、随机种子、预测结果及生成时间
+      description: 请注明是否在实飞之前完成预测，以及是否使用该记录标定。

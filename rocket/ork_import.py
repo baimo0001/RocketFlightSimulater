@@ -19,7 +19,6 @@ def motor_search_paths(project_file, additional=()):
     return [docs / APP_NAME / 'motors', docs / 'NebulaRocket' / 'motors',
             Path(project_file).parent, *additional]
 
-
 MAX_BYTES = 24 * 1024 * 1024
 MAX_POINTS = 100000
 # Read from ExternalComponent.Finish in the installed OpenRocket 23.09 JAR.
