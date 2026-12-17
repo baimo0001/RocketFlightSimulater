@@ -30,4 +30,4 @@
 - 增加多进程蒙特卡洛落点散布、95%样本椭圆、开伞高度和敏感性报告，支持种子复现及可选地理导出。
 - 该版本的独立平移近似属于历史实现；当前计算路径见[模型说明](docs/MODELS.md)。
 
-较早版本见[GitHub Releases](https://github.com/baimo0001/RocketFlightSimulater/releases)及[版本说明目录](docs/releases)。
+较早版本见[GitHub Releases](https://github.com/baimo0001/RocketFlightSimulator/releases)及[版本说明目录](docs/releases)。

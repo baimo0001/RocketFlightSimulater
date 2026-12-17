@@ -12,7 +12,7 @@ v1.5 将普通仿真和落点散布统一到三维飞行内核，加入箭轴姿
 
 ## 快速开始
 
-按系统选择便携包并解压。[GitHub Releases](https://github.com/baimo0001/RocketFlightSimulater/releases/latest)
+按系统选择便携包并解压。[GitHub Releases](https://github.com/baimo0001/RocketFlightSimulator/releases/latest)
 
 | 系统 | 下载包 | 打开方式 |
 | --- | --- | --- |
