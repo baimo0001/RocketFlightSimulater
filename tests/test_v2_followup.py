@@ -119,6 +119,34 @@ class ExchangeEvidence(unittest.TestCase):
         self.assertTrue(all(r['mass_unequal']==r['cda_unequal']=='0' for r in rows))
 
 class StrictStepRegression(unittest.TestCase):
+    def test_compatibility_ballistic_descent_221(self):
+        from unittest.mock import patch
+        from rocket import kernel
+        from tools.v2_invariants import check
+        import math
+
+        solve=kernel.solve_ivp
+        stages=[]
+        def trace(fun,span,y,**kwargs):
+            stages.append((span[0],kwargs['rtol'],kwargs['atol']))
+            return solve(fun,span,y,**kwargs)
+        with patch.object(kernel,'solve_ivp',trace):
+            row=check(221,detailed=True)
+        self.assertEqual(row['order'],'ignition/liftoff/rail_exit/burnout/apogee/landing')
+        self.assertEqual(row['status'],'landed')
+        self.assertAlmostEqual(row['apogee_m'],212.63919779305067,delta=.001)
+        self.assertAlmostEqual(row['time_s'],14.474514664108758,delta=.001)
+        self.assertLessEqual(math.hypot(row['east_m']+15.547664989553686,
+                                        row['north_m']-44.91318730333745),.001)
+        self.assertEqual(stages[-1][1:],(1.e-10,1.e-12))
+        self.assertTrue(all((rel,ab)==(1.e-7,1.e-9) for t,rel,ab in stages if t<stages[-1][0]))
+        for index in (204,220,223):  # standard without/with recovery and compatibility with recovery
+            stages.clear()
+            with patch.object(kernel,'solve_ivp',trace):
+                check(index,detailed=True)
+            self.assertTrue(stages)
+            self.assertTrue(all((rel,ab)==(1.e-7,1.e-9) for _,rel,ab in stages))
+
     def test_rejected_step_is_strictly_smaller_or_fails_closed(self):
         from rocket.kernel import _refine_step
         from rocket.project import ProjectError

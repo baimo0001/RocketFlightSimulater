@@ -17,8 +17,28 @@ def decision():
     check(report['source_changes']==['rocket/kernel.py'],'Unexpected change to a locked model')
     fingerprint=hashlib.sha256((Path(__file__).resolve().parents[1]/'rocket/kernel.py')
                                .read_bytes().replace(b'\r\n',b'\n')).hexdigest()
-    for name in ('retry_arm','retry_x86'):
-        check(fingerprint==read(diag/'followup',name)['kernel_sha256'],'Unreviewed solver version')
+    folder=diag/'distribution'
+    previous=(folder/'kernel_before_ballistic.py.txt').read_bytes().replace(b'\r\n',b'\n')
+    with (ARCHIVE/'arm64_1000.csv').open(encoding='utf-8-sig') as stream:
+        subset={int(r['index']):r for r in csv.DictReader(stream) if r['physics']=='openrocket23'
+                and r['status']=='landed' and 'deployment' not in r['order']}
+    check(len(subset)==28 and 221 in subset,'Missing ballistic controls')
+    outputs=[]
+    for arch,cpu in [('arm','arm64'),('x86','x86_64')]:
+        check(hashlib.sha256(previous).hexdigest()==read(diag/'followup','retry_'+arch)['kernel_sha256'],
+              'Unexpected change to archived retry solver')
+        test=read(folder,'ballistic_'+arch)
+        check(fingerprint==test['kernel_sha256'] and test['architecture']==cpu,'Unreviewed solver version')
+        result={r['index']:r for r in test['rows']}
+        check(len(test['rows'])==len(subset) and result.keys()==subset.keys(),'Ballistic controls changed')
+        for i,r in result.items():
+            mm=1000*math.hypot(*(r[k]-float(subset[i][k]) for k in ('east_m','north_m')))
+            check(mm<=1 and abs(mm-r['reference_distance_mm'])<1e-9 and
+                  0<=r['fine_distance_mm']<=1 and 0<=r['fine_time_ms']<=1 and
+                  0<=r['peak_delta_m']<=1e-9,'Ballistic check failed')
+        outputs.append(result)
+    check(all(math.hypot(*(outputs[0][i][k]-outputs[1][i][k] for k in ('east_m','north_m')))<=.001
+              for i in subset),'Ballistic platform difference')
     matched=read(diag,'matched')
     tab=diag/'matched.csv'
     check(hashlib.sha256(tab.read_bytes()).hexdigest()==matched['table_sha256'],'Replay table changed')

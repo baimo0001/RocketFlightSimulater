@@ -31,6 +31,8 @@
 | 翻滚与滚转 | 五自由度，未解算独立的滚转自由度 | 未复制参考软件专门的翻滚阶段切换。报告按参考日志单列翻滚，保留全部样本。 |
 | 数值方法 | 分段积分、事件根和自适应步长 | 仍保留本程序的积分和事件定位。参考程序的离散事件、方向微扰与步进顺序可能产生残差，不保证逐点重合或跨平台逐位一致。 |
 
+兼容模式选择无回收装置时，过最高点后仍积分箭体角运动。该自由下降段使用 LSODA 时，相对容差上限为 `1e-10`，绝对容差上限为 `1e-12`。这可能增加计算时间。上升段、其他求解器、标准模型、1.6 模型及带回收装置的工况不采用这一特殊设置。见[编号 221 复核](V2_DISTRIBUTION.md#无伞自由下降复核)。
+
 关于角度因子，[Allen 与 Perkins 的 1951 年报告](https://ntrs.nasa.gov/api/citations/19930090962/downloads/19930090962.pdf#page=4)式 1 使用 sin(2α)。[Jorgensen 的 1973 年技术报告](https://ntrs.nasa.gov/api/citations/19730006261/downloads/19730006261.pdf#page=13)式 1 含半角余弦因子。两者不直接检验本软件的阻尼模型。参考实现可核对 [23.09 气动计算目录](https://github.com/openrocket/openrocket/tree/release-23.09/core/src/net/sf/openrocket/aerodynamics/barrowman)、[事件处理](https://github.com/openrocket/openrocket/blob/release-23.09/core/src/net/sf/openrocket/simulation/BasicEventSimulationEngine.java)、[回收阻力](https://github.com/openrocket/openrocket/blob/release-23.09/core/src/net/sf/openrocket/simulation/BasicLandingStepper.java)和[步进规则](https://github.com/openrocket/openrocket/blob/release-23.09/core/src/net/sf/openrocket/simulation/AbstractEulerStepper.java)。桌面应用无需外部引擎。
 
 ## 散布与模型敏感度

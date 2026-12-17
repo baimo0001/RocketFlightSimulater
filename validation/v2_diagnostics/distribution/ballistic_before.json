@@ -1,0 +1,39 @@
+{
+  "run": 49989808770,
+  "job": 154090449703,
+  "commit": "2847b0f45ab6c3ad836b9b871277270c2d8ce781",
+  "artifact_sha256": "72a8453d1076c159ef03ca454bf6f2f8989537355b9950396162856464178bff",
+  "reference": {
+    "index": "221",
+    "project_hash": "5b90f55c6a43a2d026f8251832dc4512d464bcb5b2c71592c1d67c215b433dec",
+    "body_hash": "a5181290ed2b2c2a5479a53c69505f57a1ab1ef700d041b118c524ee5d166aca",
+    "physics": "openrocket23",
+    "status": "landed",
+    "apogee_m": "212.63919779305067",
+    "time_s": "14.474514664108758",
+    "east_m": "-15.547664989553686",
+    "north_m": "44.91318730333745",
+    "order": "ignition/liftoff/rail_exit/burnout/apogee/landing"
+  },
+  "trial": {
+    "index": "221",
+    "project_hash": "5b90f55c6a43a2d026f8251832dc4512d464bcb5b2c71592c1d67c215b433dec",
+    "body_hash": "a5181290ed2b2c2a5479a53c69505f57a1ab1ef700d041b118c524ee5d166aca",
+    "physics": "openrocket23",
+    "status": "landed",
+    "apogee_m": "212.6391978310048",
+    "time_s": "14.474504734315818",
+    "east_m": "-15.547310286288617",
+    "north_m": "44.91216290178282",
+    "order": "ignition/liftoff/rail_exit/burnout/apogee/landing",
+    "result_sha256": "4592191365d9c9454c4f931b67ee7bd756cc8eb5060c3fb80f007e29a43443d5"
+  },
+  "unexplained": [
+    [
+      221,
+      "horizontal_m"
+    ]
+  ],
+  "horizontal_mm": 1.0840723921307867,
+  "same_build_exact": true
+}

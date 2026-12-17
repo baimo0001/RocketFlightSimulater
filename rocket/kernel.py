@@ -197,6 +197,13 @@ def integrate_flight(project,motor,environment=None,cancel=None,models=None,
             if p['attitude']['mode']=='B' and not deployments and not on_rail:step=min(step,p['attitude']['max_step_s'])
             rotational=p['attitude']['mode']=='B' and not deployments and not on_rail
             if rotational and max_frequency>0:step=min(step,.99*math.pi/(10*max_frequency))
+            rtol,atol=q['rtol'],q['atol']
+            # A ballistic descent still integrates angular motion. With the
+            # compatibility loads, LSODA's default local error budget can
+            # accumulate millimetre-scale lateral drift after the apex.
+            if (physics=='openrocket23' and phase=='descent' and rotational
+                    and not chutes and q['method']=='LSODA'):
+                rtol,atol=min(rtol,1e-10),min(atol,1e-12)
             retries=0
             while True:
                 if (physics=='openrocket23' and phase=='descent' and not on_rail
@@ -206,7 +213,7 @@ def integrate_flight(project,motor,environment=None,cancel=None,models=None,
                     sol=descent(rhs,t,target,state,names,check_cancel)
                 else:
                     with _LSODA_LOCK if q['method']=='LSODA' else nullcontext():
-                        sol=solve_ivp(rhs,(t,target),state,method=q['method'],dense_output=True,events=functions,max_step=step,rtol=q['rtol'],atol=q['atol'])
+                        sol=solve_ivp(rhs,(t,target),state,method=q['method'],dense_output=True,events=functions,max_step=step,rtol=rtol,atol=atol)
                 nfev+=sol.nfev;check_cancel()
                 if not sol.success:raise ProjectError('飞行积分未收敛：'+sol.message)
                 if fast and q['method']=='RK45':sol.sol=batch_dense(sol.sol)

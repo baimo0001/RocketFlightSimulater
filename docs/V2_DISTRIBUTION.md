@@ -69,3 +69,13 @@ python app.py --project examples/教学演示.json --monte-carlo 50000 --workers
 | 本机 8 核，后台散布且应用限制为后台优先级 | 11 次未显示，无法给完整分位数 | 1,773 | 14 |
 
 Intel 构建机首次执行公开示例时，外层总计 90 秒的超时被触发。标定、普通散布和诊断散布顺序运行，每步原有的 180 秒上限保留。外层监督改为三步预算之和另加 30 秒供进程启动与汇总。并行负载测试给整批 21 次操作预留 315 秒，逐次记录实际响应和遗漏。未改变计算容差、数值断言、主线程停顿阈值或预览与完整图表的性能目标。
+
+## 无伞自由下降复核
+
+[预发布 Intel Mac 回归](https://github.com/baimo0001/RocketFlightSimulator/actions/runs/49989808770/job/154090449703)的混合组另有一项超限。编号 221 使用兼容模式、恒定风和无回收装置。它的二维落点相对同一输入的原生 arm64 存档差 1.084 毫米，超过 1 毫米。两轮输出逐字节相同。该工况不进入开伞步进器，保留[原始超限记录](../validation/v2_diagnostics/distribution/ballistic_before.json)，不计入 90 组兼容阵风伞降的例外。
+
+对兼容模式无伞自由下降段的 LSODA 局部误差单独收紧，相对容差取不高于 1e-10，绝对容差不高于 1e-12。上升段、伞降、其他求解器和标准模式不变。新测试同时核对编号 221 的事件序列、时间、位置和分段容差，另用标准无伞、标准有伞及兼容有伞三个工况验证适用范围。
+
+从原混合套件按模型、终止状态和回收事件筛出全部 28 组已落地的无伞兼容工况。本地 Apple 芯片原生与 Rosetta 转译之间，编号 221 的落点相差 0.0130 毫米，28 组最大差 0.3711 毫米。相对原生旧存档，两端最大差分别为 0.1822 和 0.4571 毫米。进一步在独立诊断中把该段容差再收紧十倍，两端各自的最大落点变化为 0.000083 和 0.02694 毫米。这些是本机数值对照，未据此宣称收敛阶。原生 Intel 构建仍单独执行完整回归。
+
+在各自 Python 环境运行 `python -m tools.v2_ballistic result.json` 复算。[原生结果](../validation/v2_diagnostics/distribution/ballistic_arm.json)和[转译结果](../validation/v2_diagnostics/distribution/ballistic_x86.json)保留当前内核指纹。编号 444 旧复核另与[当时的内核](../validation/v2_diagnostics/distribution/kernel_before_ballistic.py.txt)校验。跨架构门槛及既有样本保持原值。

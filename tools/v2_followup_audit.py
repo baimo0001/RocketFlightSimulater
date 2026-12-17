@@ -69,9 +69,15 @@ def check_standard(folder):
               info['attempted']==info['distinct']==1000 and not info['errors'],'Unexpected failed fixture')
         repeat=read(folder,'retry_'+arch)
         check(repeat['current']['result']['result_sha256']==full[444]['result_sha256'],'Case 444 drift')
+        # This replay predates the compatibility free-descent change. Check
+        # its actual source and also require a reviewed live kernel.
+        prior=folder.parent/'distribution'/'kernel_before_ballistic.py.txt'
+        prior_hash=hashlib.sha256(prior.read_bytes().replace(b'\r\n',b'\n')).hexdigest()
+        check(prior_hash==repeat['kernel_sha256'],'Case 444 kernel archive drift')
         live=Path(__file__).resolve().parents[1]/'rocket/kernel.py'
         current=hashlib.sha256(live.read_bytes().replace(b'\r\n',b'\n')).hexdigest()
-        check(current==repeat['kernel_sha256'],'Kernel differs from follow-up run')
+        check(current==read(folder.parent/'distribution','ballistic_'+arch)['kernel_sha256'],
+              'Live kernel differs from the ballistic descent checks')
     return result['rows_outside']
 
 
