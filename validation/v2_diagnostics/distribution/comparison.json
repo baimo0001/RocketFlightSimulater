@@ -1,0 +1,50 @@
+{
+  "workers": 5,
+  "seed": 12345,
+  "profile": "B",
+  "wind_mean_m_s": 3.0,
+  "sample_interval_s": 10,
+  "measures": "Summed macOS footprint for the process tree, binary MiB. Output volume includes all trials.",
+  "memory_limit_mib": 420,
+  "within_limit": true,
+  "peak_change_mib": 0.8437728881835938,
+  "byte_identical_first_10000": true,
+  "results": [
+    {
+      "n": 10000,
+      "sha256": "3611001658246e9c563d4446ec84389f3e3c7c08952f51d16cdfccb3f23f742f",
+      "first10k": "3611001658246e9c563d4446ec84389f3e3c7c08952f51d16cdfccb3f23f742f",
+      "file_bytes": 72832620,
+      "samples": 50,
+      "missed": 0,
+      "peak_mib": 313.5504913330078,
+      "peak_parent_mib": 54.297447204589844,
+      "median_mib": 311.4333038330078,
+      "median_cpu": 0.5618125,
+      "quarterly_medians_mib": [
+        308.8942413330078,
+        311.7301788330078,
+        311.9723663330078,
+        311.9020538330078
+      ]
+    },
+    {
+      "n": 50000,
+      "sha256": "0306a0fc0a51630de4ae30ef93d70b44d50dbb2ddcca9d608da76439fbe0b0e5",
+      "first10k": "3611001658246e9c563d4446ec84389f3e3c7c08952f51d16cdfccb3f23f742f",
+      "file_bytes": 364209993,
+      "samples": 258,
+      "missed": 0,
+      "peak_mib": 314.3942642211914,
+      "peak_parent_mib": 54.07872009277344,
+      "median_mib": 312.7536392211914,
+      "median_cpu": 0.5974375000000001,
+      "quarterly_medians_mib": [
+        313.4411392211914,
+        312.7692642211914,
+        314.0192642211914,
+        309.3942642211914
+      ]
+    }
+  ]
+}

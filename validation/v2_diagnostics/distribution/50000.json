@@ -1,0 +1,2089 @@
+{
+  "result": {
+    "requested": 50000,
+    "completed": 50000,
+    "landed": 50000,
+    "errors": 0,
+    "seed": 12345,
+    "streamed": true
+  },
+  "workers": 5,
+  "duration_s": 2623.0744164170005,
+  "interval_s": 10.0,
+  "missed": 0,
+  "max_bytes": 329666280,
+  "samples": [
+    {
+      "processes": 1,
+      "parent_bytes": 10355120,
+      "total_bytes": 10355120,
+      "cpu_fraction": 0.0,
+      "t_s": 0.059,
+      "output_bytes": 0
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56623728,
+      "total_bytes": 323866344,
+      "cpu_fraction": 0.579,
+      "t_s": 10.235,
+      "output_bytes": 1106894
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56672880,
+      "total_bytes": 326602472,
+      "cpu_fraction": 0.5842499999999999,
+      "t_s": 20.373,
+      "output_bytes": 2446755
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56672880,
+      "total_bytes": 327110376,
+      "cpu_fraction": 0.5636249999999999,
+      "t_s": 30.539,
+      "output_bytes": 3757445
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56672880,
+      "total_bytes": 327306984,
+      "cpu_fraction": 0.46924999999999994,
+      "t_s": 40.812,
+      "output_bytes": 5112068
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56672880,
+      "total_bytes": 327438056,
+      "cpu_fraction": 0.546875,
+      "t_s": 50.937,
+      "output_bytes": 6422708
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56689264,
+      "total_bytes": 327651048,
+      "cpu_fraction": 0.51575,
+      "t_s": 61.131,
+      "output_bytes": 7616896
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327814888,
+      "cpu_fraction": 0.514625,
+      "t_s": 71.388,
+      "output_bytes": 8665864
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327929576,
+      "cpu_fraction": 0.580375,
+      "t_s": 81.528,
+      "output_bytes": 10035083
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327945960,
+      "cpu_fraction": 0.5926250000000001,
+      "t_s": 91.657,
+      "output_bytes": 11433559
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328421096,
+      "cpu_fraction": 0.58075,
+      "t_s": 101.898,
+      "output_bytes": 12890237
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328519400,
+      "cpu_fraction": 0.593125,
+      "t_s": 112.062,
+      "output_bytes": 14259573
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328601320,
+      "cpu_fraction": 0.49512500000000004,
+      "t_s": 122.359,
+      "output_bytes": 15643407
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328666856,
+      "cpu_fraction": 0.593375,
+      "t_s": 132.494,
+      "output_bytes": 16997539
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328732392,
+      "cpu_fraction": 0.5511250000000001,
+      "t_s": 142.664,
+      "output_bytes": 18381448
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328748776,
+      "cpu_fraction": 0.560875,
+      "t_s": 152.812,
+      "output_bytes": 19765231
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328765160,
+      "cpu_fraction": 0.5905,
+      "t_s": 162.939,
+      "output_bytes": 21221710
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328781544,
+      "cpu_fraction": 0.580625,
+      "t_s": 173.097,
+      "output_bytes": 22168415
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328847080,
+      "cpu_fraction": 0.511,
+      "t_s": 183.297,
+      "output_bytes": 23290004
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328896232,
+      "cpu_fraction": 0.5615,
+      "t_s": 193.566,
+      "output_bytes": 24338772
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328945384,
+      "cpu_fraction": 0.57625,
+      "t_s": 203.727,
+      "output_bytes": 25664411
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328945384,
+      "cpu_fraction": 0.56625,
+      "t_s": 213.887,
+      "output_bytes": 26960821
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328994536,
+      "cpu_fraction": 0.566875,
+      "t_s": 224.074,
+      "output_bytes": 28125960
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328994536,
+      "cpu_fraction": 0.54225,
+      "t_s": 234.354,
+      "output_bytes": 29407682
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329010920,
+      "cpu_fraction": 0.535875,
+      "t_s": 244.537,
+      "output_bytes": 30689555
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329010920,
+      "cpu_fraction": 0.465625,
+      "t_s": 254.761,
+      "output_bytes": 31957027
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329027304,
+      "cpu_fraction": 0.5982500000000001,
+      "t_s": 264.908,
+      "output_bytes": 33267903
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329027304,
+      "cpu_fraction": 0.562375,
+      "t_s": 275.089,
+      "output_bytes": 34651712
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328765160,
+      "cpu_fraction": 0.5773750000000001,
+      "t_s": 285.261,
+      "output_bytes": 35918904
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327143144,
+      "cpu_fraction": 0.5815,
+      "t_s": 295.413,
+      "output_bytes": 37215331
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328716008,
+      "cpu_fraction": 0.583875,
+      "t_s": 305.556,
+      "output_bytes": 38671983
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328732392,
+      "cpu_fraction": 0.602875,
+      "t_s": 315.738,
+      "output_bytes": 40084916
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328732392,
+      "cpu_fraction": 0.5675,
+      "t_s": 325.877,
+      "output_bytes": 41381421
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328748776,
+      "cpu_fraction": 0.42137500000000006,
+      "t_s": 336.152,
+      "output_bytes": 42619661
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328109800,
+      "cpu_fraction": 0.5115,
+      "t_s": 346.378,
+      "output_bytes": 43814070
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327880424,
+      "cpu_fraction": 0.46762499999999996,
+      "t_s": 356.528,
+      "output_bytes": 44644421
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327618280,
+      "cpu_fraction": 0.191,
+      "t_s": 366.837,
+      "output_bytes": 45576662
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327618280,
+      "cpu_fraction": 0.517,
+      "t_s": 377.259,
+      "output_bytes": 46465371
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327651048,
+      "cpu_fraction": 0.27662499999999995,
+      "t_s": 387.654,
+      "output_bytes": 47266642
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328486632,
+      "cpu_fraction": 0.519875,
+      "t_s": 397.869,
+      "output_bytes": 48227963
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328781544,
+      "cpu_fraction": 0.20800000000000002,
+      "t_s": 408.248,
+      "output_bytes": 49262451
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327405288,
+      "cpu_fraction": 0.485375,
+      "t_s": 418.401,
+      "output_bytes": 50369513
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328339176,
+      "cpu_fraction": 0.46575000000000005,
+      "t_s": 428.593,
+      "output_bytes": 51520199
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 326831848,
+      "cpu_fraction": 0.553375,
+      "t_s": 438.797,
+      "output_bytes": 52831335
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328503016,
+      "cpu_fraction": 0.538625,
+      "t_s": 448.981,
+      "output_bytes": 53836604
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328519400,
+      "cpu_fraction": 0.420125,
+      "t_s": 459.192,
+      "output_bytes": 55031063
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328519400,
+      "cpu_fraction": 0.495875,
+      "t_s": 469.342,
+      "output_bytes": 56196405
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328535784,
+      "cpu_fraction": 0.45537500000000003,
+      "t_s": 479.703,
+      "output_bytes": 57449156
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328797928,
+      "cpu_fraction": 0.575375,
+      "t_s": 489.88,
+      "output_bytes": 58585165
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328797928,
+      "cpu_fraction": 0.533875,
+      "t_s": 500.073,
+      "output_bytes": 59925606
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328797928,
+      "cpu_fraction": 0.594625,
+      "t_s": 510.255,
+      "output_bytes": 61367682
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328814312,
+      "cpu_fraction": 0.42375,
+      "t_s": 520.567,
+      "output_bytes": 62547855
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 326946536,
+      "cpu_fraction": 0.514125,
+      "t_s": 530.712,
+      "output_bytes": 63713291
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327438056,
+      "cpu_fraction": 0.5489999999999999,
+      "t_s": 540.902,
+      "output_bytes": 65053427
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328339176,
+      "cpu_fraction": 0.604,
+      "t_s": 551.058,
+      "output_bytes": 66524739
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328568552,
+      "cpu_fraction": 0.599625,
+      "t_s": 561.205,
+      "output_bytes": 67995986
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328945384,
+      "cpu_fraction": 0.593125,
+      "t_s": 571.349,
+      "output_bytes": 69394747
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328961768,
+      "cpu_fraction": 0.5982500000000001,
+      "t_s": 581.494,
+      "output_bytes": 70793313
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328961768,
+      "cpu_fraction": 0.498125,
+      "t_s": 591.643,
+      "output_bytes": 72133489
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 326635240,
+      "cpu_fraction": 0.596625,
+      "t_s": 601.777,
+      "output_bytes": 73473682
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328699624,
+      "cpu_fraction": 0.61625,
+      "t_s": 611.932,
+      "output_bytes": 74901248
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328961768,
+      "cpu_fraction": 0.410875,
+      "t_s": 622.19,
+      "output_bytes": 76226909
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328961768,
+      "cpu_fraction": 0.54625,
+      "t_s": 632.425,
+      "output_bytes": 77465375
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327175912,
+      "cpu_fraction": 0.46924999999999994,
+      "t_s": 642.647,
+      "output_bytes": 78426827
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328650472,
+      "cpu_fraction": 0.596,
+      "t_s": 652.844,
+      "output_bytes": 79577656
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328650472,
+      "cpu_fraction": 0.575125,
+      "t_s": 663.007,
+      "output_bytes": 80830519
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328716008,
+      "cpu_fraction": 0.595375,
+      "t_s": 673.166,
+      "output_bytes": 82127412
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328617704,
+      "cpu_fraction": 0.57775,
+      "t_s": 683.312,
+      "output_bytes": 83365711
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328683240,
+      "cpu_fraction": 0.4645,
+      "t_s": 693.706,
+      "output_bytes": 84531242
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328683240,
+      "cpu_fraction": 0.42987499999999995,
+      "t_s": 703.96,
+      "output_bytes": 85653009
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328716008,
+      "cpu_fraction": 0.5998749999999999,
+      "t_s": 714.102,
+      "output_bytes": 86949680
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328716008,
+      "cpu_fraction": 0.5685,
+      "t_s": 724.346,
+      "output_bytes": 88304733
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328765160,
+      "cpu_fraction": 0.5835,
+      "t_s": 734.526,
+      "output_bytes": 89528518
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325406440,
+      "cpu_fraction": 0.581875,
+      "t_s": 744.674,
+      "output_bytes": 90825162
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327044840,
+      "cpu_fraction": 0.6045,
+      "t_s": 754.846,
+      "output_bytes": 92107272
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328732392,
+      "cpu_fraction": 0.5815,
+      "t_s": 765.068,
+      "output_bytes": 93389243
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 323571432,
+      "cpu_fraction": 0.5573750000000001,
+      "t_s": 775.311,
+      "output_bytes": 94642011
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325947112,
+      "cpu_fraction": 0.592375,
+      "t_s": 785.478,
+      "output_bytes": 95836779
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328404712,
+      "cpu_fraction": 0.5503750000000001,
+      "t_s": 795.659,
+      "output_bytes": 97075305
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328863464,
+      "cpu_fraction": 0.50575,
+      "t_s": 805.82,
+      "output_bytes": 98255067
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327519976,
+      "cpu_fraction": 0.346625,
+      "t_s": 815.97,
+      "output_bytes": 98910648
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328437480,
+      "cpu_fraction": 0.523,
+      "t_s": 826.116,
+      "output_bytes": 99813953
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328814312,
+      "cpu_fraction": 0.167125,
+      "t_s": 836.509,
+      "output_bytes": 100790080
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328814312,
+      "cpu_fraction": 0.5579999999999999,
+      "t_s": 846.704,
+      "output_bytes": 101926597
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328814312,
+      "cpu_fraction": 0.5615,
+      "t_s": 856.916,
+      "output_bytes": 103179595
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328814312,
+      "cpu_fraction": 0.5579999999999999,
+      "t_s": 867.08,
+      "output_bytes": 104418053
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329076456,
+      "cpu_fraction": 0.408125,
+      "t_s": 877.257,
+      "output_bytes": 105466873
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327405288,
+      "cpu_fraction": 0.551,
+      "t_s": 887.433,
+      "output_bytes": 106690410
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328830696,
+      "cpu_fraction": 0.503625,
+      "t_s": 897.648,
+      "output_bytes": 107870535
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327388904,
+      "cpu_fraction": 0.576125,
+      "t_s": 907.846,
+      "output_bytes": 108846753
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328797928,
+      "cpu_fraction": 0.596375,
+      "t_s": 918.057,
+      "output_bytes": 110085203
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 324849384,
+      "cpu_fraction": 0.5745,
+      "t_s": 928.189,
+      "output_bytes": 111352572
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327651048,
+      "cpu_fraction": 0.5505,
+      "t_s": 938.434,
+      "output_bytes": 112634809
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325324520,
+      "cpu_fraction": 0.6075,
+      "t_s": 948.593,
+      "output_bytes": 113975196
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328470248,
+      "cpu_fraction": 0.581875,
+      "t_s": 958.747,
+      "output_bytes": 115286020
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325504744,
+      "cpu_fraction": 0.572125,
+      "t_s": 968.905,
+      "output_bytes": 116641034
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 326553320,
+      "cpu_fraction": 0.57875,
+      "t_s": 979.072,
+      "output_bytes": 117966774
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327126760,
+      "cpu_fraction": 0.57325,
+      "t_s": 989.247,
+      "output_bytes": 119278006
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327585512,
+      "cpu_fraction": 0.45525,
+      "t_s": 999.393,
+      "output_bytes": 120618347
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327716584,
+      "cpu_fraction": 0.59875,
+      "t_s": 1009.552,
+      "output_bytes": 121987806
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327962344,
+      "cpu_fraction": 0.587125,
+      "t_s": 1019.73,
+      "output_bytes": 123299186
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328879848,
+      "cpu_fraction": 0.39225,
+      "t_s": 1029.957,
+      "output_bytes": 124318924
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328257256,
+      "cpu_fraction": 0.5802499999999999,
+      "t_s": 1040.132,
+      "output_bytes": 125499095
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329502440,
+      "cpu_fraction": 0.465,
+      "t_s": 1050.392,
+      "output_bytes": 126693701
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328978152,
+      "cpu_fraction": 0.546125,
+      "t_s": 1060.549,
+      "output_bytes": 127669876
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328961768,
+      "cpu_fraction": 0.553125,
+      "t_s": 1070.719,
+      "output_bytes": 128762573
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328978152,
+      "cpu_fraction": 0.5775,
+      "t_s": 1080.905,
+      "output_bytes": 130030019
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328978152,
+      "cpu_fraction": 0.349,
+      "t_s": 1091.115,
+      "output_bytes": 131108111
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329256680,
+      "cpu_fraction": 0.573625,
+      "t_s": 1101.306,
+      "output_bytes": 132200553
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327159528,
+      "cpu_fraction": 0.41950000000000004,
+      "t_s": 1111.475,
+      "output_bytes": 133424059
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328863464,
+      "cpu_fraction": 0.60675,
+      "t_s": 1121.685,
+      "output_bytes": 134691458
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328814312,
+      "cpu_fraction": 0.58325,
+      "t_s": 1131.854,
+      "output_bytes": 135798828
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328945384,
+      "cpu_fraction": 0.484,
+      "t_s": 1141.978,
+      "output_bytes": 136978884
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 326569704,
+      "cpu_fraction": 0.476625,
+      "t_s": 1152.108,
+      "output_bytes": 138246353
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 322080488,
+      "cpu_fraction": 0.610625,
+      "t_s": 1162.272,
+      "output_bytes": 139615635
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 322080488,
+      "cpu_fraction": 0.614625,
+      "t_s": 1172.448,
+      "output_bytes": 141072562
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 322096872,
+      "cpu_fraction": 0.61225,
+      "t_s": 1182.628,
+      "output_bytes": 142529365
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 323981032,
+      "cpu_fraction": 0.59525,
+      "t_s": 1192.789,
+      "output_bytes": 143957124
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325701352,
+      "cpu_fraction": 0.576375,
+      "t_s": 1203.007,
+      "output_bytes": 145297580
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327847656,
+      "cpu_fraction": 0.539625,
+      "t_s": 1213.205,
+      "output_bytes": 146419117
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328945384,
+      "cpu_fraction": 0.510625,
+      "t_s": 1223.392,
+      "output_bytes": 147599293
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328945384,
+      "cpu_fraction": 0.5365,
+      "t_s": 1233.535,
+      "output_bytes": 148793841
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328945384,
+      "cpu_fraction": 0.576125,
+      "t_s": 1243.666,
+      "output_bytes": 149959319
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328945384,
+      "cpu_fraction": 0.161,
+      "t_s": 1253.833,
+      "output_bytes": 150891779
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329207528,
+      "cpu_fraction": 0.582375,
+      "t_s": 1263.99,
+      "output_bytes": 151896997
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328945384,
+      "cpu_fraction": 0.53625,
+      "t_s": 1274.182,
+      "output_bytes": 153062413
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328945384,
+      "cpu_fraction": 0.5855,
+      "t_s": 1284.384,
+      "output_bytes": 154227638
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328945384,
+      "cpu_fraction": 0.616875,
+      "t_s": 1294.585,
+      "output_bytes": 155495294
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328945384,
+      "cpu_fraction": 0.57325,
+      "t_s": 1304.733,
+      "output_bytes": 156748254
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327274216,
+      "cpu_fraction": 0.5169999999999999,
+      "t_s": 1314.884,
+      "output_bytes": 158001312
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329010920,
+      "cpu_fraction": 0.5985,
+      "t_s": 1325.029,
+      "output_bytes": 159254191
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328584936,
+      "cpu_fraction": 0.617,
+      "t_s": 1335.169,
+      "output_bytes": 160594707
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327552744,
+      "cpu_fraction": 0.5615,
+      "t_s": 1345.307,
+      "output_bytes": 162022498
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327569128,
+      "cpu_fraction": 0.6261249999999999,
+      "t_s": 1355.433,
+      "output_bytes": 163581332
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325373672,
+      "cpu_fraction": 0.626875,
+      "t_s": 1365.562,
+      "output_bytes": 165212856
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 324570856,
+      "cpu_fraction": 0.6201249999999999,
+      "t_s": 1375.681,
+      "output_bytes": 166859196
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325308136,
+      "cpu_fraction": 0.620375,
+      "t_s": 1385.799,
+      "output_bytes": 168505553
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 324947688,
+      "cpu_fraction": 0.626625,
+      "t_s": 1395.923,
+      "output_bytes": 170137350
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325373672,
+      "cpu_fraction": 0.620625,
+      "t_s": 1406.055,
+      "output_bytes": 171813026
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 323489512,
+      "cpu_fraction": 0.6271249999999999,
+      "t_s": 1416.174,
+      "output_bytes": 173503109
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 324669160,
+      "cpu_fraction": 0.626,
+      "t_s": 1426.302,
+      "output_bytes": 175222252
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 324669160,
+      "cpu_fraction": 0.62725,
+      "t_s": 1436.418,
+      "output_bytes": 176985314
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 324718312,
+      "cpu_fraction": 0.624,
+      "t_s": 1446.542,
+      "output_bytes": 178646169
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327945960,
+      "cpu_fraction": 0.62025,
+      "t_s": 1456.696,
+      "output_bytes": 180204996
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328863464,
+      "cpu_fraction": 0.59275,
+      "t_s": 1466.859,
+      "output_bytes": 181749389
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328994536,
+      "cpu_fraction": 0.604,
+      "t_s": 1477.032,
+      "output_bytes": 183104259
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329273064,
+      "cpu_fraction": 0.52,
+      "t_s": 1487.178,
+      "output_bytes": 184473767
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329289448,
+      "cpu_fraction": 0.6114999999999999,
+      "t_s": 1497.331,
+      "output_bytes": 185901373
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329289448,
+      "cpu_fraction": 0.62575,
+      "t_s": 1507.449,
+      "output_bytes": 187460259
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329289448,
+      "cpu_fraction": 0.623125,
+      "t_s": 1517.574,
+      "output_bytes": 189106639
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329289448,
+      "cpu_fraction": 0.61925,
+      "t_s": 1527.709,
+      "output_bytes": 190767407
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329289448,
+      "cpu_fraction": 0.6271249999999999,
+      "t_s": 1537.827,
+      "output_bytes": 192472058
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329584360,
+      "cpu_fraction": 0.598625,
+      "t_s": 1547.973,
+      "output_bytes": 194133158
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329584360,
+      "cpu_fraction": 0.6185,
+      "t_s": 1558.098,
+      "output_bytes": 195604599
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329584360,
+      "cpu_fraction": 0.624625,
+      "t_s": 1568.243,
+      "output_bytes": 197017619
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329584360,
+      "cpu_fraction": 0.60275,
+      "t_s": 1578.422,
+      "output_bytes": 198430740
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329584360,
+      "cpu_fraction": 0.6104999999999999,
+      "t_s": 1588.602,
+      "output_bytes": 199800260
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329584360,
+      "cpu_fraction": 0.61925,
+      "t_s": 1598.739,
+      "output_bytes": 201257059
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329584360,
+      "cpu_fraction": 0.619625,
+      "t_s": 1608.856,
+      "output_bytes": 202845313
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329584360,
+      "cpu_fraction": 0.62125,
+      "t_s": 1618.989,
+      "output_bytes": 204389610
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329584360,
+      "cpu_fraction": 0.622,
+      "t_s": 1629.125,
+      "output_bytes": 206021366
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329617128,
+      "cpu_fraction": 0.619,
+      "t_s": 1639.255,
+      "output_bytes": 207696782
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329617128,
+      "cpu_fraction": 0.624375,
+      "t_s": 1649.38,
+      "output_bytes": 209386640
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329617128,
+      "cpu_fraction": 0.625375,
+      "t_s": 1659.513,
+      "output_bytes": 211076519
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329617128,
+      "cpu_fraction": 0.623,
+      "t_s": 1669.646,
+      "output_bytes": 212781434
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329617128,
+      "cpu_fraction": 0.6182500000000001,
+      "t_s": 1679.77,
+      "output_bytes": 214515131
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329617128,
+      "cpu_fraction": 0.622625,
+      "t_s": 1689.904,
+      "output_bytes": 216219550
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329617128,
+      "cpu_fraction": 0.625625,
+      "t_s": 1700.031,
+      "output_bytes": 217909708
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329617128,
+      "cpu_fraction": 0.6225,
+      "t_s": 1710.142,
+      "output_bytes": 219570640
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329633512,
+      "cpu_fraction": 0.623125,
+      "t_s": 1720.267,
+      "output_bytes": 221231555
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329633512,
+      "cpu_fraction": 0.60475,
+      "t_s": 1730.422,
+      "output_bytes": 222834139
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329633512,
+      "cpu_fraction": 0.621875,
+      "t_s": 1740.535,
+      "output_bytes": 224509693
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329633512,
+      "cpu_fraction": 0.504375,
+      "t_s": 1750.713,
+      "output_bytes": 225893758
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 324587240,
+      "cpu_fraction": 0.627,
+      "t_s": 1760.865,
+      "output_bytes": 227510905
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 323571432,
+      "cpu_fraction": 0.5291250000000001,
+      "t_s": 1771.146,
+      "output_bytes": 229142595
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327110376,
+      "cpu_fraction": 0.621125,
+      "t_s": 1781.282,
+      "output_bytes": 230701568
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327093992,
+      "cpu_fraction": 0.617375,
+      "t_s": 1791.413,
+      "output_bytes": 232289416
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325029608,
+      "cpu_fraction": 0.611875,
+      "t_s": 1801.531,
+      "output_bytes": 233921086
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325684968,
+      "cpu_fraction": 0.620625,
+      "t_s": 1811.639,
+      "output_bytes": 235479899
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 323587816,
+      "cpu_fraction": 0.62425,
+      "t_s": 1821.76,
+      "output_bytes": 237097111
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 320474856,
+      "cpu_fraction": 0.62375,
+      "t_s": 1831.886,
+      "output_bytes": 238772561
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 320900840,
+      "cpu_fraction": 0.623125,
+      "t_s": 1842.008,
+      "output_bytes": 240418901
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 320900840,
+      "cpu_fraction": 0.62525,
+      "t_s": 1852.144,
+      "output_bytes": 242094348
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 320900840,
+      "cpu_fraction": 0.614875,
+      "t_s": 1862.26,
+      "output_bytes": 243769848
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325144296,
+      "cpu_fraction": 0.61575,
+      "t_s": 1872.382,
+      "output_bytes": 245430820
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 326586088,
+      "cpu_fraction": 0.61275,
+      "t_s": 1882.566,
+      "output_bytes": 247106090
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327126760,
+      "cpu_fraction": 0.623125,
+      "t_s": 1892.693,
+      "output_bytes": 248752468
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327274216,
+      "cpu_fraction": 0.6195,
+      "t_s": 1902.814,
+      "output_bytes": 250413266
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327356136,
+      "cpu_fraction": 0.62,
+      "t_s": 1912.966,
+      "output_bytes": 252103204
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327356136,
+      "cpu_fraction": 0.6192500000000001,
+      "t_s": 1923.092,
+      "output_bytes": 253778585
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327470824,
+      "cpu_fraction": 0.618125,
+      "t_s": 1933.217,
+      "output_bytes": 255424888
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327470824,
+      "cpu_fraction": 0.6198750000000001,
+      "t_s": 1943.323,
+      "output_bytes": 257100154
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327470824,
+      "cpu_fraction": 0.619625,
+      "t_s": 1953.431,
+      "output_bytes": 258760924
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327487208,
+      "cpu_fraction": 0.62375,
+      "t_s": 1963.557,
+      "output_bytes": 260451164
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327503592,
+      "cpu_fraction": 0.626625,
+      "t_s": 1973.677,
+      "output_bytes": 262170182
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327519976,
+      "cpu_fraction": 0.622375,
+      "t_s": 1983.789,
+      "output_bytes": 263889275
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327519976,
+      "cpu_fraction": 0.62175,
+      "t_s": 1993.919,
+      "output_bytes": 265622910
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327519976,
+      "cpu_fraction": 0.623625,
+      "t_s": 2004.035,
+      "output_bytes": 267327162
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329666280,
+      "cpu_fraction": 0.4075,
+      "t_s": 2014.202,
+      "output_bytes": 268914998
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329666280,
+      "cpu_fraction": 0.5535,
+      "t_s": 2024.328,
+      "output_bytes": 270095080
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329109224,
+      "cpu_fraction": 0.280125,
+      "t_s": 2034.622,
+      "output_bytes": 270939994
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329125608,
+      "cpu_fraction": 0.614,
+      "t_s": 2044.78,
+      "output_bytes": 272149253
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329125608,
+      "cpu_fraction": 0.620875,
+      "t_s": 2054.92,
+      "output_bytes": 273679040
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329387752,
+      "cpu_fraction": 0.6188750000000001,
+      "t_s": 2065.063,
+      "output_bytes": 275106695
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327405288,
+      "cpu_fraction": 0.623,
+      "t_s": 2075.21,
+      "output_bytes": 276578061
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 326192872,
+      "cpu_fraction": 0.6154999999999999,
+      "t_s": 2085.338,
+      "output_bytes": 278122639
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 326553320,
+      "cpu_fraction": 0.621875,
+      "t_s": 2095.473,
+      "output_bytes": 279739580
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 324570856,
+      "cpu_fraction": 0.62575,
+      "t_s": 2105.625,
+      "output_bytes": 281400712
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329092840,
+      "cpu_fraction": 0.48512500000000003,
+      "t_s": 2115.791,
+      "output_bytes": 282901342
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328601320,
+      "cpu_fraction": 0.616625,
+      "t_s": 2125.919,
+      "output_bytes": 284430840
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 321933032,
+      "cpu_fraction": 0.62675,
+      "t_s": 2136.038,
+      "output_bytes": 286047798
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 321162984,
+      "cpu_fraction": 0.627375,
+      "t_s": 2146.157,
+      "output_bytes": 287708871
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 322064104,
+      "cpu_fraction": 0.6248750000000001,
+      "t_s": 2156.278,
+      "output_bytes": 289369705
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 321851112,
+      "cpu_fraction": 0.622375,
+      "t_s": 2166.414,
+      "output_bytes": 291045155
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 322408168,
+      "cpu_fraction": 0.621875,
+      "t_s": 2176.545,
+      "output_bytes": 292720481
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 319426280,
+      "cpu_fraction": 0.6255,
+      "t_s": 2186.665,
+      "output_bytes": 294395735
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 320032488,
+      "cpu_fraction": 0.623875,
+      "t_s": 2196.792,
+      "output_bytes": 296085899
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 321457896,
+      "cpu_fraction": 0.6235,
+      "t_s": 2206.912,
+      "output_bytes": 297761301
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 321752808,
+      "cpu_fraction": 0.62375,
+      "t_s": 2217.042,
+      "output_bytes": 299480625
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 320605928,
+      "cpu_fraction": 0.6255,
+      "t_s": 2227.174,
+      "output_bytes": 301185160
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 322211560,
+      "cpu_fraction": 0.62275,
+      "t_s": 2237.305,
+      "output_bytes": 302816895
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 322342632,
+      "cpu_fraction": 0.622625,
+      "t_s": 2247.435,
+      "output_bytes": 304419190
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 322342632,
+      "cpu_fraction": 0.614375,
+      "t_s": 2257.559,
+      "output_bytes": 306094684
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 322424552,
+      "cpu_fraction": 0.62475,
+      "t_s": 2267.683,
+      "output_bytes": 307784575
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 321130216,
+      "cpu_fraction": 0.59125,
+      "t_s": 2277.813,
+      "output_bytes": 309474366
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 321064680,
+      "cpu_fraction": 0.6225,
+      "t_s": 2287.949,
+      "output_bytes": 311149869
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 321064680,
+      "cpu_fraction": 0.624,
+      "t_s": 2298.081,
+      "output_bytes": 312840022
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 321244904,
+      "cpu_fraction": 0.625,
+      "t_s": 2308.22,
+      "output_bytes": 314486121
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 322113256,
+      "cpu_fraction": 0.6255,
+      "t_s": 2318.359,
+      "output_bytes": 316117981
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 324226792,
+      "cpu_fraction": 0.624125,
+      "t_s": 2328.489,
+      "output_bytes": 317735370
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 324226792,
+      "cpu_fraction": 0.625125,
+      "t_s": 2338.608,
+      "output_bytes": 319396121
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325881576,
+      "cpu_fraction": 0.62175,
+      "t_s": 2348.758,
+      "output_bytes": 321057010
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 326110952,
+      "cpu_fraction": 0.624125,
+      "t_s": 2358.882,
+      "output_bytes": 322732416
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328732392,
+      "cpu_fraction": 0.578375,
+      "t_s": 2369.034,
+      "output_bytes": 324306266
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 329387752,
+      "cpu_fraction": 0.618125,
+      "t_s": 2379.171,
+      "output_bytes": 325937995
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327225064,
+      "cpu_fraction": 0.6245,
+      "t_s": 2389.316,
+      "output_bytes": 327584314
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 323915496,
+      "cpu_fraction": 0.620875,
+      "t_s": 2399.45,
+      "output_bytes": 329201153
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 323718888,
+      "cpu_fraction": 0.6204999999999999,
+      "t_s": 2409.599,
+      "output_bytes": 330847385
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 323276520,
+      "cpu_fraction": 0.579125,
+      "t_s": 2419.743,
+      "output_bytes": 332450055
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 323489512,
+      "cpu_fraction": 0.62225,
+      "t_s": 2429.889,
+      "output_bytes": 334110652
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 323489512,
+      "cpu_fraction": 0.620875,
+      "t_s": 2440.017,
+      "output_bytes": 335756736
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 323555048,
+      "cpu_fraction": 0.6228750000000001,
+      "t_s": 2450.159,
+      "output_bytes": 337388547
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 323669736,
+      "cpu_fraction": 0.62375,
+      "t_s": 2460.342,
+      "output_bytes": 339034935
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 324423400,
+      "cpu_fraction": 0.623125,
+      "t_s": 2470.481,
+      "output_bytes": 340637707
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 324488936,
+      "cpu_fraction": 0.612625,
+      "t_s": 2480.627,
+      "output_bytes": 342225639
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327651048,
+      "cpu_fraction": 0.5776249999999999,
+      "t_s": 2490.768,
+      "output_bytes": 343740517
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328863464,
+      "cpu_fraction": 0.6164999999999999,
+      "t_s": 2500.895,
+      "output_bytes": 345343032
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325062376,
+      "cpu_fraction": 0.626375,
+      "t_s": 2511.023,
+      "output_bytes": 346960081
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325209832,
+      "cpu_fraction": 0.6232500000000001,
+      "t_s": 2521.178,
+      "output_bytes": 348577155
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325439208,
+      "cpu_fraction": 0.6204999999999999,
+      "t_s": 2531.305,
+      "output_bytes": 350136194
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325488360,
+      "cpu_fraction": 0.623125,
+      "t_s": 2541.443,
+      "output_bytes": 351753140
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325553896,
+      "cpu_fraction": 0.62325,
+      "t_s": 2551.575,
+      "output_bytes": 353370560
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 326455016,
+      "cpu_fraction": 0.579,
+      "t_s": 2561.713,
+      "output_bytes": 354973024
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327110376,
+      "cpu_fraction": 0.62125,
+      "t_s": 2571.857,
+      "output_bytes": 356546525
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325324520,
+      "cpu_fraction": 0.614125,
+      "t_s": 2582.003,
+      "output_bytes": 358105575
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 328765160,
+      "cpu_fraction": 0.604625,
+      "t_s": 2592.131,
+      "output_bytes": 359373135
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 327028456,
+      "cpu_fraction": 0.620625,
+      "t_s": 2602.273,
+      "output_bytes": 360961074
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325373672,
+      "cpu_fraction": 0.546875,
+      "t_s": 2612.4,
+      "output_bytes": 362548931
+    },
+    {
+      "processes": 7,
+      "parent_bytes": 56705648,
+      "total_bytes": 325471976,
+      "cpu_fraction": 0.616875,
+      "t_s": 2622.534,
+      "output_bytes": 364137147
+    }
+  ]
+}

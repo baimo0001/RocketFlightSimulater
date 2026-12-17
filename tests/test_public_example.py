@@ -19,10 +19,14 @@ class PublicExampleTests(unittest.TestCase):
             self.assertAlmostEqual(a[1],b[1],places=7)
 
     def test_checked_in_csv_import_calibration_and_spawn_dispersion_complete(self):
+        from tools.run_example import STEP_TIMEOUT_S
+        # Calibration, ordinary dispersion and diagnostic dispersion run in sequence.
+        # Let the inner watchdog report the stage that actually timed out.
+        suite_timeout_s=3*STEP_TIMEOUT_S+30
         root=Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as directory:
             result=subprocess.run([sys.executable,'-m','tools.run_example','--output',directory,
-                                   '--trials','8','--workers','2','--with-diagnostic'],cwd=root,capture_output=True,text=True,timeout=90)
+                                   '--trials','8','--workers','2','--with-diagnostic'],cwd=root,capture_output=True,text=True,timeout=suite_timeout_s)
             self.assertEqual(result.returncode,0,result.stderr+'\n'+result.stdout)
             output=Path(directory);summary=json.loads((output/'summary.json').read_text(encoding='utf-8'))
             self.assertEqual(summary['data_kind'],'synthetic')

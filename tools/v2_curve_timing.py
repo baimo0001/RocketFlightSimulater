@@ -17,6 +17,7 @@ def main():
     parser.add_argument('project',type=Path)
     parser.add_argument('output',type=Path)
     parser.add_argument('--count',type=int,default=20)
+    parser.add_argument('--timeout-s',type=int,default=100,help='Watchdog for the full series, not a latency criterion')
     args=parser.parse_args()
     root=tk.Tk()
     root.attributes('-alpha',0.)
@@ -95,7 +96,7 @@ def main():
     app.schedule_warmup()
     root.after(50,tick)
     root.after(500,run)
-    root.after(100000,root.destroy)
+    root.after(args.timeout_s*1000,root.destroy)
     root.mainloop()
     if len(rows)!=args.count+1 or 'including_comparison' not in rows[-1]:
         raise RuntimeError('Incomplete rendering measurement')

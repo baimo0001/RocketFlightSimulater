@@ -7,6 +7,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/'examples/end_to_end'
+STEP_TIMEOUT_S=180
 
 
 def run_example(output,trials=48,workers=2,with_holdout=False,with_diagnostic=False):
@@ -14,7 +15,7 @@ def run_example(output,trials=48,workers=2,with_holdout=False,with_diagnostic=Fa
     metadata=json.loads((DATA/'metadata.json').read_text(encoding='utf-8'))
     def run(name,arguments):
         result=subprocess.run([sys.executable,str(ROOT/'app.py'),*map(str,arguments)],cwd=ROOT,
-                              capture_output=True,text=True,timeout=180)
+                              capture_output=True,text=True,timeout=STEP_TIMEOUT_S)
         (output/f'{name}.log').write_text(result.stdout+'\n'+result.stderr,encoding='utf-8')
         if result.returncode:raise RuntimeError(f'{name}: '+result.stderr[-1500:])
     calibration=output/'calibration';dispersion=output/'dispersion'

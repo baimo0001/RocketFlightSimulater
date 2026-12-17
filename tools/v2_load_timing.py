@@ -9,7 +9,7 @@ import sys
 import time
 
 
-def background(path,start,stop,events):
+def background(path,start,stop,events,timeout):
     from rocket.kernel import integrate_flight
     from rocket.motor import build_motor
     from rocket.project import load_project
@@ -23,7 +23,7 @@ def background(path,start,stop,events):
     n=0
     first=time.process_time()
     wall=time.monotonic()
-    while not stop.is_set() and time.monotonic()-wall<180:
+    while not stop.is_set() and time.monotonic()-wall<timeout:
         f=integrate_flight(p,motor,environment={'skip_risk': True},retain_samples=False)
         if f['status']!='landed':
             raise ValueError(f['status'])
@@ -39,10 +39,12 @@ def main(project,out,count):
     if out.exists():
         raise FileExistsError(out)
     out.parent.mkdir(exist_ok=True,parents=True)
+    # A slow measurement is still useful. Report actual latency including every delay.
+    timeout=max(100,15*(count+1))
     workers=[]
     try:
         for _ in range(n):
-            worker=ctx.Process(target=background,args=(project,start,stop,events))
+            worker=ctx.Process(target=background,args=(project,start,stop,events,timeout+45))
             worker.start()
             workers.append(worker)
         for _ in workers:
@@ -50,7 +52,7 @@ def main(project,out,count):
                 raise RuntimeError('Background worker failed to initialize')
         start.set()
         subprocess.run([sys.executable,'-m','tools.v2_curve_timing',str(project),str(out),
-                        '--count',str(count)],check=True,timeout=130)
+                        '--count',str(count),'--timeout-s',str(timeout)],check=True,timeout=timeout+30)
         stop.set()
         stats=[events.get(timeout=30) for _ in workers]
     finally:
