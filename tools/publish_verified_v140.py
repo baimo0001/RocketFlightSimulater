@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import zipfile
 
-REPOSITORY = 'baimo0001/RocketFlightSimulater'
+REPOSITORY = 'baimo0001/RocketFlightSimulator'
 TAG = 'v1.4.0'
 COMMIT = '3e28f1084b64c904976c83118068096db3a68f0b'
 TESTED_COMMIT = '9385fb648256a734b5bc37a3fff6e9b89c8c3e94'
@@ -59,7 +59,7 @@ def prepare(artifacts, output):
         if source.resolve() != (output/name).resolve():
             shutil.copy2(source, output/name)
     archive = output/f'NebulaRocket-Source-{TAG}.zip'
-    prefix = f'RocketFlightSimulater-{TAG}/'
+    prefix = f'RocketFlightSimulator-{TAG}/'
     command('git', '-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive', '--format=zip',
             '--prefix='+prefix, '--output='+str(archive.resolve()), COMMIT)
     tree = command('git', '-c', 'core.quotepath=false', 'ls-tree', '-r', '-z', COMMIT, capture=True)
@@ -113,7 +113,7 @@ def main():
     release = api('releases/tags/'+TAG, missing_ok=True)
     if release is None:
         release = api('releases', 'POST', {'tag_name':TAG, 'target_commitish':COMMIT,
-                      'name':'RocketFlightSimulater '+TAG, 'body':body,
+                      'name':'RocketFlightSimulator '+TAG, 'body':body,
                       'draft':True, 'prerelease':False})
     assert release['tag_name'] == TAG
     if release['draft']:
