@@ -1,4 +1,4 @@
-# 模型火箭设计与仿真
+# RocketFlightSimulator
 
 一款中文桌面应用，提供 Windows 和 macOS 版，用于单级模型火箭的初步设计和飞行仿真。你可以在一个项目中编辑箭体与质量分布，输入发动机数据，检查结构与静稳定性，并查看从离轨到开伞、落地的计算结果。
 
@@ -18,13 +18,13 @@ v1.6.0增加半椭圆/抛物线头锥和圆台收缩段安装包，见[构型说
 
 ## 快速开始
 
-按系统选择便携包并解压。[GitHub Releases](https://github.com/baimo0001/RocketFlightSimulater/releases/latest)
+下表列出当前源码构建的文件名。v1.6.0 及更早版本的已发布安装包仍使用 `NebulaRocket` 前缀，解压后请运行包内同名的应用程序。按系统选择便携包并解压。[GitHub Releases](https://github.com/baimo0001/RocketFlightSimulator/releases/latest)
 
 | 系统 | 下载包 | 打开方式 |
 | --- | --- | --- |
-| Windows x64 | `NebulaRocket-Windows-*.zip` | 运行 `NebulaRocket.exe`，和同目录的 `_internal` 一起保留。 |
-| macOS Apple 芯片 | `NebulaRocket-macOS-arm64-*.zip` | 双击 `NebulaRocket.app`。 |
-| macOS Intel 芯片 | `NebulaRocket-macOS-x86_64-*.zip` | 双击 `NebulaRocket.app`。 |
+| Windows x64 | `RocketFlightSimulator-Windows-*.zip` | 运行 `RocketFlightSimulator.exe`，和同目录的 `_internal` 一起保留。 |
+| macOS Apple 芯片 | `RocketFlightSimulator-macOS-arm64-*.zip` | 双击 `RocketFlightSimulator.app`。 |
+| macOS Intel 芯片 | `RocketFlightSimulator-macOS-x86_64-*.zip` | 双击 `RocketFlightSimulator.app`。 |
 
 macOS 包经过临时签名，尚未经过 Apple 公证。首次开启如遇到开发者验证提示，请校验下载包的 SHA-256 后，按 Apple 提供的单次授权步骤打开。[Apple 支持](https://support.apple.com/zh-cn/102445)
 

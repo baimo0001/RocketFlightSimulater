@@ -16,23 +16,25 @@ def smoke(archive):
     version_match = re.search(r'-v(\d+\.\d+\.\d+)\.zip$', archive.name)
     assert version_match, f'Missing package version: {archive.name}'
     expected_version = version_match.group(1)
-    with tempfile.TemporaryDirectory(prefix='NebulaRocket-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='RocketFlightSimulator-') as scratch:
         extracted = Path(scratch) / '便携包 测试'
         extracted.mkdir()
         if sys.platform == 'darwin':
             subprocess.run(['ditto', '-x', '-k', str(archive), str(extracted)], check=True)
-            app = extracted / 'NebulaRocket.app'
-            executable = app / 'Contents' / 'MacOS' / 'NebulaRocket'
+            app = extracted / 'RocketFlightSimulator.app'
+            executable = app / 'Contents' / 'MacOS' / 'RocketFlightSimulator'
             examples = app / 'Contents' / 'Resources' / 'examples'
             with (app / 'Contents' / 'Info.plist').open('rb') as stream:
                 info = plistlib.load(stream)
             assert info['CFBundleShortVersionString'] == expected_version, info
             assert info['CFBundleVersion'] == expected_version, info
+            for key in ('CFBundleName', 'CFBundleDisplayName', 'CFBundleExecutable'):
+                assert info[key] == 'RocketFlightSimulator', (key, info)
             subprocess.run(['codesign', '--verify', '--deep', '--strict', str(app)], check=True)
         elif sys.platform == 'win32':
             with zipfile.ZipFile(archive) as bundle:
                 bundle.extractall(extracted)
-            executable = extracted / 'NebulaRocket' / 'NebulaRocket.exe'
+            executable = extracted / 'RocketFlightSimulator' / 'RocketFlightSimulator.exe'
             examples = executable.parent / '_internal' / 'examples'
         else:
             raise SystemExit('This smoke test requires the packaged application’s operating system.')
@@ -63,6 +65,8 @@ def smoke(archive):
             if error.is_file():
                 raise AssertionError(error.read_text(encoding='utf-8'))
             status = json.loads((output / 'smoke.json').read_text(encoding='utf-8'))
+            assert status['application'] == 'RocketFlightSimulator' and status['title'].endswith(' - RocketFlightSimulator')
+            assert 'RocketFlightSimulator' in (output/'report'/'report.html').read_text(encoding='utf-8')
             assert status['ok'] and status['plots'] == ['flight', 'motor', 'stability', 'aerodynamics'], status
             assert status['status'] == 'landed' and status['summary']['apogee_m'] > 0, status
             assert (output / 'report' / 'report.html').stat().st_size > 0

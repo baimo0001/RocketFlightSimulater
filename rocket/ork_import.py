@@ -10,6 +10,15 @@ from defusedxml.common import DefusedXmlException
 from .project import ProjectError, default_project, validate_project
 from .motor import read_eng, build_motor
 from .mass import MassModel
+from . import APP_NAME
+
+
+def motor_search_paths(project_file, additional=()):
+    """Search the new and prior document directories without moving user data."""
+    docs = Path.home() / 'Documents'
+    return [docs / APP_NAME / 'motors', docs / 'NebulaRocket' / 'motors',
+            Path(project_file).parent, *additional]
+
 
 MAX_BYTES = 24 * 1024 * 1024
 MAX_POINTS = 100000

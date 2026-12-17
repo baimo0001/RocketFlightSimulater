@@ -12,6 +12,7 @@
 
 ## 历史开发记录 · 预警 v2 之前的发射规则、ORK导入与散布诊断
 
+- 统一应用名、报告标题、启动命令与新构建的文件名为 RocketFlightSimulator。继续识别旧版发动机目录和散布报告清单。
 - 内核和每次散布补齐离轨静裕度/风速、全程攻角、动压、推重比、首伞/主伞开伞速度与航迹角、着陆动能。
 - 加入可编辑的场地规则JSON档案；标定保存飞行包络，后续飞行标出外推。
 - 增加B档并行风速扫描、首个失败区间二分、曲线及单调性检查。
@@ -57,4 +58,4 @@
 - 增加多进程蒙特卡洛落点散布、95%样本椭圆、开伞高度和敏感性报告，支持种子复现及可选地理导出。
 - 该版本的独立平移近似属于历史实现；当前计算路径见[模型说明](docs/MODELS.md)。
 
-较早版本见[GitHub Releases](https://github.com/baimo0001/RocketFlightSimulater/releases)及[版本说明目录](docs/releases)。
+较早版本见[GitHub Releases](https://github.com/baimo0001/RocketFlightSimulator/releases)及[版本说明目录](docs/releases)。

@@ -52,7 +52,7 @@ Tk 图片样式的中心区域会被平铺，不能依赖极小图片充当可�
 .\build.ps1
 ```
 
-可用 `-Python` 指定另一个环境的 Python 可执行文件。构建输出为 `dist/NebulaRocket/`。分发时压缩整个目录。发布前应将其复制到另一目录，再用其中的 EXE 打开示例、运行仿真并导出报告。
+可用 `-Python` 指定另一个环境的 Python 可执行文件。构建输出为 `dist/RocketFlightSimulator/`。分发时压缩整个目录。发布前应将其复制到另一目录，再用其中的 EXE 打开示例、运行仿真并导出报告。
 
 ## 构建 macOS 便携包
 
@@ -61,10 +61,10 @@ Tk 图片样式的中心区域会被平铺，不能依赖极小图片充当可�
 ```bash
 .venv/bin/python -m pip install pyinstaller==6.22.3
 bash build_macos.sh
-.venv/bin/python tools/smoke_package.py release/NebulaRocket-macOS-*.zip
+.venv/bin/python tools/smoke_package.py release/RocketFlightSimulator-macOS-*.zip
 ```
 
-构建生成 `dist/NebulaRocket.app` 及对应架构的 ZIP。发布流程分别在 Windows、macOS Apple 芯片和 macOS Intel 运行器上打包。每份 ZIP 都会在解压后启动应用，打开四个示例，验证四个曲线页及报告导出；同时核对文档副本、许可证和公开合成数据的导入、标定及散布流程。
+构建生成 `dist/RocketFlightSimulator.app` 及对应架构的 ZIP。发布流程分别在 Windows、macOS Apple 芯片和 macOS Intel 运行器上打包。每份 ZIP 都会在解压后启动应用，打开四个示例，验证四个曲线页及报告导出；同时核对文档副本、许可证和公开合成数据的导入、标定及散布流程。
 
 提交内容以源码、公开示例、文档和测试为主。`.gitignore` 已忽略构建产物、虚拟环境、运行日志和本地验证输出。
 

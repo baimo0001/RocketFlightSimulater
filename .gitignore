@@ -13,6 +13,7 @@ release/
 /validation/rules_v2/reference_classes/
 /validation/rules_v2/example/
 NebulaRocket.spec
+RocketFlightSimulator.spec
 *.log
 *.tmp
 .idea/
